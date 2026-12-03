@@ -1,0 +1,233 @@
+/* =========================================================
+   1. 県データ出力パネル（pref-export-panel）
+   ========================================================= */
+.pref-export-panel {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  padding: 14px;
+  flex-shrink: 0;
+}
+
+.pref-export-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.pref-export-panel h3 {
+  margin: 0;
+  color: #555;
+}
+
+.pref-office-mode {
+  font-size: 13px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.pref-export-note {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.55;
+  border-left: 5px solid #e67e22;
+  background: #fffaf3;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.pref-export-table-wrap {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid #dde3e8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.pref-export-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.pref-export-table th,
+.pref-export-table td {
+  border-bottom: 1px solid #edf2f7;
+  padding: 5px 7px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.pref-export-table th {
+  position: sticky;
+  top: 0;
+  background: #edf2f7;
+  color: #2c3e50;
+  z-index: 1;
+}
+
+.pref-export-copy-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+  margin: 10px 0 4px;
+}
+
+.pref-export-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 150px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  border: 1px solid #ccd6dd;
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre;
+  overflow: auto;
+  background: #fcfcfc;
+}
+
+/* =========================================================
+   2. 地域データ出力パネル（region-export-panel）
+   ========================================================= */
+.region-export-panel {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  padding: 14px;
+  flex-shrink: 0;
+}
+
+.region-export-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.region-export-header h3 {
+  margin: 0;
+  color: #555;
+}
+
+.region-export-summary {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.region-export-summary span {
+  background: #f3f6f8;
+  border: 1px solid #dce4e9;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+.region-export-note {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.55;
+  border-left: 5px solid #3498db;
+  background: #f4f9fd;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.region-export-table-wrap {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #dde3e8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.region-export-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.region-export-table th,
+.region-export-table td {
+  border-bottom: 1px solid #edf2f7;
+  border-right: 1px solid #edf2f7;
+  padding: 5px 7px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.region-export-table th {
+  position: sticky;
+  top: 0;
+  background: #edf2f7;
+  color: #2c3e50;
+  z-index: 1;
+}
+
+.region-export-copy-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.region-export-copy-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+}
+
+.region-export-copy-status {
+  font-size: 12px;
+  color: #27845d;
+  font-weight: bold;
+}
+
+.region-export-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 170px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  border: 1px solid #ccd6dd;
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre;
+  overflow: auto;
+  background: #fcfcfc;
+}
+
+.copy-text-button {
+  background: #27845d;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.copy-text-button:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+}
+
+@media print {
+  .region-export-panel {
+    display: none !important;
+  }
+}

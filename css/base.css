@@ -1,0 +1,478 @@
+/* =========================================================
+   1. 全体基本スタイル・レイアウト・ヘッダー・タブ
+   ========================================================= */
+html,
+body {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: sans-serif;
+  background: #f4f7f6;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  color: #2c3e50;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+
+.header-actions,
+.file-inputs-group,
+.summary-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.file-upload,
+.card,
+.status-message,
+.status-panel,
+.chart-container,
+.chart-container-large,
+.control-panel,
+.overall-note {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+}
+
+.file-upload {
+  padding: 10px 14px;
+}
+
+.action-button {
+  background: #2c3e50;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabs {
+  margin-bottom: 10px;
+  border-bottom: 2px solid #ddd;
+  flex-shrink: 0;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #666;
+}
+
+.tab-button.active {
+  border-bottom: 3px solid #3498db;
+  color: #3498db;
+  font-weight: bold;
+}
+
+.status-message {
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 10px;
+  font-weight: bold;
+  border-left: 5px solid #e67e22;
+  background: #fffaf3;
+}
+
+.view-section {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.view-section.active {
+  display: flex;
+}
+
+.scrollable-view {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.overall-note {
+  padding: 7px 11px;
+  font-size: 12px;
+  color: #555;
+  border-left: 5px solid #3498db;
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   2. ダッシュボード グリッド配置（全体・地域・比較）
+   ========================================================= */
+.overall-row-top {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(360px, 4fr) minmax(280px, 3fr) minmax(210px, 2fr);
+  gap: 15px;
+  height: 432px;
+  flex-shrink: 0;
+}
+
+.overall-row-bottom {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 15px;
+  height: 310px;
+  flex-shrink: 0;
+}
+
+.region-row-top {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(360px, 4fr) minmax(280px, 3fr) minmax(210px, 2fr);
+  gap: 15px;
+  height: 432px;
+  flex-shrink: 0;
+}
+
+.region-row-bottom {
+  display: grid;
+  grid-template-columns: 3fr 3fr 4fr;
+  gap: 15px;
+  height: 310px;
+  flex-shrink: 0;
+}
+
+.compare-row-top {
+  display: grid;
+  grid-template-columns: 1fr 4fr 4fr 1fr;
+  gap: 15px;
+  height: 518px;
+  flex-shrink: 0;
+}
+
+.compare-row-bottom {
+  display: grid;
+  grid-template-columns: 3fr 4fr 3fr;
+  gap: 15px;
+  height: 310px;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   3. 共通パーツ（カード・グラフ枠・コントロール・ステータス）
+   ========================================================= */
+.mini-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  background: #f8f9fa;
+  border: 1px dashed #cfd8dc;
+  border-radius: 8px;
+}
+
+.region-summary-note {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.summary-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.card {
+  padding: 15px;
+  flex: 1;
+  text-align: center;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  color: #666;
+  font-size: 14px;
+}
+
+.card .number {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.chart-container,
+.chart-container-large {
+  padding: 15px;
+  box-sizing: border-box;
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+
+.control-panel {
+  padding: 10px 15px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.control-panel > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+select,
+input {
+  padding: 6px;
+  font-size: 15px;
+  border-radius: 4px;
+}
+
+.status-panel {
+  padding: 15px;
+  border-left: 5px solid #3498db;
+}
+
+.status-panel.file {
+  border-left-color: #e67e22;
+}
+
+.status-panel.master {
+  border-left-color: #9b59b6;
+}
+
+.status-panel.code {
+  border-left-color: #16a085;
+}
+
+.status-panel.pref {
+  border-left-color: #c0392b;
+}
+
+.status-panel.compare {
+  border-left-color: #34495e;
+}
+
+.summary-line span {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+
+.detail-box {
+  font-size: 13px;
+  color: #555;
+  max-height: 300px;
+  overflow-y: auto;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+  line-height: 1.6;
+}
+
+.status-note {
+  text-align: left;
+  line-height: 1.7;
+}
+
+.placeholder {
+  color: #777;
+  line-height: 1.7;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+/* =========================================================
+   4. ヘッダー追加調整・観点別チャート枠
+   ========================================================= */
+.header {
+  min-height: 42px;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.header-actions {
+  display: none;
+}
+
+.aspect-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.aspect-chart-title {
+  margin: 0 0 6px;
+  color: #555;
+  font-size: 14px;
+  text-align: center;
+}
+
+.aspect-chart-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.aspect-empty {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 18px;
+  background: #f8fafb;
+  border: 1px dashed #bcc7d1;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.aspect-chart-wrap.empty .aspect-empty {
+  display: flex;
+}
+
+.aspect-chart-wrap.empty canvas {
+  display: none !important;
+}
+
+/* =========================================================
+   5. レスポンシブ・印刷基本設定・追加グリッド上書き
+   ========================================================= */
+@media (max-width: 1250px) {
+  .region-row-top {
+    grid-template-columns: minmax(140px, 1fr) minmax(360px, 4fr);
+    height: auto;
+  }
+  .region-row-top > .summary-stack,
+  .region-row-top > .chart-container-large {
+    min-height: 400px;
+  }
+  .overall-row-top {
+    grid-template-columns: minmax(140px, 1fr) minmax(360px, 4fr);
+    height: auto;
+  }
+  .overall-row-top > .summary-stack,
+  .overall-row-top > .chart-container-large {
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 760px) {
+  .region-row-top {
+    grid-template-columns: 1fr;
+  }
+  .region-row-top > .summary-stack,
+  .region-row-top > .chart-container-large {
+    min-height: 360px;
+  }
+  .overall-row-top {
+    grid-template-columns: 1fr;
+  }
+  .overall-row-top > .summary-stack,
+  .overall-row-top > .chart-container-large {
+    min-height: 360px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .file-inputs-group,
+  .tabs,
+  .control-panel,
+  .status-message,
+  #files {
+    display: none !important;
+  }
+  .view-section {
+    display: none !important;
+  }
+  .view-section.active {
+    display: block !important;
+    height: auto !important;
+  }
+  .scrollable-view {
+    overflow: visible !important;
+    height: auto !important;
+    display: block !important;
+  }
+  .chart-container,
+  .chart-container-large {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* 箱ひげ図メッセージ・下段および3段目グリッド設定（元の順序通り後半で上書き） */
+.boxplot-message {
+  font-size: 12px;
+  color: #c0392b;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.overall-row-bottom,
+.region-row-bottom,
+.compare-row-bottom {
+  grid-template-columns: 2fr 1fr;
+}
+
+.overall-row-third,
+.region-row-third,
+.compare-row-third {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 15px;
+  height: 310px;
+  flex-shrink: 0;
+}
