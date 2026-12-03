@@ -16,10 +16,60 @@ html,body{height:100dvh;margin:0;padding:0;overflow:hidden;box-sizing:border-box
 .choice-analysis-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.choice-analysis-layout{display:grid;grid-template-columns:minmax(190px,2fr) minmax(290px,3fr) minmax(420px,5fr);gap:15px;height:410px;min-height:410px}.choice-summary-card,.choice-results-card,.choice-detail-card,.choice-export-panel{background:#fff;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.1);padding:15px;box-sizing:border-box;min-width:0}.choice-summary-card,.choice-results-card,.choice-detail-card{height:100%;overflow:hidden}.choice-summary-card h3,.choice-results-card h3,.choice-detail-card h3,.choice-export-panel h3{margin:0 0 10px;color:#555}.choice-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:13px;line-height:1.5}.choice-meta dt{font-weight:bold;color:#667085;white-space:nowrap}.choice-meta dd{margin:0;overflow-wrap:anywhere}.choice-results-card{display:flex;flex-direction:column}.choice-results-card .choice-correctness-card{flex-shrink:0}.choice-results-card .choice-export-note{flex-shrink:0}.choice-chart-area{height:340px;position:relative}.choice-table-wrap{min-height:0;max-height:none;flex:1;overflow:auto;border:1px solid #dde3e8;border-radius:6px}.choice-table{width:100%;border-collapse:collapse;font-size:13px}.choice-table th,.choice-table td{padding:7px 9px;border-bottom:1px solid #edf2f7;text-align:left;white-space:nowrap}.choice-table th{position:sticky;top:0;background:#edf2f7;z-index:1}@media(max-width:1100px){.choice-analysis-layout{grid-template-columns:minmax(180px,2fr) minmax(260px,3fr) minmax(360px,5fr)}}@media(max-width:860px){.choice-analysis-layout{grid-template-columns:1fr;height:auto;min-height:0}.choice-summary-card,.choice-results-card,.choice-detail-card{height:auto}.choice-results-card{min-height:360px}.choice-chart-area{height:300px}}.choice-correct{color:#d63031;font-weight:bold}.choice-export-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.choice-export-summary{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-top:5px}.choice-export-summary span{background:#f3f6f8;border:1px solid #dce4e9;border-radius:999px;padding:4px 8px}.choice-export-note{font-size:12px;color:#555;line-height:1.55;border-left:5px solid #3498db;background:#f4f9fd;padding:8px 10px;border-radius:6px;margin:10px 0}.choice-export-table-wrap{max-height:360px;overflow:auto;border:1px solid #dde3e8;border-radius:6px}.choice-export-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:11px}.choice-export-table th,.choice-export-table td{padding:5px 7px;border-bottom:1px solid #edf2f7;border-right:1px solid #edf2f7;white-space:nowrap;text-align:left}.choice-export-table th{position:sticky;top:0;background:#edf2f7;z-index:1}.choice-export-textarea{width:100%;min-height:170px;box-sizing:border-box;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.35;border:1px solid #ccd6dd;border-radius:6px;padding:8px;white-space:pre;overflow:auto;background:#fcfcfc}.choice-correctness-card{margin-top:12px;padding:12px 14px;border:1px solid #d9e1e7;border-left:5px solid #3498db;border-radius:8px;background:#f8fafc;text-align:left}.choice-correctness-label{font-size:13px;font-weight:bold;color:#5f6b76}.choice-correctness-value{font-size:30px;font-weight:bold;color:#2c3e50;line-height:1.2;margin-top:3px}.choice-correctness-counts{font-size:12px;color:#667085;margin-top:4px;line-height:1.5}.choice-correctness-note{font-size:11px;color:#7b8794;margin-top:5px;line-height:1.45}@media(max-width:900px){.choice-analysis-layout{grid-template-columns:1fr}.choice-chart-area{height:320px}}@media print{#choiceAnalysis{display:none!important}}
 
 .time-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.time-controls>div{min-width:150px}.time-boundaries{display:flex;gap:6px;align-items:center}.time-boundaries input{width:72px}.time-layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(420px,1.3fr);gap:16px;margin-top:14px}.time-card{background:#fff;border:1px solid #dfe6e9;border-radius:10px;padding:14px}.time-chart{height:360px}.time-box-chart{height:300px}.time-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.time-stat{background:#f7f9fb;border-radius:8px;padding:10px}.time-stat b{display:block;font-size:1.15rem}.time-warning{background:#fff8e1;border-left:4px solid #f39c12;padding:10px;margin:10px 0}.time-table-wrap{overflow:auto}.time-table{width:100%;border-collapse:collapse}.time-table th,.time-table td{border:1px solid #dfe6e9;padding:7px;text-align:right}.time-table th:first-child,.time-table td:first-child{text-align:left}.time-copy{width:100%;min-height:180px;font-family:monospace;font-size:12px}.time-error{color:#c0392b;font-weight:700}.time-subgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:900px){.time-layout,.time-subgrid{grid-template-columns:1fr}}
+
+/* AI Analysis Right Drawer (Prototype _1) */
+.header-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-trigger-button{display:inline-flex;align-items:center;gap:8px;background:#1e4d7b;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(30,77,123,.22);transition:background .15s ease,transform .12s ease}
+.ai-trigger-button:hover{background:#163b5e;transform:translateY(-1px)}
+.ai-trigger-button.active{background:#0f2d4a;box-shadow:inset 0 0 0 2px #90cdf4}
+.ai-trigger-badge{font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-weight:bold}
+.ai-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(500px,95vw);background:#fff;border-left:1px solid #cfd8e3;box-shadow:-6px 0 24px rgba(15,23,42,.18);z-index:1000;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease,width .18s ease;box-sizing:border-box}
+.ai-drawer.open{transform:translateX(0)}
+.ai-drawer.wide{width:min(760px,96vw)}
+.ai-drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#1e3a56;color:#fff;flex-shrink:0}
+.ai-drawer-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:bold;margin:0}
+.ai-drawer-tag{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.18);font-weight:bold}
+.ai-drawer-head-actions{display:flex;align-items:center;gap:6px}
+.ai-drawer-icon-btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:bold;cursor:pointer}
+.ai-drawer-icon-btn:hover{background:rgba(255,255,255,.26)}
+.ai-drawer-context{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:#f4f7fa;border-bottom:1px solid #e1e8ef;font-size:12px;color:#334e68;flex-shrink:0}
+.ai-context-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:bold;background:#e6f4ea;color:#1e7e34;border:1px solid #b7dfc2}
+.ai-context-pill.raw{background:#fff4e5;color:#9a5b00;border-color:#f5cfa0}
+.ai-drawer-body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ai-drawer-notice{padding:9px 11px;border-radius:6px;border-left:4px solid #3498db;background:#f0f7fd;color:#244c6e;font-size:12px;line-height:1.55}
+.ai-drawer-notice.warn{border-left-color:#e67e22;background:#fff8ec;color:#7a4b00}
+.ai-drawer-field{display:flex;flex-direction:column;gap:5px}
+.ai-drawer-field label{font-size:12px;font-weight:bold;color:#334e68}
+.ai-drawer-field select,.ai-drawer-field textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit;color:#1e293b;background:#fff}
+.ai-drawer-field select:focus,.ai-drawer-field textarea:focus,.ai-output-textarea:focus{outline:none;border-color:#2b6cb0;box-shadow:0 0 0 2px rgba(43,108,176,.15)}
+.ai-drawer-options{display:flex;flex-direction:column;gap:6px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
+.ai-check-label{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#2c3e50;line-height:1.45;cursor:pointer}
+.ai-check-label input{margin-top:2px;padding:0}
+.ai-comment-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ai-chip-btn{background:#eef4fb;color:#1e4d7b;border:1px solid #c6dcf2;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:bold;cursor:pointer}
+.ai-chip-btn:hover{background:#dceafb}
+.ai-subnote{font-size:11px;color:#64748b;line-height:1.4}
+.ai-output-wrap{flex:1;min-height:240px;display:flex;flex-direction:column;gap:6px}
+.ai-output-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ai-output-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b}
+.ai-edited-badge{padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:bold}
+.ai-output-textarea{flex:1;min-height:240px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px;padding:10px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;font-size:12.5px;line-height:1.55;color:#1e293b;background:#fcfdff;resize:vertical}
+.ai-drawer-footer{padding:11px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.ai-drawer-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ai-copy-btn{flex:1;min-width:180px;background:#27845d;color:#fff;border:none;border-radius:7px;padding:10px 14px;font-size:14px;font-weight:bold;cursor:pointer}
+.ai-copy-btn:hover:not(:disabled){background:#1f6c4c}
+.ai-copy-btn:disabled{background:#cbd5e1;cursor:not-allowed}
+.ai-regen-btn{background:#fff;color:#334e68;border:1px solid #cbd5e1;border-radius:7px;padding:10px 12px;font-size:13px;font-weight:bold;cursor:pointer}
+.ai-regen-btn:hover:not(:disabled){background:#edf2f7}
+.ai-regen-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-copy-status{font-size:12px;font-weight:bold;color:#1f6c4c;min-height:16px}
+.ai-copy-status.error{color:#c0392b}
+@media(max-width:700px){.ai-drawer,.ai-drawer.wide{width:100vw}}
+@media print{.header-tools,.ai-drawer{display:none!important}}
 </style>
 </head>
 <body>
-<div class="header"><h2 id="dashboardTitle">学力調査 管理用ダッシュボード</h2></div>
+<div class="header"><h2 id="dashboardTitle">学力調査 管理用ダッシュボード</h2><div class="header-tools"><button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()"><span class="ai-trigger-badge">試作</span><span id="aiDrawerToggleText">AI分析用プロンプト</span></button></div></div>
 <div class="tabs"><button class="tab-button active" onclick="switchTab('files')">ファイル読み込み</button><button class="tab-button" onclick="switchTab('overall')">全体レポート</button><button class="tab-button" onclick="switchTab('region')">選択レポート</button><button class="tab-button" onclick="switchTab('compare')">比較レポート</button><button class="tab-button" onclick="switchTab('choiceAnalysis')">選択肢・解答類型分析</button><button class="tab-button" onclick="switchTab('timeCross')">滞在時間クロス</button><button id="maintenanceTabButton" class="tab-button" onclick="switchTab('status')" hidden>メンテナンス</button></div>
 <div id="files" class="view-section active"><div class="scrollable-view file-load-view"><div class="file-load-intro"><div class="file-load-intro-header"><h3>ファイル読み込み</h3><div class="dashboard-version">ダッシュボードバージョン Ver_2.5.3</div></div><p>画面の赤い「ここを読み込み」または「ここを確認」を、左から順に進めてください。A・B・C・Dは、ファイル名に含まれる呼び方です。教科1はC、教科2はDです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p></div><div class="guided-load-flow"><div id="masterDropZone" class="load-step current"><div id="masterStepStatus" class="step-status">手順1　ここを読み込み</div><div class="file-letter">B</div><div class="file-alias">Bのファイル</div><div class="file-official">共通マスタExcel</div><div class="drop-help">Bから始まる .xlsx ファイル<br>ここへドロップ、または下から選択</div><input type="file" id="masterFileInput" accept=".xlsx"><div id="masterFileName" class="drop-file-name">未読み込み</div></div><div class="flow-arrow">→</div><div id="subjectStep" class="load-step subject-step disabled"><div id="subjectStepStatus" class="step-status">手順2　Bの読み込み後に確認</div><label for="subjectSlotSelect">対象教科</label><select id="subjectSlotSelect" onchange="handleGuidedSubjectChange()" disabled><option value="">共通マスタを読み込んでください</option></select><button type="button" id="confirmSubjectButton" class="confirm-subject-button" onclick="confirmGuidedSubject()" disabled>この教科で確認済み</button><div class="step-note">表示された教科を確認してからボタンを押してください。教科を変更すると、CまたはDのファイルは再読み込みになります。</div></div><div class="flow-arrow">→</div><div id="csvDropZone" class="load-step disabled"><div id="csvStepStatus" class="step-status">手順3　教科確認後に読み込み</div><div id="csvFileLetter" class="file-letter">C / D</div><div id="csvFileAlias" class="file-alias">C / D のファイル</div><div id="csvDropTitle" class="file-official">解答CSV</div><div id="csvDropHelp" class="drop-help">対象教科の確認後に、CまたはDの .csv ファイルを読み込みます<br>ここへドロップ、または下から選択</div><label for="csvFileInput" id="csvFileInputLabel" style="display:none">解答CSV：</label><input type="file" id="csvFileInput" accept=".csv" disabled><div id="csvFileName" class="drop-file-name">対象教科を確認してください</div></div><div class="flow-arrow">→</div><div id="rosterDropZone" class="load-step disabled"><div id="rosterStepStatus" class="step-status">手順4　CまたはDの読み込み後に読み込み</div><div class="file-letter">A</div><div class="file-alias">Aのファイル</div><div class="file-official">名簿・答案番号Excel</div><div class="drop-help">Aから始まる .xlsx ファイル<br>ここへドロップ、または下から選択</div><input type="file" id="rosterFileInput" accept=".xlsx" disabled><div id="rosterFileName" class="drop-file-name">CまたはDのファイルを先に読み込んでください</div></div></div><div id="statusMessage" class="status-message file-load-status">手順1から順に、Bのファイル、対象教科、CまたはDのファイル、Aのファイルを設定してください。</div></div></div>
 <div id="overall" class="view-section"><div class="scrollable-view"><div class="overall-note">このタブでは、読み込んだ解答CSV全体を対象に集計します。問題別・領域別・観点別正答率および得点分布では、県データとの比較を表示します。</div><div class="overall-row-top"><div class="summary-stack"><div class="card"><h3>総受検者数</h3><div class="number" id="participantCount">- 人</div></div><div class="card"><h3>全体平均正答率</h3><div class="number" id="averageRate">- %</div></div><div class="card"><h3>満点</h3><div class="number" id="overallMaxScore">- 点</div></div></div><div class="chart-container-large"><canvas id="questionRateChart"></canvas></div><div class="chart-container-large"><canvas id="areaRateChart"></canvas></div><div id="aspectRateWrap" class="chart-container-large aspect-chart-wrap"><h3 class="aspect-chart-title">観点別平均正答率</h3><div class="aspect-chart-body"><canvas id="aspectRateChart"></canvas><div id="aspectRateEmpty" class="aspect-empty">この教科では、観点別の情報は設定されていません。</div></div></div></div><div class="overall-row-bottom"><div class="chart-container"><canvas id="scoreDistChart"></canvas></div><div class="chart-container"><canvas id="overallScoreLayerChart"></canvas></div></div><div class="overall-row-third"><div class="chart-container"><canvas id="overallBoxplotChart"></canvas><div id="overallBoxplotMessage" class="boxplot-message"></div></div><div class="chart-container"><canvas id="regionAvgChart"></canvas></div></div><div class="pref-export-panel"><div class="pref-export-header"><h3>CSV全体データ出力用テーブル</h3><label class="pref-office-mode"><input type="checkbox" id="prefOfficeMode" onchange="renderPrefExportTable()">県事務局作業</label></div><div class="pref-export-note">この表は、読み込んだ解答CSV全体を対象にした再集計結果です。コピー用テキスト欄は、エクセルへの貼り付けなどに利用してください。</div><div class="pref-export-table-wrap"><table class="pref-export-table"><thead><tr><th>データ種別</th><th>項目</th><th>対象コード</th><th>対象名</th><th>問題番号</th><th>領域</th><th>観点</th><th>得点帯下限</th><th>得点帯上限</th><th>値</th><th>人数</th><th>母数</th><th>備考</th></tr></thead><tbody id="prefExportTableBody"><tr><td colspan="13">3ファイルを読み込むと、CSV全体データ出力用の再集計表が表示されます。</td></tr></tbody></table></div><div class="pref-export-copy-label">コピー用テキスト（タブ区切り・ヘッダー付き）</div><textarea id="prefExportText" class="pref-export-textarea" readonly placeholder="3ファイルを読み込むと、ここにコピー用テキストが表示されます。"></textarea></div></div></div>
@@ -42,6 +92,64 @@ html,body{height:100dvh;margin:0;padding:0;overflow:hidden;box-sizing:border-box
 <section class="time-card" style="margin-top:16px"><h3>コピー用データ</h3><button type="button" onclick="copyTimeCrossData()">クリップボードへコピー</button><textarea id="timeCrossExport" class="time-copy" readonly></textarea></section></div></div>
 <div id="status" class="view-section"><div class="scrollable-view"><div class="card status-note"><h3 style="margin-top:0">メンテナンス</h3><p>ファイル読み込み状況、最終回受検フラグによる集計対象、学校コード対応、CSV対象範囲、問題マスタ、県データ、比較コード保持状態を確認します。</p></div><div id="filePanel" class="status-panel file"><h3>ファイル読み込み状況</h3><div id="fileSummary" class="summary-line"></div><div id="fileDetail" class="detail-box"></div></div><div id="csvPanel" class="status-panel"><h3>解答CSV確認</h3><div id="csvSummary" class="summary-line"></div><div id="csvDetail" class="detail-box"></div></div><div id="codePanel" class="status-panel code"><h3>学校コード対応チェック</h3><div id="codeSummary" class="summary-line"></div><div id="codeDetail" class="detail-box"></div></div><div id="scopePanel" class="status-panel"><h3>CSV対象範囲</h3><div id="scopeSummary" class="summary-line"></div><div id="scopeDetail" class="detail-box"></div></div><div id="masterPanel" class="status-panel master"><h3>問題マスタ読み込みチェック</h3><div id="masterSummary" class="summary-line"></div><div id="masterDetail" class="detail-box"></div></div><div id="choiceDiagnosticPanel" class="status-panel master"><h3>選択肢・解答類型分析 事前診断</h3><div id="choiceDiagnosticSummary" class="summary-line">共通マスタと解答CSVの読み込み後に確認します。</div><div id="choiceDiagnosticDetail" class="detail-box"></div></div><div id="prefPanel" class="status-panel pref"><h3>県データ読み込みチェック</h3><div id="prefSummary" class="summary-line"></div><div id="prefDetail" class="detail-box"></div></div><div id="comparePanel" class="status-panel compare"><h3>比較コード保持状態</h3><div id="compareSummary" class="summary-line"></div><div id="compareDetail" class="detail-box"></div></div></div></div>
 
+<aside id="aiAnalysisDrawer" class="ai-drawer" aria-hidden="true" aria-label="AI分析用プロンプト作成パネル">
+  <div class="ai-drawer-head">
+    <h3 class="ai-drawer-title">AI分析用プロンプト作成 <span class="ai-drawer-tag">試作_2</span></h3>
+    <div class="ai-drawer-head-actions">
+      <button type="button" id="aiDrawerWidthBtn" class="ai-drawer-icon-btn" onclick="toggleAiDrawerWidth()">幅を広げる</button>
+      <button type="button" class="ai-drawer-icon-btn" onclick="closeAiDrawer()">✕ 閉じる</button>
+    </div>
+  </div>
+  <div class="ai-drawer-context">
+    <span id="aiDrawerContextText">現在表示中：ファイル読み込み</span>
+    <span id="aiDrawerAnonBadge" class="ai-context-pill">匿名化 ON</span>
+  </div>
+  <div class="ai-drawer-body">
+    <div id="aiDrawerNotice" class="ai-drawer-notice">データを読み込んだ状態で各レポート・分析タブを開くと、この欄に生成AI向けのプロンプトと表示データが自動作成されます。</div>
+    <div class="ai-drawer-field">
+      <label for="aiPresetSelect">分析の観点（プロンプトテンプレート）</label>
+      <select id="aiPresetSelect" onchange="handleAiOptionChange()"></select>
+    </div>
+    <div class="ai-drawer-options">
+      <label class="ai-check-label">
+        <input type="checkbox" id="aiAnonymizeCheck" checked onchange="handleAiOptionChange()">
+        <span>対象名を匿名化して出力する（教育事務所・市町村・学校名を仮名に置換）</span>
+      </label>
+      <label id="aiIncludeChildWrap" class="ai-check-label">
+        <input type="checkbox" id="aiIncludeChildCheck" checked onchange="handleAiOptionChange()">
+        <span>配下対象（市町村／学校別サマリー）を含める</span>
+      </label>
+      <label id="aiIncludeAllChoicesWrap" class="ai-check-label" style="display:none">
+        <input type="checkbox" id="aiIncludeAllChoicesCheck" onchange="handleAiOptionChange()">
+        <span>全対象問題のサマリーも含める（1問1行の要約表）</span>
+      </label>
+    </div>
+    <div class="ai-drawer-field">
+      <label for="aiUserComment">追加コメント・評価の視点（任意）</label>
+      <textarea id="aiUserComment" rows="3" oninput="handleAiUserCommentInput()" placeholder="例：今年度は「思考・判断・表現」の指導を重点化している。D層の底上げや、次に詳しく見るべき設問を整理したい。"></textarea>
+      <div id="aiQuickCommentChips" class="ai-comment-chips"></div>
+      <div class="ai-subnote">※ここに入力した内容はプロンプトの指示欄へ反映されます。追加コメント欄に直接入力した固有名詞は自動匿名化されません。</div>
+    </div>
+    <div class="ai-output-wrap">
+      <div class="ai-output-head">
+        <label for="aiOutputTextarea" style="font-size:12px;font-weight:bold;color:#334e68">生成テキスト（確認・手動調整可）</label>
+        <div class="ai-output-meta">
+          <span id="aiEditedBadge" class="ai-edited-badge" hidden>手動編集中</span>
+          <span id="aiCharCount">0 文字</span>
+        </div>
+      </div>
+      <textarea id="aiOutputTextarea" class="ai-output-textarea" oninput="handleAiOutputManualEdit()" placeholder="表示データが準備されると、ここに汎用プロンプト＋表示データが表示されます。"></textarea>
+    </div>
+  </div>
+  <div class="ai-drawer-footer">
+    <div class="ai-drawer-actions">
+      <button type="button" id="aiCopyBtn" class="ai-copy-btn" onclick="copyAiOutputText()" disabled>プロンプト＋データをコピー</button>
+      <button type="button" id="aiRegenerateBtn" class="ai-regen-btn" onclick="regenerateAiOutput()">最新表示で再生成</button>
+    </div>
+    <div id="aiCopyStatus" class="ai-copy-status"></div>
+    <div class="ai-subnote">※所属する自治体・教育委員会の情報セキュリティ規定および生成AI利用ルールに従ってご利用ください。</div>
+  </div>
+</aside>
 <script src="./lib/papaparse.min.js"></script><script src="./lib/xlsx.full.min.js"></script><script src="./lib/chart.umd.min.js"></script><script src="./lib/chartjs-chart-boxplot.umd.min.js"></script>
 <script>
 let charts={},allRows=[],analysisRows=[],csvHeaders=[],questionMasterList=[],scoreMasters=[],questionList=[],questionMasterMap={},choiceMasterList=[],choiceMasterMap={},answerTypeMasterList=[],answerTypeMasterMap={},areaMap={},overallMaxScore=0,areasList=[],isCsvLoaded=false,isRosterLoaded=false,isMasterLoaded=false,masterSource='未読み込み',currentMasterWorkbook=null,currentSubjectSlotOverride='',masterConfig=createDefaultMasterConfig();
@@ -79,8 +187,8 @@ function getCsvHeaderMatchLevel(){if(!masterStats.csvHeaderTotal)return'none';co
 function showCsvHeaderMatchWarningIfNeeded(){const level=getCsvHeaderMatchLevel();if(level==='none'||level==='ok')return;const matched=masterStats.csvHeaderMatched,total=masterStats.csvHeaderTotal;const subject=masterConfig&&masterConfig.targetSubjectName?masterConfig.targetSubjectName:'選択中の教科';const sample=masterStats.csvHeaderMissing.length?'\n\n未一致サンプル:\n'+masterStats.csvHeaderMissing.slice(0,8).join('\n'):'';const prefix=level==='danger'?'選択した教科と読み込んだ解答CSVが一致していない可能性が高いです。':'選択した教科と読み込んだ解答CSVに一部不一致があります。';alert(`${prefix}\n\n対象教科：${subject}\nCSV項目一致：${matched} / ${total}${sample}\n\n対象教科または解答CSVを確認してください。`)}
 function handleSubjectSlotChange(){const sel=document.getElementById('subjectSlotSelect');if(!sel||!sel.value||!currentMasterWorkbook)return;currentSubjectSlotOverride=sel.value;try{resetCsvDerivedStateForSubjectChange();readQuestionMasterWorkbook(currentMasterWorkbook,'共通マスタExcel（対象教科変更）');isMasterLoaded=true;updateSubjectSelectUI();updateFilePanel();updateMasterPanel();updatePrefPanel();updateStatusMessage();}catch(err){console.error('対象教科変更エラー:',err);alert('対象教科の切り替え中にエラーが発生しました。\n\n'+(err&&err.message?err.message:String(err)))}}
 
-function resetDashboard(){Object.values(charts).forEach(c=>{if(c)c.destroy()});charts={};['participantCount','averageRate','overallMaxScore'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='-'});populateRegionTargetSelect();renderPrefExportTable();clearRegionExport()}
-function applyMaintenanceTabVisibility(){const button=document.getElementById('maintenanceTabButton'),view=document.getElementById('status');const visible=!!(masterConfig&&masterConfig.maintenanceTabVisible);if(button)button.hidden=!visible;if(!visible&&view&&view.classList.contains('active'))switchTab(isMasterLoaded?'overall':'files')}function switchTab(id){if(id==='status'&&!(masterConfig&&masterConfig.maintenanceTabVisible))id=isMasterLoaded?'overall':'files';const button=document.querySelector(`button[onclick="switchTab('${id}')"]`),view=document.getElementById(id);if(!button||!view)return;document.querySelectorAll('.tab-button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.view-section').forEach(s=>s.classList.remove('active'));button.classList.add('active');view.classList.add('active');if(id==='timeCross')renderTimeCross()}
+function resetDashboard(){Object.values(charts).forEach(c=>{if(c)c.destroy()});charts={};['participantCount','averageRate','overallMaxScore'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='-'});populateRegionTargetSelect();renderPrefExportTable();clearRegionExport();if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
+function applyMaintenanceTabVisibility(){const button=document.getElementById('maintenanceTabButton'),view=document.getElementById('status');const visible=!!(masterConfig&&masterConfig.maintenanceTabVisible);if(button)button.hidden=!visible;if(!visible&&view&&view.classList.contains('active'))switchTab(isMasterLoaded?'overall':'files')}function switchTab(id){if(id==='status'&&!(masterConfig&&masterConfig.maintenanceTabVisible))id=isMasterLoaded?'overall':'files';const button=document.querySelector(`button[onclick="switchTab('${id}')"]`),view=document.getElementById(id);if(!button||!view)return;document.querySelectorAll('.tab-button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.view-section').forEach(s=>s.classList.remove('active'));button.classList.add('active');view.classList.add('active');if(id==='timeCross')renderTimeCross();if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
 function recordCode(code,office,muni,schoolName,type){code=compactText(code);if(!/^\d{6}$/.test(code))return;if(code==='90040')return;const rec={code,office:cleanText(office),municipality:cleanText(muni),schoolName:cleanText(schoolName),type};schoolCodeMap[code]=rec;codeStats.total++;if(type==='小学校')codeStats.elementary++;if(type==='中学校')codeStats.junior++;if(rec.office)codeStats.offices.add(rec.office);if(rec.municipality)codeStats.municipalities.add(rec.municipality);if(rec.schoolName)codeStats.schools.add(rec.schoolName);if(codeStats.samples.length<12)codeStats.samples.push(rec)}
 function readCodeListSheet(wb,sheetName,type){const sh=wb.Sheets[sheetName];if(!sh)return;const rows=XLSX.utils.sheet_to_json(sh,{header:1,defval:''});let headerIndex=-1,idx={};for(let r=0;r<rows.length;r++){const norm=rows[r].map(normalizeHeaderText);const ci=norm.indexOf('コード番号');if(ci>=0){headerIndex=r;idx.code=ci;idx.office=norm.findIndex(x=>x.includes('事務所名'));idx.muni=norm.findIndex(x=>x.includes('教育委員会名'));idx.school=norm.findIndex(x=>x.includes(type==='小学校'?'小学校名':'中学校名'));break}}if(headerIndex<0)return;for(let r=headerIndex+1;r<rows.length;r++){const row=rows[r];const code=row[idx.code];if(!code)continue;recordCode(code,row[idx.office],row[idx.muni],row[idx.school],type)}}
 function readCodeWorkbook(wb){schoolCodeMap={};codeStats={elementary:0,junior:0,total:0,offices:new Set(),municipalities:new Set(),schools:new Set(),samples:[]};readCodeListSheet(wb,'小学校コード一覧表','小学校');readCodeListSheet(wb,'中学校コード一覧表','中学校');updateCodePanel();updateScopePanel();updateComparePanel()}
@@ -244,11 +352,11 @@ function getPrefQuestionCorrectRate(m){if(!prefStats.loaded||!m)return null;cons
 const choiceCompareLabel={id:'choiceCompareLabel',afterDatasetsDraw(c){const{ctx}=c;c.data.datasets.forEach((ds,di)=>{const meta=c.getDatasetMeta(di);if(meta.hidden)return;meta.data.forEach((p,i)=>{const v=ds.data[i];if(v==null||!Number.isFinite(Number(v)))return;ctx.save();ctx.fillStyle=ds.type==='line'?'#6b7280':'#2c3e50';ctx.font=ds.type==='line'?'bold 10px sans-serif':'bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(Number(v).toFixed(1),p.x,p.y+(ds.type==='line'?14:-5));ctx.restore()})})}};
 function getOverallPrefQuestionRates(){if(!prefStats.loaded)return null;const data=questionList.map(q=>{const v=Number(prefStats.questionRates[q]);return Number.isFinite(v)?Number(v.toFixed(1)):null});return data.some(v=>v!==null)?data:null}
 function getOverallPrefAreaRates(labels){if(!prefStats.loaded||!labels.length)return null;const weighted={},maxTotals={};labels.forEach(a=>{weighted[a]=0;maxTotals[a]=0});questionList.forEach(q=>{const m=questionMasterMap[q],area=cleanText(m?.area),rate=Number(prefStats.questionRates[q]),max=parseNumber(m?.maxScore,NaN);if(!area||weighted[area]===undefined||!Number.isFinite(rate)||!Number.isFinite(max)||max<=0)return;weighted[area]+=rate*max;maxTotals[area]+=max});const data=labels.map(a=>maxTotals[a]>0?Number((weighted[a]/maxTotals[a]).toFixed(1)):null);return data.some(v=>v!==null)?data:null}
-function drawOverallDashboard(){const count=analysisRows.length,rates=analysisRows.map(x=>scoreRate(x.totalScore,x.maxScore)),scores=analysisRows.map(x=>x.totalScore);const avgRate=count?rates.reduce((a,b)=>a+b,0)/count:0;document.getElementById('participantCount').textContent=count+' 人';document.getElementById('averageRate').textContent=avgRate.toFixed(1)+'%';document.getElementById('overallMaxScore').textContent=overallMaxScore+' 点';const qCorrect=Array(questionList.length).fill(0);analysisRows.forEach(st=>questionList.forEach((q,i)=>{if(st.responses[q]?.isCorrect)qCorrect[i]++}));const qRates=qCorrect.map(c=>count?Number((c/count*100).toFixed(1)):0),questionDatasets=[{label:'CSV全体 正答率 (%)',data:qRates,borderColor:'#3498db',backgroundColor:'rgba(52,152,219,.18)',borderWidth:2,pointBackgroundColor:'#3498db'}],prefQuestionRates=getOverallPrefQuestionRates();if(prefQuestionRates)questionDatasets.unshift({label:'県 正答率 (%)',data:prefQuestionRates,borderColor:'rgba(127,140,141,.9)',backgroundColor:'rgba(127,140,141,.10)',borderWidth:2,pointBackgroundColor:'#7f8c8d'});drawChart('questionRateChart','radar',questionList.map(q=>questionMasterMap[q]?.displayName||q),questionDatasets,'問題別正答率（CSV全体・県比較）',[radarNumLabel]);areasList=[...new Set(questionList.map(q=>areaMap[q]).filter(Boolean))];const areaS={},areaT={};areasList.forEach(a=>{areaS[a]=0;areaT[a]=0});analysisRows.forEach(st=>questionList.forEach(q=>{const a=areaMap[q];if(a){areaT[a]++;if(st.responses[q]?.isCorrect)areaS[a]++}}));const areaRates=areasList.map(a=>areaT[a]?Number((areaS[a]/areaT[a]*100).toFixed(1)):0),areaDatasets=[{label:'CSV全体 領域別平均正答率 (%)',data:areaRates,borderColor:'#e67e22',backgroundColor:'rgba(230,126,34,.18)',borderWidth:2,pointBackgroundColor:'#e67e22'}],prefAreaRates=getOverallPrefAreaRates(areasList);if(prefAreaRates)areaDatasets.unshift({label:'県 領域別平均正答率 (%)',data:prefAreaRates,borderColor:'rgba(127,140,141,.9)',backgroundColor:'rgba(127,140,141,.10)',borderWidth:2,pointBackgroundColor:'#7f8c8d'});drawChart('areaRateChart','radar',areasList,areaDatasets,'領域別平均正答率（CSV全体・県比較）',[radarNumLabel]);const hist=createScoreHistogram(scores,overallMaxScore);const pct=hist.data.map(v=>count?Number((v/count*100).toFixed(1)):0);const overallDist=buildRegionScoreDistributionData(analysisRows);const overallDistDatasets=[{type:'bar',label:'CSV全体割合 (%)',data:pct,backgroundColor:'rgba(52,152,219,.65)',borderColor:'#3498db',borderWidth:1}];if(prefStats.loaded&&prefStats.scoreDist.length)overallDistDatasets.push({type:'line',label:'県割合 (%)',data:overallDist.prefData,borderColor:'#c0392b',backgroundColor:'#c0392b',borderWidth:3,pointRadius:4,tension:.25,fill:false,order:-1});drawChart('scoreDistChart','bar',hist.labels,overallDistDatasets,prefStats.loaded&&prefStats.scoreDist.length?'得点分布（CSV全体棒・県折れ線）':'得点分布（CSV全体）',[barLabel]);drawOverallAspectRateChart();drawRegionAvgChart();drawOverallScoreLayerAdmin();drawOverallBoxplotAdmin();renderPrefExportTable()}
+function drawOverallDashboard(){const count=analysisRows.length,rates=analysisRows.map(x=>scoreRate(x.totalScore,x.maxScore)),scores=analysisRows.map(x=>x.totalScore);const avgRate=count?rates.reduce((a,b)=>a+b,0)/count:0;document.getElementById('participantCount').textContent=count+' 人';document.getElementById('averageRate').textContent=avgRate.toFixed(1)+'%';document.getElementById('overallMaxScore').textContent=overallMaxScore+' 点';const qCorrect=Array(questionList.length).fill(0);analysisRows.forEach(st=>questionList.forEach((q,i)=>{if(st.responses[q]?.isCorrect)qCorrect[i]++}));const qRates=qCorrect.map(c=>count?Number((c/count*100).toFixed(1)):0),questionDatasets=[{label:'CSV全体 正答率 (%)',data:qRates,borderColor:'#3498db',backgroundColor:'rgba(52,152,219,.18)',borderWidth:2,pointBackgroundColor:'#3498db'}],prefQuestionRates=getOverallPrefQuestionRates();if(prefQuestionRates)questionDatasets.unshift({label:'県 正答率 (%)',data:prefQuestionRates,borderColor:'rgba(127,140,141,.9)',backgroundColor:'rgba(127,140,141,.10)',borderWidth:2,pointBackgroundColor:'#7f8c8d'});drawChart('questionRateChart','radar',questionList.map(q=>questionMasterMap[q]?.displayName||q),questionDatasets,'問題別正答率（CSV全体・県比較）',[radarNumLabel]);areasList=[...new Set(questionList.map(q=>areaMap[q]).filter(Boolean))];const areaS={},areaT={};areasList.forEach(a=>{areaS[a]=0;areaT[a]=0});analysisRows.forEach(st=>questionList.forEach(q=>{const a=areaMap[q];if(a){areaT[a]++;if(st.responses[q]?.isCorrect)areaS[a]++}}));const areaRates=areasList.map(a=>areaT[a]?Number((areaS[a]/areaT[a]*100).toFixed(1)):0),areaDatasets=[{label:'CSV全体 領域別平均正答率 (%)',data:areaRates,borderColor:'#e67e22',backgroundColor:'rgba(230,126,34,.18)',borderWidth:2,pointBackgroundColor:'#e67e22'}],prefAreaRates=getOverallPrefAreaRates(areasList);if(prefAreaRates)areaDatasets.unshift({label:'県 領域別平均正答率 (%)',data:prefAreaRates,borderColor:'rgba(127,140,141,.9)',backgroundColor:'rgba(127,140,141,.10)',borderWidth:2,pointBackgroundColor:'#7f8c8d'});drawChart('areaRateChart','radar',areasList,areaDatasets,'領域別平均正答率（CSV全体・県比較）',[radarNumLabel]);const hist=createScoreHistogram(scores,overallMaxScore);const pct=hist.data.map(v=>count?Number((v/count*100).toFixed(1)):0);const overallDist=buildRegionScoreDistributionData(analysisRows);const overallDistDatasets=[{type:'bar',label:'CSV全体割合 (%)',data:pct,backgroundColor:'rgba(52,152,219,.65)',borderColor:'#3498db',borderWidth:1}];if(prefStats.loaded&&prefStats.scoreDist.length)overallDistDatasets.push({type:'line',label:'県割合 (%)',data:overallDist.prefData,borderColor:'#c0392b',backgroundColor:'#c0392b',borderWidth:3,pointRadius:4,tension:.25,fill:false,order:-1});drawChart('scoreDistChart','bar',hist.labels,overallDistDatasets,prefStats.loaded&&prefStats.scoreDist.length?'得点分布（CSV全体棒・県折れ線）':'得点分布（CSV全体）',[barLabel]);drawOverallAspectRateChart();drawRegionAvgChart();drawOverallScoreLayerAdmin();drawOverallBoxplotAdmin();renderPrefExportTable();if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
 function drawRegionAvgChart(){let unit='municipality',title='市町村教育委員会別平均正答率';if(scopeStats.municipalities.size<=1){unit='schoolName';title='学校別平均正答率'}const groups={};analysisRows.forEach(st=>{const key=unit==='schoolName'?(st.schoolName||st.schoolCode):(st.municipality||'未設定');if(!key)return;(groups[key]||(groups[key]={totalRate:0,count:0})).totalRate+=scoreRate(st.totalScore,st.maxScore);groups[key].count++});const labels=Object.keys(groups).sort((a,b)=>String(a).localeCompare(String(b),'ja'));const data=labels.map(k=>Number((groups[k].totalRate/groups[k].count).toFixed(1)));const datasets=[{type:'bar',label:'平均正答率 (%)',data,backgroundColor:'rgba(155,89,182,.70)',borderColor:'#8e44ad',borderWidth:1}];const prefStoredRate=parseNumber(prefStats.summary.averageRate,NaN),prefAverageScore=parseNumber(prefStats.summary.averageScore,NaN),prefFullScore=parseNumber(prefStats.summary.fullScore,NaN);const prefDenom=Number.isFinite(prefFullScore)&&prefFullScore>0?prefFullScore:parseNumber(overallMaxScore,NaN);const prefAverageRate=Number.isFinite(prefStoredRate)?prefStoredRate:(Number.isFinite(prefAverageScore)&&Number.isFinite(prefDenom)&&prefDenom>0?prefAverageScore/prefDenom*100:NaN);if(labels.length&&Number.isFinite(prefAverageRate))datasets.push({type:'line',label:'県平均正答率 (%)',data:labels.map(()=>Number(prefAverageRate.toFixed(1))),borderColor:'#c0392b',backgroundColor:'#c0392b',borderWidth:3,pointRadius:0,pointHoverRadius:4,tension:0,fill:false,order:-1});drawChart('regionAvgChart','bar',labels,datasets,Number.isFinite(prefAverageRate)?title+'（県平均線）':title,[barLabel])}
 function populateRegionTargetSelect(selectFirst=false){const sel=document.getElementById('regionTargetSelect');if(!sel)return;const unit=document.getElementById('regionUnitSelect')?.value||'office';const previous=sel.value;let values=[];if(unit==='office')values=[...scopeStats.offices];else if(unit==='school')values=[...scopeStats.schools];else values=[...scopeStats.municipalities];values.sort((a,b)=>String(a).localeCompare(String(b),'ja',{numeric:true}));sel.innerHTML='<option value="">-- 選択してください --</option>';values.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});if(previous&&values.includes(previous))sel.value=previous;else if(selectFirst&&values.length)sel.value=values[0]}
-function handleRegionUnitChange(){populateRegionTargetSelect(true);if(document.getElementById('regionTargetSelect')?.value)drawRegionDashboard()}
-function handleRegionTargetChange(){if(document.getElementById('regionTargetSelect')?.value)drawRegionDashboard()}
+function handleRegionUnitChange(){populateRegionTargetSelect(true);if(document.getElementById('regionTargetSelect')?.value)drawRegionDashboard();else if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
+function handleRegionTargetChange(){if(document.getElementById('regionTargetSelect')?.value)drawRegionDashboard();else if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
 function getRowsForRegionSelection(unit,target){if(!target)return[];if(unit==='office')return analysisRows.filter(st=>st.office===target);if(unit==='school')return analysisRows.filter(st=>st.schoolName===target||st.schoolCode===target);return analysisRows.filter(st=>st.municipality===target)}
 function getRegionUnitLabel(unit){if(unit==='office')return '教育事務所';if(unit==='school')return '学校';return '市町村教育委員会'}
 function calcRowsAverageRate(rows){if(!rows.length)return NaN;const rates=rows.map(st=>scoreRate(st.totalScore,st.maxScore)).filter(Number.isFinite);return rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:NaN}
@@ -284,7 +392,7 @@ function makeRegionExportData(unit,target){const targets=getRegionExportTargets(
 function renderRegionExport(unit,target){const data=makeRegionExportData(unit,target),head=document.getElementById('regionExportTableHead'),body=document.getElementById('regionExportTableBody'),text=document.getElementById('regionExportText'),summary=document.getElementById('regionExportSummary'),button=document.getElementById('copyRegionExportButton'),status=document.getElementById('regionExportCopyStatus');if(!head||!body||!text)return;head.innerHTML='<tr>'+data.headers.map(x=>`<th>${escapeHtml(x)}</th>`).join('')+'</tr>';body.innerHTML=data.rows.length?data.rows.map(r=>'<tr>'+r.map(c=>`<td>${escapeHtml(c)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${data.headers.length}">該当する対象がありません。</td></tr>`;const tab=String.fromCharCode(9),nl=String.fromCharCode(10);text.value=[data.headers.join(tab),...data.rows.map(r=>r.join(tab))].join(nl);summary.innerHTML=`<span>選択対象：${escapeHtml(target)}</span><span>出力単位：${escapeHtml(data.rowUnit)}</span><span>行数：${data.rows.length}件</span><span>列数：${data.headers.length}列</span>`;button.disabled=!data.rows.length;if(status)status.textContent=''}
 async function copyRegionExportText(){const text=document.getElementById('regionExportText'),status=document.getElementById('regionExportCopyStatus');if(!text||!text.value)return;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text.value);else{text.focus();text.select();if(!document.execCommand('copy'))throw new Error('copy failed');text.setSelectionRange(0,0)}if(status)status.textContent='コピーしました。'}catch(e){console.error(e);if(status)status.textContent='自動コピーできません。テキスト欄を選択してコピーしてください。'}}
 function drawRegionAspectRateChart(rows,target){const wrap=document.getElementById('regionAspectRateWrap'),labels=getAspectLabels();if(!wrap)return;updateAspectChartEmptyMessage('regionAspectRateEmpty');if(charts.regionAspectRateChart){charts.regionAspectRateChart.destroy();charts.regionAspectRateChart=null}if(!labels.length){wrap.classList.add('empty');return}wrap.classList.remove('empty');const local=getCsvAspectRateData(rows,labels),datasets=[{type:'bar',label:`${target} 平均正答率 (%)`,data:local,backgroundColor:'rgba(39,174,96,.68)',borderColor:'#1e8449',borderWidth:1}];const pref=getPrefAspectRateData(labels);if(pref)datasets.push({type:'line',label:'県 平均正答率 (%)',data:pref,borderColor:'#c0392b',backgroundColor:'#c0392b',borderWidth:3,pointRadius:4,pointHoverRadius:5,tension:.2,fill:false,order:-1});const c=document.getElementById('regionAspectRateChart');if(!c||typeof Chart==='undefined')return;charts.regionAspectRateChart=new Chart(c.getContext('2d'),{type:'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{beginAtZero:true,max:100,title:{display:true,text:'正答率 (%)'}}},plugins:{title:{display:false},legend:{display:true,position:'bottom'},datalabels:{display:false}}},plugins:[regionAspectValueLabel]})}
-function drawRegionDashboard(){const unit=document.getElementById('regionUnitSelect')?.value||'municipality';const target=document.getElementById('regionTargetSelect').value;if(!target){alert('地域または学校を選択してください。');return}const rows=getRowsForRegionSelection(unit,target);const avg=calcRowsAverageRate(rows);document.getElementById('regionCurrentName').textContent=target;document.getElementById('regionCurrentMeta').textContent=getRegionUnitLabel(unit);document.getElementById('regionParticipantCount').textContent=rows.length+' 人';document.getElementById('regionAverageRate').textContent=Number.isFinite(avg)?avg.toFixed(1)+'%':'- %';drawRegionQuestionRateChart(rows,target);drawRegionAreaRateChart(rows,target);drawRegionAspectRateChart(rows,target);drawRegionScoreDistributionChart(rows,target);drawRegionScoreLayerChart(rows,target);drawRegionBoxplotAdmin(rows,target);drawRegionChildAverageChart(rows,unit);renderRegionExport(unit,target)}
+function drawRegionDashboard(){const unit=document.getElementById('regionUnitSelect')?.value||'municipality';const target=document.getElementById('regionTargetSelect').value;if(!target){alert('地域または学校を選択してください。');return}const rows=getRowsForRegionSelection(unit,target);const avg=calcRowsAverageRate(rows);document.getElementById('regionCurrentName').textContent=target;document.getElementById('regionCurrentMeta').textContent=getRegionUnitLabel(unit);document.getElementById('regionParticipantCount').textContent=rows.length+' 人';document.getElementById('regionAverageRate').textContent=Number.isFinite(avg)?avg.toFixed(1)+'%':'- %';drawRegionQuestionRateChart(rows,target);drawRegionAreaRateChart(rows,target);drawRegionAspectRateChart(rows,target);drawRegionScoreDistributionChart(rows,target);drawRegionScoreLayerChart(rows,target);drawRegionBoxplotAdmin(rows,target);drawRegionChildAverageChart(rows,unit);renderRegionExport(unit,target);if(typeof refreshAiDrawer==='function')refreshAiDrawer()}
 function getCompareUnitLabel(unit){if(unit==='pref')return '県データ';if(unit==='csv-all')return '読み込んだCSV全体';if(unit==='office')return '教育事務所';if(unit==='school')return '学校';return '市町村教育委員会'}
 function populateCompareTargetSelect(side){const unitEl=document.getElementById(side==='left'?'compareLeftUnitSelect':'compareRightUnitSelect');const targetEl=document.getElementById(side==='left'?'compareLeftTargetSelect':'compareRightTargetSelect');if(!unitEl||!targetEl)return;const unit=unitEl.value;targetEl.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;targetEl.appendChild(o)};if(unit==='pref'){add('pref','県データ');return}if(unit==='csv-all'){add('csv-all','読み込んだCSV全体');return}let values=[];if(unit==='office')values=[...scopeStats.offices];else if(unit==='school')values=[...scopeStats.schools];else values=[...scopeStats.municipalities];if(!values.length){add('','-- 対象なし --');return}values.sort((a,b)=>String(a).localeCompare(String(b),'ja')).forEach(v=>add(v,v))}
 function populateCompareTargetSelects(){populateCompareTargetSelect('left');populateCompareTargetSelect('right')}
@@ -385,5 +493,1605 @@ function resetTimeBoxAxisMax(){const e=document.getElementById('timeBoxAxisMax')
 function renderTimeCross(){populateTimeQuestions();populateTimeTargets();const err=document.getElementById('timeCrossError'),m=questionMasterList.find(x=>x.questionId===document.getElementById('timeQuestionSelect')?.value),rows=timeRows();if(err)err.textContent='';if(!m||!rows.length){document.getElementById('timeCrossMeta').innerHTML='<div class="time-stat">分析対象データがありません。</div>';return}const mode=document.getElementById('timeModeSelect')?.value||'fixed',bounds=['timeB1','timeB2','timeB3','timeB4'].map(id=>Number(document.getElementById(id)?.value));if(mode==='fixed'&&(!bounds.every(Number.isFinite)||bounds.some(x=>x<0)||!(bounds[0]<bounds[1]&&bounds[1]<bounds[2]&&bounds[2]<bounds[3]))){err.textContent='固定境界は0以上の数値を小さい順に入力してください。';return}const col=collectTimeData(rows,m),times=col.data.map(x=>x.time),mean=times.length?times.reduce((a,b)=>a+b,0)/times.length:NaN,q1=timeQuantile(times,.25),med=timeQuantile(times,.5),q3=timeQuantile(times,.75),long=times.filter(x=>x>=600).length,binDef=makeTimeBins(col.data,mode,bounds),bins=aggregateTimeBins(col.data,binDef.specs),unit=document.getElementById('timeUnitSelect')?.value||'csv-all',target=document.getElementById('timeTargetSelect')?.value||'csv-all',label=unit==='csv-all'?'読み込んだCSV全体':target;document.getElementById('timeCrossMeta').innerHTML=[['対象',label],['問題',`${m.questionId} ${m.displayName||''}`],['問題形式',m.questionType||'-'],['対象人数',rows.length+'人'],['時間有効',col.data.length+'人'],['0秒除外',col.zeroExcluded+'人'],['時間欠損',col.missing+'人'],['平均',Number.isFinite(mean)?mean.toFixed(1)+'秒':'-'],['中央値',Number.isFinite(med)?med.toFixed(1)+'秒':'-'],['Q1',Number.isFinite(q1)?q1.toFixed(1)+'秒':'-'],['Q3',Number.isFinite(q3)?q3.toFixed(1)+'秒':'-']].map(x=>`<div class="time-stat"><span>${escapeHtml(x[0])}</span><b>${escapeHtml(String(x[1]))}</b></div>`).join('');const w=document.getElementById('timeLongWarning');w.style.display=long?'block':'none';w.textContent=long?`600秒以上の長時間値：${long}人（分析からは除外していません）`:'';document.getElementById('timeCrossTable').innerHTML=bins.map(b=>`<tr><td>${escapeHtml(b.label)}</td><td>${b.count}</td><td>${b.correct}</td><td>${b.nonCorrect}</td><td>${b.unanswered}</td><td>${b.rate.toFixed(1)}%</td></tr>`).join('');if(charts.timeCross)charts.timeCross.destroy();const c=document.getElementById('timeCrossChart');if(c)charts.timeCross=new Chart(c,{data:{labels:bins.map(x=>x.label),datasets:[{type:'bar',label:'人数',data:bins.map(x=>x.count),backgroundColor:'rgba(52,152,219,.65)',yAxisID:'y'},{type:'line',label:'正答率',data:bins.map(x=>Number(x.rate.toFixed(1))),borderColor:'#d63031',backgroundColor:'#d63031',pointRadius:4,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{beginAtZero:true,title:{display:true,text:'人数'}},y1:{beginAtZero:true,max:100,position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'},title:{display:true,text:'正答率'}}}}});if(charts.timeBox)charts.timeBox.destroy();const box=document.getElementById('timeBoxChart'),correctTimes=col.data.filter(x=>x.correct).map(x=>x.time),nonTimes=col.data.filter(x=>!x.correct).map(x=>x.time),boxYScale={beginAtZero:true,title:{display:true,text:'秒'}};if(Number.isFinite(timeBoxAxisMaxApplied)&&timeBoxAxisMaxApplied>0)boxYScale.max=timeBoxAxisMaxApplied;const overCorrect=Number.isFinite(timeBoxAxisMaxApplied)?correctTimes.filter(x=>x>timeBoxAxisMaxApplied).length:0,overNon=Number.isFinite(timeBoxAxisMaxApplied)?nonTimes.filter(x=>x>timeBoxAxisMaxApplied).length:0,axisInfo=document.getElementById('timeBoxAxisInfo');if(axisInfo){axisInfo.style.display=Number.isFinite(timeBoxAxisMaxApplied)?'block':'none';axisInfo.textContent=Number.isFinite(timeBoxAxisMaxApplied)?`表示上限：${timeBoxAxisMaxApplied.toFixed(1)}秒／上限超過：${overCorrect+overNon}人（正答 ${overCorrect}人、非正答 ${overNon}人）※表示範囲のみを制限し、集計からは除外していません。`:''}if(box&&typeof Chart!=='undefined')charts.timeBox=new Chart(box,{type:'boxplot',data:{labels:['正答','非正答'],datasets:[{label:'ページ滞在時間（秒）',data:[correctTimes,nonTimes],backgroundColor:['rgba(214,48,49,.35)','rgba(52,152,219,.35)'],borderColor:['#d63031','#2980b9']}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:boxYScale}}});const headers=['集計単位','対象名','問題番号','表示名','問題形式','採点形式','区分方式','時間区分','下限秒','上限秒','人数','正答人数','非正答人数','無解答人数','正答率','時間データ有効人数','0秒除外人数','時間データ欠損人数','600秒以上人数','平均','中央値','Q1','Q3'],rowsOut=bins.map(b=>[getRegionUnitLabel(unit),label,m.questionId,m.displayName||'',m.questionType||'',m.scoringType||'',mode==='fixed'?'固定区分':'四分位区分',b.label,b.lo,b.hi==null?'':b.hi,b.count,b.correct,b.nonCorrect,b.unanswered,b.rate.toFixed(1),col.data.length,col.zeroExcluded,col.missing,long,Number.isFinite(mean)?mean.toFixed(1):'',Number.isFinite(med)?med.toFixed(1):'',Number.isFinite(q1)?q1.toFixed(1):'',Number.isFinite(q3)?q3.toFixed(1):'']);const text=[headers,...rowsOut].map(r=>r.join('\t')).join('\n');document.getElementById('timeCrossExport').value=text;timeCrossLast=text}
 function copyTimeCrossData(){const t=document.getElementById('timeCrossExport');if(!t)return;t.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t.value);else document.execCommand('copy')}
 </script>
-</body>
+
+<script id="aiPromptConfigScript">
+// ============================================================================
+// 【県教委・開発者向け】AI分析用プロンプト設定（保守・調整用ブロック）
+// ----------------------------------------------------------------------------
+// ・プロンプトの表現、分析の観点、タブごとの注意事項を調整する場合は
+//   このブロック内のみを編集してください（集計ロジック側とは分離しています）。
+// ・template 内のプレースホルダ:
+//     {{ROLE}}               : AIに与える役割
+//     {{PRESET_BODY}}        : 選択した分析観点の指示文
+//     {{USER_COMMENT_BLOCK}} : 画面上の「追加コメント・評価の視点」
+//     {{COMMON_RULES}}       : ハルシネーション防止・データ解釈の共通ルール
+//     {{TAB_GUIDANCE}}       : タブ別のデータ前提・読み取り方
+//     {{DATA_TEXT}}          : 表示中データから生成した構造化テキスト
+// ============================================================================
+const AI_PROMPT_CONFIG = {
+  role: 'あなたは都道府県・市町村教育委員会の指導主事等を支援する、学力調査データの分析パートナーです。',
+
+  commonRules: [
+    '提示された【表示データ】の数値のみを根拠にし、データに存在しない数値や事実を補完・創作しないでください。',
+    '問題文そのものはデータに含まれていないため、設問内容の推測は「表示名」「領域」「観点」「問題形式」の範囲に留めてください。',
+    'データから読み取れる「事実（数値・比較対象との差）」と、そこから考えられる「仮説（背景要因や解釈）」を明確に分けて記述してください。',
+    '受検者数（N）が少ない場合は、数名の回答で正答率や割合が大きく変動するため、断定的な評価を避けて慎重に解釈してください。',
+    '数値の言い換えだけで終わらせず、指導助言・支援や次の検証につながる実践的な視点を示してください。'
+  ],
+
+  quickComments: [
+    {
+      label: '＋ 指導・研修の優先課題',
+      text: '管内・学校の先生方への指導助言や研修テーマとして、優先度の高い課題から順に整理してください。'
+    },
+    {
+      label: '＋ D層底上げの視点',
+      text: '特にD層（下位層）の割合や基礎的な設問の正答率に着目し、底上げに向けた支援の視点を挙げてください。'
+    },
+    {
+      label: '＋ 次に深掘りすべき設問',
+      text: '次に「選択肢・解答類型分析」や「滞在時間クロス」等で詳しく確認すべき具体的な問題番号とその理由を挙げてください。'
+    }
+  ],
+
+  tabs: {
+    overall: {
+      tabLabel: '全体レポート',
+      supported: true,
+      tabGuidance: [
+        'このデータは、読み込んだ解答CSV全体を対象とした集計結果です。',
+        '各指標は「県データ」を基準として比較しています。平均正答率だけでなく、五数要約（四分位範囲）や得点層（A〜D層）の分布形状、領域・観点間のバランスもあわせて確認してください。'
+      ],
+      presets: [
+        {
+          id: 'comprehensive',
+          label: '総合検証・仮説立案（標準）',
+          instruction: [
+            '以下の観点で【表示データ】を分析し、指導主事が次の検証を進めるための示唆を整理してください。',
+            '1. 【全体傾向と分布の特徴】県平均との差だけでなく、五数要約（Q1〜Q3の幅）やA〜D層の偏り（上位厚め・二峰性・D層の厚さ等）から読み取れる集団の特徴。',
+            '2. 【領域・観点・問題別の強みと課題】県と比較して正答率が高い／低い領域、観点（「知」「思」）、設問の特徴。特に県との差が大きい問題や正答率の低い問題を抽出してください。',
+            '3. 【配下対象間の傾向（含まれる場合）】市町村または学校間で平均正答率やA〜D層にどのような広がり・ばらつきがあるか。',
+            '4. 【考えられる背景・仮説と次の検証アクション】数値の特徴から想定される背景仮説（断定せず複数視点）と、次に「選択肢・解答類型分析」「滞在時間クロス」「選択レポート／比較レポート」等で確認すべき具体的な問題・対象。'
+          ]
+        },
+        {
+          id: 'guidance',
+          label: '指導助言・研修テーマ整理',
+          instruction: [
+            '指導主事が管内・学校への指導助言や教員研修の重点を検討する材料として、【表示データ】から以下を整理してください。',
+            '1. 指導改善の優先度が高い領域・観点・問題群（県比較および正答率水準の両面から）。',
+            '2. 授業づくりや日常指導で意識したい改善の方向性・仮説（知識の定着、思考・判断・表現の活用など）。',
+            '3. 学校や教員へ結果をフィードバックする際の伝え方・留意点（強みを認めつつ課題を共有する観点）。'
+          ]
+        },
+        {
+          id: 'summary',
+          label: '会議・説明用サマリー（簡潔版）',
+          instruction: [
+            '庁内会議や関係機関への説明資料のたたき台として、【表示データ】の要点を簡潔にまとめてください。',
+            '1. 全体の要点（3〜5点の箇条書きで結論ファースト）',
+            '2. 特に注目すべき数値・設問（最大3点）',
+            '3. 今後の重点確認事項（1〜2点）'
+          ]
+        },
+        {
+          id: 'dataOnly',
+          label: '表示データのみ（プロンプトなし）',
+          dataOnly: true,
+          instruction: []
+        }
+      ]
+    },
+
+    region: {
+      tabLabel: '選択レポート',
+      supported: true,
+      tabGuidance: [
+        'このデータは、選択した教育事務所・市町村教育委員会・学校を「県データ」と比較して表示した集計結果です。',
+        '選択対象そのものの特徴に加え、配下（市町村または学校）のサマリーが含まれている場合は、全体の傾向か一部の配下対象によるばらつきかも区別して解釈してください。'
+      ],
+      presets: [
+        {
+          id: 'comprehensive',
+          label: '総合検証・仮説立案（標準）',
+          instruction: [
+            '以下の観点で選択対象の【表示データ】を分析し、指導主事としての検証ポイントや支援の視点を整理してください。',
+            '1. 【選択対象の全体像と分布】県基準と比べた平均正答率・五数要約・得点層（A〜D層）の偏り。',
+            '2. 【領域・観点・問題別の強みと課題】県より上回っている点・下回っている点、特徴的な設問の傾向。',
+            '3. 【配下対象間のばらつき（該当データがある場合）】配下の市町村・学校間で平均正答率やA〜D層割合にどのような違い・広がりがあるか。',
+            '4. 【考えられる仮説と次の確認ポイント】背景として考えられることと、次に「比較レポート」「選択肢・解答類型分析」「滞在時間クロス」等で確認すべき具体的な点。'
+          ]
+        },
+        {
+          id: 'guidance',
+          label: '学校支援・指導助言の視点',
+          instruction: [
+            '選択対象（教育事務所・市町村・学校）に対する支援・指導助言を検討する立場から、以下を整理してください。',
+            '1. まず評価・共有したい強み（県比較や他領域と比べて伸びている点）。',
+            '2. 優先して支援・改善を図りたい課題（得点層の特徴や観点「知」「思」・設問傾向から）。',
+            '3. 配下のばらつきや受検者数（N）の規模を踏まえた、無理のない支援・校内研修へのつなげ方の仮説。'
+          ]
+        },
+        {
+          id: 'summary',
+          label: '訪問・説明用サマリー（簡潔版）',
+          instruction: [
+            '学校訪問や自治体担当者との対話前に把握しておくべきポイントを、箇条書きで簡潔にまとめてください。',
+            '1. 選択対象の全体評価（強み・課題の要点3〜4点）',
+            '2. 現場で確認・対話したい質問項目（指導状況や背景を尋ねる際の切り口 2〜3点）'
+          ]
+        },
+        {
+          id: 'dataOnly',
+          label: '表示データのみ（プロンプトなし）',
+          dataOnly: true,
+          instruction: []
+        }
+      ]
+    },
+
+    compare: {
+      tabLabel: '比較レポート',
+      supported: true,
+      tabGuidance: [
+        'このデータは、画面の左右に選択した2つの対象を比較した結果です。表内の「差」はすべて「右対象 − 左対象」で算出しています。',
+        '左右の受検者数（N）や対象規模（県全体と1校など）が大きく異なる場合は、少人数側の数値が数名の回答で大きく変動する点に留意して解釈してください。'
+      ],
+      presets: [
+        {
+          id: 'comprehensive',
+          label: '総合比較分析（標準）',
+          instruction: [
+            '左右2対象の比較データから、共通点と相違点を構造的に整理してください。',
+            '1. 【全体水準と得点分布の違い】平均正答率の差（右 − 左）に加え、五数要約（中央値・Q1〜Q3の広がり）や得点層（A〜D層）のどこに差が出ているか。',
+            '2. 【領域・観点・問題別の特徴的な差】左右の差が大きい領域・観点（「知」「思」）・問題番号を抽出し、どのような出題傾向・形式に差が表れているか整理してください。',
+            '3. 【考えられる背景・仮説と次の確認ポイント】数値の違いから考えられる仮説（指導の重点・基礎定着・思考活用・分布の偏り等）と、次に「選択肢・解答類型分析」や「滞在時間クロス」で確認すべき問題。'
+          ]
+        },
+        {
+          id: 'guidance',
+          label: '指導・支援差の要因検討',
+          instruction: [
+            '2対象の差異を踏まえ、支援や指導改善の優先ポイントを検討する視点で整理してください。',
+            '1. 右対象（または左対象）が相対的に優れている領域・設問群（強みとして活かせる要素）。',
+            '2. 差が大きく開いている課題領域・設問群と、どの得点層（A〜D層）への働きかけが効果的と考えられるか。',
+            '3. 現場での指導改善や自治体・学校間の実践共有につなげるための問いかけ・視点。'
+          ]
+        },
+        {
+          id: 'summary',
+          label: '報告用サマリー（簡潔版）',
+          instruction: [
+            '2対象の比較結果を関係者に共有するための要点を簡潔にまとめてください。',
+            '1. 全体比較の結論（2〜3点）',
+            '2. 差が顕著だった領域・設問（最大3点）',
+            '3. 今後の確認事項（1〜2点）'
+          ]
+        },
+        {
+          id: 'dataOnly',
+          label: '表示データのみ（プロンプトなし）',
+          dataOnly: true,
+          instruction: []
+        }
+      ]
+    },
+
+    choiceAnalysis: {
+      tabLabel: '選択肢・解答類型分析',
+      supported: true,
+      tabGuidance: [
+        'このデータは、選択式・複数選択式・解答類型・短答式（自動採点）対象問題における区分別の回答集計です。割合の分母は分析対象者全体で、無解答も1区分として集計しています。',
+        '選択式（表示値あり）では選択肢文言からつまずきの仮説を検討できますが、問題文そのものはデータに含まれないため表示名と選択肢文言の範囲を超えて推測しないでください。',
+        '解答類型問題（類型1, 類型2…）の場合は、類型番号が意味する具体的な誤答内容自体はデータに含まれません。どの類型に人数が集中しているかを特定し、「実際の採点基準表・解答例と照合すべき」旨を必ず明示してください。',
+        '短答式（自動採点）は「正答」「解答のある誤答」「無解答」の3区分です。「書こうとして間違えた（誤答）」と「書けなかった／飛ばした（無解答）」を切り分けて分析してください。',
+        '複数選択式では1人が複数の選択肢を選ぶため、選択肢ごとの選択率合計が100%を超える場合があります。正答／完全解率とあわせて読み取ってください。'
+      ],
+      presets: [
+        {
+          id: 'comprehensive',
+          label: '誤答傾向・つまずき分析（標準）',
+          instruction: [
+            '表示されている問題の解答状況（および全問サマリーが含まれる場合は全体の傾向）から、児童生徒のつまずきを分析してください。',
+            '1. 【解答分布と県比較の特徴】正答（または完全解）の割合、無解答率、県との差から見えるこの設問の難易度と到達状況。',
+            '2. 【誤答・無解答の集中先】どの誤答選択肢・類型（または誤答 vs 無解答）に回答が集まっているか。県より多く選ばれている誤答はあるか。',
+            '3. 【考えられるつまずきの仮説】形式に応じて、誤答の背景仮説（用語・条件の見落とし、計算・手順の誤り、記述・解答への抵抗感による無解答等）を複数挙げてください（※解答類型の場合は類型番号の照合が必要である点を明記）。',
+            '4. 【全問サマリーが含まれる場合】特に県差が大きい問題・無解答率が高い問題・特定の誤答に偏る問題を優先度順に挙げてください。'
+          ]
+        },
+        {
+          id: 'guidance',
+          label: '指導改善・授業での手立て検討',
+          instruction: [
+            'この問題の解答分布から、授業づくりや事後指導で取り入れたい具体的な手立てを検討してください。',
+            '1. 誤答した児童生徒に共通して不足・誤解している可能性がある知識や見方・考え方（仮説）。',
+            '2. 無解答が多い場合の要因仮説（時間不足・問題文の読解負担・自信のなさ等）と、取り組ませるための工夫。',
+            '3. 授業や振り返りで教員が押さえたい指導のポイント・発問の例。'
+          ]
+        },
+        {
+          id: 'summary',
+          label: '報告用サマリー（簡潔版）',
+          instruction: [
+            'この設問の解答傾向の要点を簡潔にまとめてください。',
+            '1. 正答率・無解答率および県との比較要点',
+            '2. 主な誤答傾向（最多の誤答区分・特徴）',
+            '3. 指導・確認上の注目点（1〜2点）'
+          ]
+        },
+        {
+          id: 'dataOnly',
+          label: '表示データのみ（プロンプトなし）',
+          dataOnly: true,
+          instruction: []
+        }
+      ]
+    },
+
+    timeCross: {
+      tabLabel: '滞在時間クロス',
+      supported: true,
+      tabGuidance: [
+        'このデータは、CSVに記録されたページ滞在時間（秒）と正答状況の問題別クロス集計です。',
+        '【重要前提1】同じページに複数の問題が配置されている場合、記録された時間はその1問だけに費やした時間を表すとは限りません。',
+        '【重要前提2】0秒は時間分析から除外（0秒除外人数として別表示）し、600秒以上の長時間値（離席・再読等の可能性）は除外せず分析対象に含めています。',
+        '【重要前提3】滞在時間の長短と正答率の相関は、直接の因果関係（長く考えれば解ける／短いから解けない等）を意味しません。',
+        '短時間区分での無解答集中（早諦め・読み飛ばし・時間配分不足等）や、長時間区分での非正答（解法に行き詰まっている等）が見られる場合は、その仮説とともに「選択肢・解答類型分析」等で誤答内容を確認する視点を示してください。'
+      ],
+      presets: [
+        {
+          id: 'comprehensive',
+          label: '解答時間と正答の傾向分析（標準）',
+          instruction: [
+            '滞在時間と正答状況のクロス集計および正答群・非正答群の分布から、解答行動の特徴を分析してください。',
+            '1. 【時間分布と2群の違い】有効人数・0秒除外・欠損・600秒以上の状況と、正答群 vs 非正答群の中央値・四分位範囲（Q1〜Q3）の違い。',
+            '2. 【時間区分別の正答率・無解答の傾向】どの時間区分に人数が集まっているか、短時間層や長時間層で正答率・無解答数がどう変化しているか。',
+            '3. 【考えられる解答行動の仮説と検証ポイント】「早諦め・読み飛ばし」「時間切れ」「粘り強い検討」「行き詰まり」等の仮説（同一ページ複数問配置の可能性も踏まえて慎重に）と、「選択肢・解答類型分析」等で次に確認すべき観点。'
+          ]
+        },
+        {
+          id: 'guidance',
+          label: 'つまずき・早諦め等の指導上の視点',
+          instruction: [
+            '解答時間の傾向から、授業中の支援やテストの取り組み方に関する指導の視点を整理してください。',
+            '1. 短時間で非正答・無解答となっている層への支援の視点（問題への取りかかり方、設問条件の読み取り等）。',
+            '2. 時間をかけても正答に至らない層への支援の視点（既習事項との結びつけ、途中確認、見通しの持ち方等）。',
+            '3. テスト全体での時間配分や解答順に関する指導上の留意点。'
+          ]
+        },
+        {
+          id: 'summary',
+          label: '報告用サマリー（簡潔版）',
+          instruction: [
+            'この問題の滞在時間分析から読み取れる要点を簡潔にまとめてください。',
+            '1. 正答群・非正答群の滞在時間比較の要点（中央値・四分位等）',
+            '2. 時間区分別の特徴（正答率・無解答が集中する時間帯）',
+            '3. 解釈上の留意点と次の確認視点（1〜2点）'
+          ]
+        },
+        {
+          id: 'dataOnly',
+          label: '表示データのみ（プロンプトなし）',
+          dataOnly: true,
+          instruction: []
+        }
+      ]
+    }
+  },
+
+  template: [
+    '{{ROLE}}',
+    '',
+    '## 分析の目的・指示',
+    '{{PRESET_BODY}}',
+    '{{USER_COMMENT_BLOCK}}',
+    '## 分析上の前提・ルール',
+    '{{COMMON_RULES}}',
+    '{{TAB_GUIDANCE}}',
+    '',
+    '## 表示データ',
+    '{{DATA_TEXT}}'
+  ].join('\n')
+};
+</script>
+
+<script id="aiDrawerLogicScript">
+(function(){
+  const aiDrawerState = {
+    open: false,
+    wide: false,
+    isManuallyEdited: false,
+    lastContextKey: '',
+    lastGeneratedText: '',
+    presetByTab: {}
+  };
+
+  function getActiveTabId() {
+    const activeView = document.querySelector('.view-section.active');
+    return activeView ? activeView.id : 'files';
+  }
+
+  function formatSignedDiff(val, unit = 'pt') {
+    if (!Number.isFinite(val)) return '-';
+    const rounded = Number(val.toFixed(1));
+    const prefix = rounded > 0 ? '+' : '';
+    return `${prefix}${rounded.toFixed(1)}${unit}`;
+  }
+
+  function formatPctValue(val) {
+    return Number.isFinite(val) ? Number(val).toFixed(1) + '%' : '-';
+  }
+
+  function formatNumValue(val, digits = 1, unit = '') {
+    return Number.isFinite(val) ? Number(val).toFixed(digits) + unit : '-';
+  }
+
+  function mdCell(v) {
+    return String(v ?? '').replace(/\|/g, '｜').replace(/\r?\n/g, ' ');
+  }
+
+  function getAnonUnitName(unit) {
+    if (unit === 'pref') return '県データ';
+    if (unit === 'csv-all') return '読み込んだCSV全体';
+    if (unit === 'office') return '対象教育事務所';
+    if (unit === 'school') return '対象学校';
+    return '対象市町村';
+  }
+
+  function getParentBelongingText(unit, target, sampleRows) {
+    if (!target || unit === 'pref' || unit === 'csv-all' || unit === 'office') return '';
+    const rows = sampleRows && sampleRows.length ? sampleRows : getRowsForRegionSelection(unit, target);
+    const first = rows && rows[0] ? rows[0] : {};
+    const info = first.schoolCode && schoolCodeMap ? (schoolCodeMap[first.schoolCode] || {}) : {};
+    const office = first.office || info.office || '';
+    const muni = first.municipality || info.municipality || '';
+    if (unit === 'municipality') return office ? `所属教育事務所: ${office}` : '';
+    if (unit === 'school') {
+      const joined = [office, muni].filter(Boolean).join(' / ');
+      return joined ? `所属: ${joined}` : '';
+    }
+    return '';
+  }
+
+  function getPrefSummaryMetricsForAi() {
+    if (!prefStats || !prefStats.loaded) {
+      return { loaded: false, count: NaN, avgScore: NaN, fullScore: NaN, avgRate: NaN };
+    }
+    const count = parseNumber(prefStats.summary.participantCount, NaN);
+    const avgScore = parseNumber(prefStats.summary.averageScore, NaN);
+    const fullScore = parseNumber(prefStats.summary.fullScore, NaN);
+    const storedRate = parseNumber(prefStats.summary.averageRate, NaN);
+    const denom = Number.isFinite(fullScore) && fullScore > 0 ? fullScore : parseNumber(overallMaxScore, NaN);
+    const avgRate = Number.isFinite(storedRate)
+      ? storedRate
+      : (Number.isFinite(avgScore) && Number.isFinite(denom) && denom > 0 ? avgScore / denom * 100 : NaN);
+    return { loaded: true, count, avgScore, fullScore: denom, avgRate };
+  }
+
+  function buildScoreDistSummaryLines(rows, maxScoreInput) {
+    const max = Math.max(0, Math.ceil(parseNumber(maxScoreInput, 0) || parseNumber(prefStats.summary.fullScore, 0) || 0));
+    if (!rows || !rows.length || max <= 0) return [];
+    const dist = buildRegionScoreDistributionData(rows);
+    const hasPref = !!(prefStats.loaded && prefStats.scoreDist.length && Array.isArray(dist.prefData));
+    const lines = [];
+    if (max <= 15) {
+      lines.push(hasPref ? '| 得点 | 対象割合 | 県割合 | 県差 |' : '| 得点 | 対象割合 |');
+      lines.push(hasPref ? '| --- | ---: | ---: | ---: |' : '| --- | ---: |');
+      for (let i = 0; i < dist.labels.length; i++) {
+        const localV = Number(dist.regionData[i]);
+        const prefV = hasPref && dist.prefData[i] != null ? Number(dist.prefData[i]) : NaN;
+        if (hasPref) {
+          lines.push(`| ${dist.labels[i]}点 | ${formatPctValue(localV)} | ${formatPctValue(prefV)} | ${Number.isFinite(prefV) ? formatSignedDiff(localV - prefV) : '-'} |`);
+        } else {
+          lines.push(`| ${dist.labels[i]}点 | ${formatPctValue(localV)} |`);
+        }
+      }
+      return lines;
+    }
+    const step = max <= 30 ? 3 : max <= 60 ? 5 : 10;
+    lines.push(hasPref ? '| 得点帯 | 対象割合 | 県割合 | 県差 |' : '| 得点帯 | 対象割合 |');
+    lines.push(hasPref ? '| --- | ---: | ---: | ---: |' : '| --- | ---: |');
+    for (let start = 0; start <= max; start += step) {
+      const end = Math.min(max, start + step - 1);
+      let localSum = 0;
+      let prefSum = 0;
+      let prefCount = 0;
+      for (let pt = start; pt <= end; pt++) {
+        localSum += Number(dist.regionData[pt] || 0);
+        if (hasPref && dist.prefData[pt] != null) {
+          prefSum += Number(dist.prefData[pt]);
+          prefCount++;
+        }
+      }
+      const bandLabel = start === end ? `${start}点` : `${start}〜${end}点`;
+      if (hasPref) {
+        const prefBand = prefCount > 0 ? prefSum : NaN;
+        lines.push(`| ${bandLabel} | ${formatPctValue(localSum)} | ${formatPctValue(prefBand)} | ${Number.isFinite(prefBand) ? formatSignedDiff(localSum - prefBand) : '-'} |`);
+      } else {
+        lines.push(`| ${bandLabel} | ${formatPctValue(localSum)} |`);
+      }
+    }
+    return lines;
+  }
+
+  function buildBoxAndLayerSectionLines(rows) {
+    const lines = [];
+    const localBox = computeBoxStatsFromRows(rows);
+    const prefBox = getPrefBoxStatsAdmin();
+    if (localBox || prefBox) {
+      lines.push('### 得点分布の要約（箱ひげ図・五数要約）');
+      lines.push('| 区分 | 最小値 | Q1 | 中央値 | Q3 | 最大値 | 四分位範囲(IQR) |');
+      lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+      if (localBox) {
+        const iqr = Number(localBox.q3) - Number(localBox.q1);
+        lines.push(`| 表示対象 | ${formatNumValue(localBox.min)} | ${formatNumValue(localBox.q1)} | ${formatNumValue(localBox.median)} | ${formatNumValue(localBox.q3)} | ${formatNumValue(localBox.max)} | ${formatNumValue(iqr)} |`);
+      }
+      if (prefBox) {
+        const iqr = Number(prefBox.q3) - Number(prefBox.q1);
+        lines.push(`| 県データ | ${formatNumValue(prefBox.min)} | ${formatNumValue(prefBox.q1)} | ${formatNumValue(prefBox.median)} | ${formatNumValue(prefBox.q3)} | ${formatNumValue(prefBox.max)} | ${formatNumValue(iqr)} |`);
+      }
+      lines.push('');
+    }
+
+    const layerData = buildRegionScoreLayerData(rows);
+    if (layerData && layerData.valid) {
+      lines.push('### 得点層分布（県四分位基準：A層=上位 〜 D層=下位）');
+      const hasPrefLayer = Array.isArray(layerData.prefData);
+      lines.push(hasPrefLayer ? '| 得点層 | 対象割合 | 県割合 | 県差 |' : '| 得点層 | 対象割合 |');
+      lines.push(hasPrefLayer ? '| --- | ---: | ---: | ---: |' : '| --- | ---: |');
+      for (let i = 0; i < layerData.labels.length; i++) {
+        const lv = Number(layerData.regionData[i]);
+        const pv = hasPrefLayer ? Number(layerData.prefData[i]) : NaN;
+        if (hasPrefLayer) {
+          lines.push(`| ${layerData.labels[i]} | ${formatPctValue(lv)} | ${formatPctValue(pv)} | ${Number.isFinite(pv) ? formatSignedDiff(lv - pv) : '-'} |`);
+        } else {
+          lines.push(`| ${layerData.labels[i]} | ${formatPctValue(lv)} |`);
+        }
+      }
+      lines.push('');
+    }
+
+    const distLines = buildScoreDistSummaryLines(rows, overallMaxScore);
+    if (distLines.length) {
+      lines.push('### 得点帯別の人数割合（得点分布）');
+      lines.push(...distLines);
+      lines.push('');
+    }
+    return lines;
+  }
+
+  function buildAspectSectionLines(rows) {
+    const aspectValidation = getAspectValidation();
+    const aspectLabels = getAspectLabels();
+    const lines = ['### 観点別平均正答率'];
+    if (!aspectLabels.length) {
+      if (aspectValidation.unexpected.length) {
+        lines.push(`- 観点別の想定外値があるため未集計（${aspectValidation.unexpected.join('、')}）`);
+      } else {
+        lines.push('- この教科では観点別の情報は設定されていません。');
+      }
+      lines.push('');
+      return lines;
+    }
+    const localAspect = getCsvAspectRateData(rows, aspectLabels);
+    const prefAspect = getPrefAspectRateData(aspectLabels);
+    const hasPref = Array.isArray(prefAspect);
+    lines.push(hasPref ? '| 観点 | 対象正答率 | 県正答率 | 県差 |' : '| 観点 | 対象正答率 |');
+    lines.push(hasPref ? '| --- | ---: | ---: | ---: |' : '| --- | ---: |');
+    aspectLabels.forEach((label, i) => {
+      const lv = localAspect[i] == null ? NaN : Number(localAspect[i]);
+      const pv = hasPref && prefAspect[i] != null ? Number(prefAspect[i]) : NaN;
+      if (hasPref) {
+        lines.push(`| ${label} | ${formatPctValue(lv)} | ${formatPctValue(pv)} | ${Number.isFinite(lv) && Number.isFinite(pv) ? formatSignedDiff(lv - pv) : '-'} |`);
+      } else {
+        lines.push(`| ${label} | ${formatPctValue(lv)} |`);
+      }
+    });
+    lines.push('');
+    return lines;
+  }
+
+  function buildAreaSectionLines(areaLabels, localRates, prefRates) {
+    const lines = ['### 領域別平均正答率'];
+    if (!areaLabels.length) {
+      lines.push('- 領域別の情報は設定されていません。', '');
+      return lines;
+    }
+    const hasPref = Array.isArray(prefRates);
+    lines.push(hasPref ? '| 領域 | 対象平均正答率 | 県平均正答率 | 県差 |' : '| 領域 | 対象平均正答率 |');
+    lines.push(hasPref ? '| --- | ---: | ---: | ---: |' : '| --- | ---: |');
+    areaLabels.forEach((area, i) => {
+      const lv = localRates[i] == null ? NaN : Number(localRates[i]);
+      const pv = hasPref && prefRates[i] != null ? Number(prefRates[i]) : NaN;
+      if (hasPref) {
+        lines.push(`| ${mdCell(area)} | ${formatPctValue(lv)} | ${formatPctValue(pv)} | ${Number.isFinite(lv) && Number.isFinite(pv) ? formatSignedDiff(lv - pv) : '-'} |`);
+      } else {
+        lines.push(`| ${mdCell(area)} | ${formatPctValue(lv)} |`);
+      }
+    });
+    lines.push('');
+    return lines;
+  }
+
+  function buildQuestionSectionLines(localRates, prefRates) {
+    const lines = ['### 問題別正答率'];
+    if (!questionList.length) {
+      lines.push('- 集計対象の問題がありません。', '');
+      return lines;
+    }
+    const hasPref = Array.isArray(prefRates);
+    const hasAspect = getAspectLabels().length > 0;
+    const cols = ['問題番号', '表示名', '領域'];
+    if (hasAspect) cols.push('観点');
+    cols.push('問題形式', '満点', '対象正答率');
+    if (hasPref) cols.push('県正答率', '県差');
+
+    lines.push('| ' + cols.join(' | ') + ' |');
+    lines.push('| ' + cols.map(c => (c === '満点' || c.includes('正答率') || c === '県差') ? '---:' : '---').join(' | ') + ' |');
+
+    questionList.forEach((q, i) => {
+      const m = questionMasterMap[q] || {};
+      const lv = localRates[i] == null ? NaN : Number(localRates[i]);
+      const pv = hasPref && prefRates[i] != null ? Number(prefRates[i]) : NaN;
+      const row = [
+        mdCell(q),
+        mdCell(cleanText(m.displayName) || q),
+        mdCell(cleanText(m.area) || '-')
+      ];
+      if (hasAspect) row.push(mdCell(cleanText(m.aspect) || '-'));
+      row.push(mdCell(cleanText(m.questionType) || '-'));
+      row.push(String(getQuestionMaxScore(m)));
+      row.push(formatPctValue(lv));
+      if (hasPref) {
+        row.push(formatPctValue(pv));
+        row.push(Number.isFinite(lv) && Number.isFinite(pv) ? formatSignedDiff(lv - pv) : '-');
+      }
+      lines.push('| ' + row.join(' | ') + ' |');
+    });
+    lines.push('');
+    return lines;
+  }
+
+  function buildChildSummarySectionLines(title, groupItems, prefAvgRate, anonymize, anonPrefix) {
+    if (!groupItems || !groupItems.length) return [];
+    const lines = [`### ${title}`];
+    if (anonymize) {
+      lines.push(`- ※匿名化ON：グラフ・一覧の表示順に合わせて「${anonPrefix}1, ${anonPrefix}2…」の仮名に置換しています。`);
+    }
+    const avgs = groupItems.map(g => g.avgRate).filter(Number.isFinite);
+    if (avgs.length) {
+      const minA = Math.min(...avgs);
+      const maxA = Math.max(...avgs);
+      lines.push(`- 対象数: ${groupItems.length}件 / 平均正答率の範囲: ${minA.toFixed(1)}% 〜 ${maxA.toFixed(1)}%（最大・最小差 ${(maxA - minA).toFixed(1)}pt）`);
+    }
+    const qValid = getPrefQuartileValues().valid;
+    const hasPrefAvg = Number.isFinite(prefAvgRate);
+    const headers = ['対象名', '人数', '平均正答率'];
+    if (hasPrefAvg) headers.push('県平均との差');
+    if (qValid) headers.push('A層', 'B層', 'C層', 'D層');
+    lines.push('| ' + headers.join(' | ') + ' |');
+    lines.push('| ' + headers.map(h => h === '対象名' ? '---' : '---:').join(' | ') + ' |');
+
+    groupItems.forEach((g, idx) => {
+      const displayName = anonymize ? `${anonPrefix}${idx + 1}` : mdCell(g.name);
+      const cells = [displayName, `${g.count}人`, formatPctValue(g.avgRate)];
+      if (hasPrefAvg) {
+        cells.push(Number.isFinite(g.avgRate) ? formatSignedDiff(g.avgRate - prefAvgRate) : '-');
+      }
+      if (qValid) {
+        const layers = g.layers || [NaN, NaN, NaN, NaN];
+        cells.push(...layers.map(v => formatPctValue(v)));
+      }
+      lines.push('| ' + cells.join(' | ') + ' |');
+    });
+    lines.push('');
+    return lines;
+  }
+
+  function buildOverallAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '全体レポート（未読み込み）', count: 0 };
+    }
+    const count = analysisRows.length;
+    const rates = analysisRows.map(x => scoreRate(x.totalScore, x.maxScore));
+    const scores = analysisRows.map(x => parseNumber(x.totalScore, 0));
+    const avgRate = count ? rates.reduce((a, b) => a + b, 0) / count : NaN;
+    const avgScore = count ? scores.reduce((a, b) => a + b, 0) / count : NaN;
+    const pref = getPrefSummaryMetricsForAi();
+
+    const qCorrect = Array(questionList.length).fill(0);
+    analysisRows.forEach(st => questionList.forEach((q, i) => {
+      if (st.responses[q]?.isCorrect) qCorrect[i]++;
+    }));
+    const qRates = qCorrect.map(c => count ? Number((c / count * 100).toFixed(1)) : null);
+    const prefQRates = getOverallPrefQuestionRates();
+
+    const areaLabels = [...new Set(questionList.map(q => areaMap[q]).filter(Boolean))];
+    const areaS = {}, areaT = {};
+    areaLabels.forEach(a => { areaS[a] = 0; areaT[a] = 0; });
+    analysisRows.forEach(st => questionList.forEach(q => {
+      const a = areaMap[q];
+      if (a) {
+        areaT[a]++;
+        if (st.responses[q]?.isCorrect) areaS[a]++;
+      }
+    }));
+    const areaRates = areaLabels.map(a => areaT[a] ? Number((areaS[a] / areaT[a] * 100).toFixed(1)) : null);
+    const prefAreaRates = getOverallPrefAreaRates(areaLabels);
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`,
+        `- 対象教科: ${masterConfig.targetSubjectName || '-'}`
+      ] : []),
+      '- レポート種別: 全体レポート（読み込んだ解答CSV全体）',
+      `- 受検者数(N): ${count}人`,
+      `- 全体平均正答率: ${formatPctValue(avgRate)}（平均点 ${formatNumValue(avgScore)}点 / 満点 ${overallMaxScore}点）`
+    ];
+    if (pref.loaded) {
+      const diffStr = Number.isFinite(avgRate) && Number.isFinite(pref.avgRate) ? ` / 県との差 ${formatSignedDiff(avgRate - pref.avgRate)}` : '';
+      lines.push(`- 県データ基準: 県受検者数 ${Number.isFinite(pref.count) ? pref.count + '人' : '-'} / 県平均正答率 ${formatPctValue(pref.avgRate)}（県平均点 ${formatNumValue(pref.avgScore)}点）${diffStr}`);
+    } else {
+      lines.push('- 県データ基準: 未読み込み（CSV内集計のみ）');
+    }
+    if (count < 15) {
+      lines.push(`- ※留意事項: 分析対象が${count}人と少人数のため、割合の解釈にはばらつきの影響を考慮してください。`);
+    }
+    lines.push('');
+
+    lines.push(...buildBoxAndLayerSectionLines(analysisRows));
+    lines.push(...buildAspectSectionLines(analysisRows));
+    lines.push(...buildAreaSectionLines(areaLabels, areaRates, prefAreaRates));
+    lines.push(...buildQuestionSectionLines(qRates, prefQRates));
+
+    const isSchoolUnit = scopeStats.municipalities.size <= 1;
+    const groups = {};
+    analysisRows.forEach(st => {
+      const key = isSchoolUnit ? (st.schoolName || st.schoolCode) : (st.municipality || '未設定');
+      if (!key) return;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(st);
+    });
+    const sortedLabels = Object.keys(groups).sort((a, b) => String(a).localeCompare(String(b), 'ja'));
+    const hasChildGroups = sortedLabels.length > 0;
+    if (options.includeChildren && hasChildGroups) {
+      const groupItems = sortedLabels.map(key => {
+        const rows = groups[key];
+        const ld = buildRegionScoreLayerData(rows);
+        return {
+          name: key,
+          count: rows.length,
+          avgRate: calcRowsAverageRate(rows),
+          layers: ld.valid ? ld.regionData : null
+        };
+      });
+      const title = isSchoolUnit ? '学校別サマリー' : '市町村教育委員会別サマリー';
+      const prefix = isSchoolUnit ? '学校' : '市町村';
+      lines.push(...buildChildSummarySectionLines(title, groupItems, pref.avgRate, options.anonymize, prefix));
+    }
+
+    return {
+      ready: true,
+      contextLabel: '全体レポート（読み込んだCSV全体）',
+      contextKeyExtra: `overall::${count}`,
+      count,
+      hasChildren: hasChildGroups,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function buildRegionAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '選択レポート（未読み込み）', count: 0 };
+    }
+    const unit = document.getElementById('regionUnitSelect')?.value || 'municipality';
+    const target = document.getElementById('regionTargetSelect')?.value || '';
+    if (!target) {
+      return { ready: false, reason: 'no_target', contextLabel: '選択レポート（対象未選択）', count: 0 };
+    }
+    const rows = getRowsForRegionSelection(unit, target);
+    if (!rows.length) {
+      return { ready: false, reason: 'empty_rows', contextLabel: `選択レポート（${getRegionUnitLabel(unit)}：データなし）`, count: 0 };
+    }
+
+    const unitLabel = getRegionUnitLabel(unit);
+    const displayTargetName = options.anonymize ? getAnonUnitName(unit) : target;
+    const count = rows.length;
+    const avgRate = calcRowsAverageRate(rows);
+    const scores = rows.map(st => parseNumber(st.totalScore, 0));
+    const avgScore = count ? scores.reduce((a, b) => a + b, 0) / count : NaN;
+    const pref = getPrefSummaryMetricsForAi();
+    const belongingText = !options.anonymize ? getParentBelongingText(unit, target, rows) : '';
+
+    const qRates = getRegionQuestionRateData(rows);
+    const prefQRates = getPrefQuestionRateDataForAdmin();
+    const areaLabels = [...new Set(questionList.map(q => areaMap[q]).filter(Boolean))];
+    const areaRates = getRegionAreaRateData(rows);
+    const prefAreaRates = getPrefAreaRateDataForAdmin();
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`,
+        `- 対象教科: ${masterConfig.targetSubjectName || '-'}`
+      ] : []),
+      `- レポート種別: 選択レポート（集計単位：${unitLabel}）`,
+      `- 選択対象: ${displayTargetName}${options.anonymize ? '（匿名化済み）' : ''}`
+    ];
+    if (belongingText) lines.push(`- ${belongingText}`);
+    lines.push(
+      `- 受検者数(N): ${count}人`,
+      `- 平均正答率: ${formatPctValue(avgRate)}（平均点 ${formatNumValue(avgScore)}点 / 満点 ${overallMaxScore}点）`
+    );
+    if (pref.loaded) {
+      const diffStr = Number.isFinite(avgRate) && Number.isFinite(pref.avgRate) ? ` / 県との差 ${formatSignedDiff(avgRate - pref.avgRate)}` : '';
+      lines.push(`- 県データ基準: 県受検者数 ${Number.isFinite(pref.count) ? pref.count + '人' : '-'} / 県平均正答率 ${formatPctValue(pref.avgRate)}（県平均点 ${formatNumValue(pref.avgScore)}点）${diffStr}`);
+    } else {
+      lines.push('- 県データ基準: 未読み込み（CSV内集計のみ）');
+    }
+    if (count < 15) {
+      lines.push(`- ※留意事項: 選択対象の受検者数が${count}人と少人数のため、数名の解答で正答率が大きく変動します。`);
+    }
+    lines.push('');
+
+    lines.push(...buildBoxAndLayerSectionLines(rows));
+    lines.push(...buildAspectSectionLines(rows));
+    lines.push(...buildAreaSectionLines(areaLabels, areaRates, prefAreaRates));
+    lines.push(...buildQuestionSectionLines(qRates, prefQRates));
+
+    const childTargets = unit !== 'school' ? getRegionExportTargets(unit, target) : [];
+    const hasChildren = childTargets.length > 0;
+    if (options.includeChildren && hasChildren) {
+      const childItems = childTargets.map(t => {
+        const ld = buildRegionScoreLayerData(t.rows);
+        return {
+          name: unit === 'office' ? (t.municipality || '未設定') : (t.schoolName || t.schoolCode || '未設定'),
+          count: t.rows.length,
+          avgRate: t.rows.length ? calcRowsAverageRate(t.rows) : NaN,
+          layers: ld.valid ? ld.regionData : null
+        };
+      }).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja'));
+      const title = unit === 'office' ? '管内市町村教育委員会別サマリー' : '配下学校別サマリー';
+      const prefix = unit === 'office' ? '市町村' : '学校';
+      lines.push(...buildChildSummarySectionLines(title, childItems, pref.avgRate, options.anonymize, prefix));
+    }
+
+    return {
+      ready: true,
+      contextLabel: `選択レポート（${unitLabel}：${displayTargetName}）`,
+      contextKeyExtra: `region::${unit}::${target}`,
+      count,
+      hasChildren,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function getCompareAvgScoreForAi(unit, target) {
+    if (unit === 'pref') {
+      return getPrefSummaryMetricsForAi().avgScore;
+    }
+    const rows = getRowsForCompareSelection(unit, target) || [];
+    if (!rows.length) return NaN;
+    return rows.reduce((a, b) => a + parseNumber(b.totalScore, 0), 0) / rows.length;
+  }
+
+  function buildCompareAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '比較レポート（未読み込み）', count: 0 };
+    }
+    const leftUnit = document.getElementById('compareLeftUnitSelect')?.value || 'pref';
+    const leftTarget = document.getElementById('compareLeftTargetSelect')?.value || '';
+    const rightUnit = document.getElementById('compareRightUnitSelect')?.value || 'csv-all';
+    const rightTarget = document.getElementById('compareRightTargetSelect')?.value || '';
+    const leftSummary = getCompareSummary(leftUnit, leftTarget);
+    const rightSummary = getCompareSummary(rightUnit, rightTarget);
+
+    if (!leftTarget || !rightTarget || !leftSummary.exists || !rightSummary.exists) {
+      return { ready: false, reason: 'no_target', contextLabel: '比較レポート（対象未設定またはデータなし）', count: 0 };
+    }
+
+    const isSameTarget = (leftUnit === rightUnit && leftTarget === rightTarget);
+    let leftName = leftSummary.label;
+    let rightName = rightSummary.label;
+    if (options.anonymize) {
+      const leftFixed = (leftUnit === 'pref' || leftUnit === 'csv-all');
+      const rightFixed = (rightUnit === 'pref' || rightUnit === 'csv-all');
+      const leftBase = getAnonUnitName(leftUnit);
+      const rightBase = getAnonUnitName(rightUnit);
+      if (isSameTarget) {
+        leftName = leftBase;
+        rightName = rightBase;
+      } else if (!leftFixed && !rightFixed && leftUnit === rightUnit) {
+        leftName = leftBase + 'A';
+        rightName = rightBase + 'B';
+      } else {
+        leftName = leftBase;
+        rightName = rightBase;
+      }
+    }
+
+    const leftCol = `左:${mdCell(leftName)}`;
+    const rightCol = `右:${mdCell(rightName)}`;
+    const leftAvgScore = getCompareAvgScoreForAi(leftUnit, leftTarget);
+    const rightAvgScore = getCompareAvgScoreForAi(rightUnit, rightTarget);
+    const fullScore = parseNumber(overallMaxScore, 0) || parseNumber(prefStats.summary.fullScore, 0) || 0;
+    const minCount = Math.min(leftSummary.count || 0, rightSummary.count || 0);
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`,
+        `- 対象教科: ${masterConfig.targetSubjectName || '-'}`
+      ] : []),
+      '- レポート種別: 比較レポート（差はすべて「右対象 − 左対象」）',
+      `- 満点: ${fullScore}点`
+    ];
+    if (isSameTarget) {
+      lines.push('- ※補足: 左対象と右対象には同一の対象が選択されています。');
+    }
+    if (minCount > 0 && minCount < 15) {
+      lines.push(`- ※留意事項: 比較対象の最小受検者数が${minCount}人と少人数のため、数名の回答で数値が大きく変動します。`);
+    }
+    lines.push('');
+
+    lines.push('### 対象サマリー比較');
+    lines.push('| 項目 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    lines.push(`| 集計単位 | ${mdCell(leftSummary.unitLabel)} | ${mdCell(rightSummary.unitLabel)} | - |`);
+    if (!options.anonymize) {
+      const lb = getParentBelongingText(leftUnit, leftTarget, getRowsForCompareSelection(leftUnit, leftTarget));
+      const rb = getParentBelongingText(rightUnit, rightTarget, getRowsForCompareSelection(rightUnit, rightTarget));
+      if (lb || rb) {
+        lines.push(`| 所属 | ${mdCell(lb.replace(/^所属(?:教育事務所)?:\s*/, '') || '-')} | ${mdCell(rb.replace(/^所属(?:教育事務所)?:\s*/, '') || '-')} | - |`);
+      }
+    }
+    lines.push(`| 受検者数(N) | ${leftSummary.count || 0}人 | ${rightSummary.count || 0}人 | ${formatSignedDiff((rightSummary.count || 0) - (leftSummary.count || 0), '人').replace(/\.0人$/, '人')} |`);
+    lines.push(`| 平均正答率 | ${formatPctValue(leftSummary.avgRate)} | ${formatPctValue(rightSummary.avgRate)} | ${Number.isFinite(leftSummary.avgRate) && Number.isFinite(rightSummary.avgRate) ? formatSignedDiff(rightSummary.avgRate - leftSummary.avgRate) : '-'} |`);
+    lines.push(`| 平均点 | ${formatNumValue(leftAvgScore, 1, '点')} | ${formatNumValue(rightAvgScore, 1, '点')} | ${Number.isFinite(leftAvgScore) && Number.isFinite(rightAvgScore) ? formatSignedDiff(rightAvgScore - leftAvgScore, '点') : '-'} |`);
+    lines.push('');
+
+    // 五数要約
+    const leftBox = getCompareRowsOrPrefStats(leftUnit, leftTarget);
+    const rightBox = getCompareRowsOrPrefStats(rightUnit, rightTarget);
+    if (leftBox || rightBox) {
+      const leftIqr = leftBox ? Number(leftBox.q3) - Number(leftBox.q1) : NaN;
+      const rightIqr = rightBox ? Number(rightBox.q3) - Number(rightBox.q1) : NaN;
+      const boxMetrics = [
+        ['最小値', leftBox ? Number(leftBox.min) : NaN, rightBox ? Number(rightBox.min) : NaN],
+        ['Q1', leftBox ? Number(leftBox.q1) : NaN, rightBox ? Number(rightBox.q1) : NaN],
+        ['中央値', leftBox ? Number(leftBox.median) : NaN, rightBox ? Number(rightBox.median) : NaN],
+        ['Q3', leftBox ? Number(leftBox.q3) : NaN, rightBox ? Number(rightBox.q3) : NaN],
+        ['最大値', leftBox ? Number(leftBox.max) : NaN, rightBox ? Number(rightBox.max) : NaN],
+        ['四分位範囲(IQR)', leftIqr, rightIqr]
+      ];
+      lines.push('### 得点分布の要約比較（箱ひげ図・五数要約）');
+      lines.push('| 指標 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+      lines.push('| --- | ---: | ---: | ---: |');
+      boxMetrics.forEach(([label, lv, rv]) => {
+        lines.push(`| ${label} | ${formatNumValue(lv)} | ${formatNumValue(rv)} | ${Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv, '点') : '-'} |`);
+      });
+      lines.push('');
+    }
+
+    // 得点層分布
+    const leftLayer = getCompareScoreLayerSeries(leftUnit, leftTarget);
+    const rightLayer = getCompareScoreLayerSeries(rightUnit, rightTarget);
+    if (leftLayer.valid && rightLayer.valid) {
+      lines.push('### 得点層分布比較（県四分位基準：A層=上位 〜 D層=下位）');
+      lines.push('| 得点層 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+      lines.push('| --- | ---: | ---: | ---: |');
+      for (let i = 0; i < rightLayer.labels.length; i++) {
+        const lv = leftLayer.data && leftLayer.data[i] != null ? Number(leftLayer.data[i]) : NaN;
+        const rv = rightLayer.data && rightLayer.data[i] != null ? Number(rightLayer.data[i]) : NaN;
+        lines.push(`| ${rightLayer.labels[i]} | ${formatPctValue(lv)} | ${formatPctValue(rv)} | ${Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv) : '-'} |`);
+      }
+      lines.push('');
+    }
+
+    // 得点分布
+    const leftDist = getCompareScoreDistData(leftUnit, leftTarget);
+    const rightDist = getCompareScoreDistData(rightUnit, rightTarget);
+    const maxPt = Math.max(0, Math.ceil(fullScore));
+    if (maxPt > 0 && ((leftDist.data && leftDist.data.length) || (rightDist.data && rightDist.data.length))) {
+      lines.push('### 得点帯別の人数割合比較（得点分布）');
+      lines.push('| 得点帯 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+      lines.push('| --- | ---: | ---: | ---: |');
+      const step = maxPt <= 15 ? 1 : maxPt <= 30 ? 3 : maxPt <= 60 ? 5 : 10;
+      for (let start = 0; start <= maxPt; start += step) {
+        const end = Math.min(maxPt, start + step - 1);
+        let lSum = 0, lCnt = 0, rSum = 0, rCnt = 0;
+        for (let pt = start; pt <= end; pt++) {
+          if (leftDist.data && leftDist.data[pt] != null && Number.isFinite(Number(leftDist.data[pt]))) {
+            lSum += Number(leftDist.data[pt]);
+            lCnt++;
+          }
+          if (rightDist.data && rightDist.data[pt] != null && Number.isFinite(Number(rightDist.data[pt]))) {
+            rSum += Number(rightDist.data[pt]);
+            rCnt++;
+          }
+        }
+        const lv = lCnt > 0 ? lSum : NaN;
+        const rv = rCnt > 0 ? rSum : NaN;
+        const band = start === end ? `${start}点` : `${start}〜${end}点`;
+        lines.push(`| ${band} | ${formatPctValue(lv)} | ${formatPctValue(rv)} | ${Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv) : '-'} |`);
+      }
+      lines.push('');
+    }
+
+    // 観点別
+    const aspectLabels = getAspectLabels();
+    lines.push('### 観点別平均正答率比較');
+    if (!aspectLabels.length) {
+      const av = getAspectValidation();
+      lines.push(av.unexpected.length ? `- 観点別の想定外値があるため未集計（${av.unexpected.join('、')}）` : '- この教科では観点別の情報は設定されていません。', '');
+    } else {
+      const leftAspect = getCompareAspectRateData(leftUnit, leftTarget, aspectLabels) || [];
+      const rightAspect = getCompareAspectRateData(rightUnit, rightTarget, aspectLabels) || [];
+      lines.push('| 観点 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+      lines.push('| --- | ---: | ---: | ---: |');
+      aspectLabels.forEach((lbl, i) => {
+        const lv = leftAspect[i] != null ? Number(leftAspect[i]) : NaN;
+        const rv = rightAspect[i] != null ? Number(rightAspect[i]) : NaN;
+        lines.push(`| ${lbl} | ${formatPctValue(lv)} | ${formatPctValue(rv)} | ${Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv) : '-'} |`);
+      });
+      lines.push('');
+    }
+
+    // 領域別
+    const areaLabels = [...new Set(questionList.map(q => areaMap[q]).filter(Boolean))];
+    lines.push('### 領域別平均正答率比較');
+    if (!areaLabels.length) {
+      lines.push('- 領域別の情報は設定されていません。', '');
+    } else {
+      const leftArea = getCompareAreaRateData(leftUnit, leftTarget) || [];
+      const rightArea = getCompareAreaRateData(rightUnit, rightTarget) || [];
+      lines.push('| 領域 | ' + leftCol + ' | ' + rightCol + ' | 差(右−左) |');
+      lines.push('| --- | ---: | ---: | ---: |');
+      areaLabels.forEach((area, i) => {
+        const lv = leftArea[i] != null ? Number(leftArea[i]) : NaN;
+        const rv = rightArea[i] != null ? Number(rightArea[i]) : NaN;
+        lines.push(`| ${mdCell(area)} | ${formatPctValue(lv)} | ${formatPctValue(rv)} | ${Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv) : '-'} |`);
+      });
+      lines.push('');
+    }
+
+    // 問題別
+    lines.push('### 問題別正答率比較');
+    if (!questionList.length) {
+      lines.push('- 集計対象の問題がありません。', '');
+    } else {
+      const leftQ = getCompareQuestionRateData(leftUnit, leftTarget) || [];
+      const rightQ = getCompareQuestionRateData(rightUnit, rightTarget) || [];
+      const hasAspect = aspectLabels.length > 0;
+      const cols = ['問題番号', '表示名', '領域'];
+      if (hasAspect) cols.push('観点');
+      cols.push('問題形式', '満点', leftCol, rightCol, '差(右−左)');
+      lines.push('| ' + cols.join(' | ') + ' |');
+      lines.push('| ' + cols.map(c => (c === '満点' || c === leftCol || c === rightCol || c === '差(右−左)') ? '---:' : '---').join(' | ') + ' |');
+      questionList.forEach((q, i) => {
+        const m = questionMasterMap[q] || {};
+        const lv = leftQ[i] != null ? Number(leftQ[i]) : NaN;
+        const rv = rightQ[i] != null ? Number(rightQ[i]) : NaN;
+        const row = [
+          mdCell(q),
+          mdCell(cleanText(m.displayName) || q),
+          mdCell(cleanText(m.area) || '-')
+        ];
+        if (hasAspect) row.push(mdCell(cleanText(m.aspect) || '-'));
+        row.push(mdCell(cleanText(m.questionType) || '-'));
+        row.push(String(getQuestionMaxScore(m)));
+        row.push(formatPctValue(lv));
+        row.push(formatPctValue(rv));
+        row.push(Number.isFinite(lv) && Number.isFinite(rv) ? formatSignedDiff(rv - lv) : '-');
+        lines.push('| ' + row.join(' | ') + ' |');
+      });
+      lines.push('');
+    }
+
+    return {
+      ready: true,
+      contextLabel: `比較レポート（左：${leftName} vs 右：${rightName}）`,
+      contextKeyExtra: `compare::${leftUnit}::${leftTarget}::${rightUnit}::${rightTarget}`,
+      count: minCount,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function getPrefCorrectRateWithFallback(m, isShort) {
+    const direct = getPrefQuestionCorrectRate(m);
+    if (direct !== null) return direct;
+    if (isShort && prefStats && prefStats.loaded && m) {
+      const v = Number(prefStats.choiceRates[m.questionId + '||__correct__']);
+      if (Number.isFinite(v)) return Number(v.toFixed(1));
+    }
+    return null;
+  }
+
+  function buildChoiceAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '選択肢・解答類型分析（未読み込み）', count: 0 };
+    }
+    const unit = document.getElementById('choiceUnitSelect')?.value || 'csv-all';
+    const target = document.getElementById('choiceTargetSelect')?.value || '';
+    const qid = document.getElementById('choiceQuestionSelect')?.value || '';
+    const m = questionMasterList.find(x => x.questionId === qid);
+    const rows = getChoiceRowsForSelection(unit, target);
+
+    if (!m || !target || !rows.length) {
+      return { ready: false, reason: 'no_target', contextLabel: '選択肢・解答類型分析（対象または問題なし）', count: 0 };
+    }
+
+    const unitLabel = unit === 'csv-all' ? '読み込んだCSV全体' : getRegionUnitLabel(unit);
+    const displayTargetName = unit === 'csv-all'
+      ? '読み込んだCSV全体'
+      : (options.anonymize ? getAnonUnitName(unit) : target);
+    const belongingText = !options.anonymize ? getParentBelongingText(unit, target, rows) : '';
+
+    const agg = aggregateChoiceQuestion(rows, m);
+    const isShort = !!agg.isShortAnswer;
+    const isAnsType = isAnswerTypeMaster(m);
+    const isMultiChoice = !isShort && !isAnsType && (compactText(m.questionType).includes('複数') || agg.scoringRule === 'exact' || agg.total > agg.denom);
+    const blankCount = agg.data.find(x => x.isBlank)?.count || 0;
+    const answeredCount = Math.max(0, agg.denom - blankCount);
+    const blankRate = agg.denom ? (blankCount / agg.denom * 100) : 0;
+    const prefChoiceData = getPrefChoiceRateData(m, agg.data);
+    const prefCorrect = getPrefCorrectRateWithFallback(m, isShort);
+    const ruleLabel = isShort ? '自動採点（短答式）' : getScoringRuleLabel(agg.scoringRule);
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`,
+        `- 対象教科: ${masterConfig.targetSubjectName || '-'}`
+      ] : []),
+      '- レポート種別: 選択肢・解答類型分析',
+      `- 集計対象: ${displayTargetName}（集計単位：${unitLabel}）${options.anonymize && unit !== 'csv-all' ? '（匿名化済み）' : ''}`
+    ];
+    if (belongingText) lines.push(`- ${belongingText}`);
+    lines.push(
+      `- 選択中の問題: ${m.questionId}（表示名：${cleanText(m.displayName) || m.questionId}）`,
+      `- 領域／観点: ${cleanText(m.area) || '-'} / ${cleanText(m.aspect) || '-'}`,
+      `- 問題形式／採点ルール: ${cleanText(m.questionType) || (isAnsType ? '解答類型' : '選択式')} / ${ruleLabel}`,
+      `- 対象人数(母数): ${agg.denom}人（解答者 ${answeredCount}人 / 無解答 ${blankCount}人・無解答率 ${blankRate.toFixed(1)}%）`
+    );
+
+    if (agg.scoringRule === 'exact') {
+      const prefStr = prefCorrect !== null
+        ? ` / 県完全解率 ${prefCorrect.toFixed(1)}%（県差 ${formatSignedDiff(agg.correctnessRate - prefCorrect)}）`
+        : '';
+      lines.push(`- 完全解率: ${agg.correctnessRate.toFixed(1)}%（正 ${agg.csvCorrect}人 / 誤 ${agg.csvIncorrect}人 / 対象 ${agg.denom}人）${prefStr}`);
+    } else {
+      const prefStr = prefCorrect !== null
+        ? ` / 県正答率 ${prefCorrect.toFixed(1)}%（県差 ${formatSignedDiff(agg.correctnessRate - prefCorrect)}）`
+        : '';
+      lines.push(`- ${agg.correctnessLabel}: ${agg.correctnessRate.toFixed(1)}%（正 ${agg.csvCorrect}人 / 誤 ${agg.csvIncorrect}人 / 対象 ${agg.denom}人）${prefStr}`);
+    }
+
+    if (agg.denom < 15) {
+      lines.push(`- ※留意事項: 対象人数が${agg.denom}人と少人数のため、1人の回答で割合が大きく変動します。`);
+    }
+    lines.push('');
+
+    lines.push(`### 選択中問題の詳細分布（${m.questionId}：${cleanText(m.displayName) || m.questionId}）`);
+    if (isMultiChoice) {
+      lines.push(`- ※複数選択式（延べ選択数 ${agg.total}件 / 母数 ${agg.denom}人）のため、各選択肢の選択率合計は100%を超える場合があります。`);
+    }
+    if (isAnsType) {
+      lines.push('- ※解答類型問題のため、「類型1・類型2…」の具体的な誤答内容（採点基準）は本データに含まれていません。分析後は採点基準表・実際の解答例と照合してください。');
+    }
+    if (isShort) {
+      lines.push('- ※短答式（自動採点）のため、「正答」「解答のある誤答」「無解答」の3区分で集計しています。');
+    }
+
+    const hasPrefChoice = Array.isArray(prefChoiceData);
+    lines.push(hasPrefChoice ? '| 区分・選択肢 | 判定 | 人数 | 自群割合 | 県割合 | 県差 |' : '| 区分・選択肢 | 判定 | 人数 | 自群割合 |');
+    lines.push(hasPrefChoice ? '| --- | --- | ---: | ---: | ---: | ---: |' : '| --- | --- | ---: | ---: |');
+
+    agg.data.forEach((x, idx) => {
+      const judge = x.correct ? '正答' : x.isUnknown ? 'マスタ外' : x.isBlank ? '無解答' : '誤答';
+      const lv = Number(x.rate);
+      if (hasPrefChoice) {
+        const pv = prefChoiceData[idx] != null ? Number(prefChoiceData[idx]) : NaN;
+        lines.push(`| ${mdCell(x.label)} | ${judge} | ${x.count}人 | ${formatPctValue(lv)} | ${formatPctValue(pv)} | ${Number.isFinite(pv) ? formatSignedDiff(lv - pv) : '-'} |`);
+      } else {
+        lines.push(`| ${mdCell(x.label)} | ${judge} | ${x.count}人 | ${formatPctValue(lv)} |`);
+      }
+    });
+
+    if (agg.unknownTotal > 0 && Array.isArray(agg.unknown) && agg.unknown.length) {
+      const detail = agg.unknown.map(u => `${u.value}=${u.count}件`).join('、');
+      lines.push(`- ※マスタ外解答の内訳（合計${agg.unknownTotal}件）: ${detail}`);
+    }
+    lines.push('');
+
+    if (options.includeAllChoices) {
+      const allQs = getChoiceQuestions();
+      if (allQs.length) {
+        lines.push(`### 全対象問題のサマリー（全${allQs.length}問）`);
+        lines.push('| 問題番号 | 表示名 | 種別 | 自群正答(完全解)率 | 県正答率 | 県差 | 無解答率 | 最多誤答区分(割合) |');
+        lines.push('| --- | --- | --- | ---: | ---: | ---: | ---: | --- |');
+        allQs.forEach(qm => {
+          const qa = aggregateChoiceQuestion(rows, qm);
+          const qIsShort = !!qa.isShortAnswer;
+          const qIsAns = isAnswerTypeMaster(qm);
+          const kind = qIsShort ? '短答式(自動)' : qIsAns ? '解答類型' : (qa.scoringRule === 'exact' ? '複数選択(完全解)' : (cleanText(qm.questionType) || '選択式'));
+          const qBlank = qa.data.find(x => x.isBlank)?.count || 0;
+          const qBlankRate = qa.denom ? (qBlank / qa.denom * 100) : NaN;
+          const qPref = getPrefCorrectRateWithFallback(qm, qIsShort);
+          const wrongItems = qa.data.filter(x => !x.correct && !x.isBlank && Number(x.count) > 0);
+          let topWrongStr = '-';
+          if (wrongItems.length) {
+            const maxCnt = Math.max(...wrongItems.map(x => x.count));
+            const topWrong = wrongItems.filter(x => x.count === maxCnt);
+            topWrongStr = topWrong.slice(0, 2).map(x => `${mdCell(x.label)}(${formatPctValue(x.rate)})`).join('、') + (topWrong.length > 2 ? ' ほか' : '');
+          }
+          lines.push(`| ${mdCell(qm.questionId)} | ${mdCell(cleanText(qm.displayName) || qm.questionId)} | ${mdCell(kind)} | ${formatPctValue(qa.correctnessRate)} | ${formatPctValue(qPref)} | ${qPref !== null ? formatSignedDiff(qa.correctnessRate - qPref) : '-'} | ${formatPctValue(qBlankRate)} | ${topWrongStr} |`);
+        });
+        lines.push('');
+      }
+    }
+
+    return {
+      ready: true,
+      contextLabel: `選択肢・解答類型分析（${displayTargetName} / ${m.questionId}）`,
+      contextKeyExtra: `choice::${unit}::${target}::${m.questionId}::${!!options.includeAllChoices}`,
+      count: agg.denom,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function calcTimeGroupSummary(sortedTimes) {
+    const n = sortedTimes.length;
+    if (!n) {
+      return { n: 0, mean: NaN, min: NaN, q1: NaN, med: NaN, q3: NaN, max: NaN, iqr: NaN };
+    }
+    const mean = sortedTimes.reduce((a, b) => a + b, 0) / n;
+    const min = sortedTimes[0];
+    const q1 = timeQuantile(sortedTimes, 0.25);
+    const med = timeQuantile(sortedTimes, 0.5);
+    const q3 = timeQuantile(sortedTimes, 0.75);
+    const max = sortedTimes[n - 1];
+    return { n, mean, min, q1, med, q3, max, iqr: q3 - q1 };
+  }
+
+  function buildTimeCrossAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '滞在時間クロス（未読み込み）', count: 0 };
+    }
+    const unit = document.getElementById('timeUnitSelect')?.value || 'csv-all';
+    const target = document.getElementById('timeTargetSelect')?.value || '';
+    const qid = document.getElementById('timeQuestionSelect')?.value || '';
+    const m = questionMasterList.find(x => x.questionId === qid);
+    const rows = timeRows();
+
+    if (!m || !rows.length || (unit !== 'csv-all' && !target)) {
+      return { ready: false, reason: 'no_target', contextLabel: '滞在時間クロス（対象または問題なし）', count: 0 };
+    }
+
+    const mode = document.getElementById('timeModeSelect')?.value || 'fixed';
+    const bounds = ['timeB1', 'timeB2', 'timeB3', 'timeB4'].map(id => Number(document.getElementById(id)?.value));
+    if (mode === 'fixed' && (!bounds.every(Number.isFinite) || bounds.some(x => x < 0) || !(bounds[0] < bounds[1] && bounds[1] < bounds[2] && bounds[2] < bounds[3]))) {
+      return { ready: false, reason: 'invalid_bounds', contextLabel: '滞在時間クロス（固定境界エラー）', count: 0 };
+    }
+
+    const col = collectTimeData(rows, m);
+    const times = col.data.map(x => x.time);
+    const validCount = col.data.length;
+    const totalCount = rows.length;
+    const zeroPct = totalCount ? (col.zeroExcluded / totalCount * 100) : NaN;
+    const missingPct = totalCount ? (col.missing / totalCount * 100) : NaN;
+    const longCount = times.filter(x => x >= 600).length;
+    const longPct = validCount ? (longCount / validCount * 100) : NaN;
+    const overallCorrectInValid = col.data.filter(x => x.correct).length;
+    const overallValidRate = validCount ? (overallCorrectInValid / validCount * 100) : NaN;
+
+    const sortedAll = [...times].sort((a, b) => a - b);
+    const allStats = calcTimeGroupSummary(sortedAll);
+
+    const unitLabel = unit === 'csv-all' ? '読み込んだCSV全体' : getRegionUnitLabel(unit);
+    const displayTargetName = unit === 'csv-all'
+      ? '読み込んだCSV全体'
+      : (options.anonymize ? getAnonUnitName(unit) : target);
+    const belongingText = !options.anonymize ? getParentBelongingText(unit, target, rows) : '';
+    const modeLabel = mode === 'fixed' ? `固定区分（境界：${bounds.join(' / ')}秒）` : '四分位区分';
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`,
+        `- 対象教科: ${masterConfig.targetSubjectName || '-'}`
+      ] : []),
+      '- レポート種別: 滞在時間クロス',
+      `- 集計対象: ${displayTargetName}（集計単位：${unitLabel}）${options.anonymize && unit !== 'csv-all' ? '（匿名化済み）' : ''}`
+    ];
+    if (belongingText) lines.push(`- ${belongingText}`);
+    lines.push(
+      `- 選択中の問題: ${m.questionId}（表示名：${cleanText(m.displayName) || m.questionId}）`,
+      `- 領域／観点: ${cleanText(m.area) || '-'} / ${cleanText(m.aspect) || '-'}`,
+      `- 問題形式／採点形式: ${cleanText(m.questionType) || '-'} / ${cleanText(m.scoringType) || '-'}`,
+      `- 区分方式: ${modeLabel}`,
+      `- 対象人数: ${totalCount}人（時間有効: ${validCount}人 / 0秒除外: ${col.zeroExcluded}人[${formatPctValue(zeroPct)}] / 時間欠損: ${col.missing}人[${formatPctValue(missingPct)}]）`,
+      `- 600秒以上の長時間値: ${longCount}人（時間有効人数の${formatPctValue(longPct)} ※除外せず分析対象に含む）`,
+      `- 時間有効群の全体指標: 正答率 ${formatPctValue(overallValidRate)} / 平均 ${formatNumValue(allStats.mean, 1, '秒')} / 中央値 ${formatNumValue(allStats.med, 1, '秒')} / Q1 ${formatNumValue(allStats.q1, 1, '秒')} / Q3 ${formatNumValue(allStats.q3, 1, '秒')}`
+    );
+    if (validCount > 0 && validCount < 15) {
+      lines.push(`- ※留意事項: 時間有効人数が${validCount}人と少人数のため、区分ごとの数値のばらつきにご注意ください。`);
+    }
+    lines.push('');
+
+    if (validCount === 0) {
+      lines.push('### 時間区分別集計', '- 時間有効データが0人のため、区分別集計および分布統計を算出できません。', '');
+    } else {
+      const binDef = makeTimeBins(col.data, mode, bounds);
+      const bins = aggregateTimeBins(col.data, binDef.specs);
+
+      lines.push('### 時間区分別集計（構成比の分母は時間有効人数）');
+      lines.push('| 時間区分 | 人数 | 構成比 | 正答 | 非正答 | 無解答 | 正答率 |');
+      lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+      bins.forEach(b => {
+        const compPct = validCount ? (b.count / validCount * 100) : NaN;
+        lines.push(`| ${mdCell(b.label)} | ${b.count}人 | ${formatPctValue(compPct)} | ${b.correct}人 | ${b.nonCorrect}人 | ${b.unanswered}人 | ${formatPctValue(b.rate)} |`);
+      });
+      lines.push('');
+
+      const correctTimes = col.data.filter(x => x.correct).map(x => x.time).sort((a, b) => a - b);
+      const nonTimes = col.data.filter(x => !x.correct).map(x => x.time).sort((a, b) => a - b);
+      const nonUnansweredCount = col.data.filter(x => !x.correct && x.unanswered).length;
+      const cs = calcTimeGroupSummary(correctTimes);
+      const ns = calcTimeGroupSummary(nonTimes);
+
+      lines.push('### 正答群・非正答群のページ滞在時間（箱ひげ図の数値要約・実測値）');
+      lines.push('| 群 | 人数 | 平均 | 最小値 | Q1 | 中央値 | Q3 | 最大値 | 四分位範囲(IQR) |');
+      lines.push('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+      [
+        ['正答群', cs],
+        ['非正答群（誤答＋無解答）', ns]
+      ].forEach(([lbl, s]) => {
+        lines.push(`| ${lbl} | ${s.n}人 | ${formatNumValue(s.mean, 1, '秒')} | ${formatNumValue(s.min, 1, '秒')} | ${formatNumValue(s.q1, 1, '秒')} | ${formatNumValue(s.med, 1, '秒')} | ${formatNumValue(s.q3, 1, '秒')} | ${formatNumValue(s.max, 1, '秒')} | ${formatNumValue(s.iqr, 1, '秒')} |`);
+      });
+      if (cs.n > 0 && ns.n > 0) {
+        lines.push(`- 群間差（正答群 − 非正答群）: 中央値差 ${formatSignedDiff(cs.med - ns.med, '秒')} / 平均差 ${formatSignedDiff(cs.mean - ns.mean, '秒')}`);
+      }
+      if (ns.n > 0) {
+        lines.push(`- 非正答群の内訳: 無解答 ${nonUnansweredCount}人（非正答群の${formatPctValue(nonUnansweredCount / ns.n * 100)}） / 解答のある誤答 ${ns.n - nonUnansweredCount}人`);
+      }
+      if (typeof timeBoxAxisMaxApplied !== 'undefined' && Number.isFinite(timeBoxAxisMaxApplied) && timeBoxAxisMaxApplied > 0) {
+        lines.push(`- ※注記: 画面上の箱ひげ図は縦軸最大値 ${timeBoxAxisMaxApplied.toFixed(1)}秒で表示制限中ですが、上記表は表示制限前の実測値です。`);
+      }
+      lines.push('');
+    }
+
+    return {
+      ready: true,
+      contextLabel: `滞在時間クロス（${displayTargetName} / ${m.questionId}）`,
+      contextKeyExtra: `time::${unit}::${target}::${m.questionId}::${mode}::${mode === 'fixed' ? bounds.join(',') : 'q'}`,
+      count: validCount,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function buildPromptText(tabCfg, preset, userComment, dataText) {
+    if (preset && preset.dataOnly) {
+      return dataText;
+    }
+    const commonRulesText = (AI_PROMPT_CONFIG.commonRules || []).map(x => `- ${x}`).join('\n');
+    const tabGuidanceText = (tabCfg.tabGuidance || []).map(x => `- ${x}`).join('\n');
+    const presetBody = (preset?.instruction || []).join('\n');
+    const trimmedComment = cleanText(userComment);
+    const userCommentBlock = trimmedComment
+      ? `\n## 利用者からの追加コメント・評価の視点\n${trimmedComment}\n`
+      : '';
+
+    return AI_PROMPT_CONFIG.template
+      .replace('{{ROLE}}', () => AI_PROMPT_CONFIG.role || '')
+      .replace('{{PRESET_BODY}}', () => presetBody)
+      .replace('{{USER_COMMENT_BLOCK}}', () => userCommentBlock)
+      .replace('{{COMMON_RULES}}', () => commonRulesText)
+      .replace('{{TAB_GUIDANCE}}', () => tabGuidanceText)
+      .replace('{{DATA_TEXT}}', () => dataText)
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function populatePresetSelect(tabId, tabCfg) {
+    const sel = document.getElementById('aiPresetSelect');
+    if (!sel) return null;
+    const presets = (tabCfg && Array.isArray(tabCfg.presets)) ? tabCfg.presets : [];
+    const currentVal = aiDrawerState.presetByTab[tabId] || sel.value;
+    sel.innerHTML = '';
+    if (!presets.length) {
+      sel.innerHTML = '<option value="">-- このタブのテンプレートはありません --</option>';
+      sel.disabled = true;
+      return null;
+    }
+    presets.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.label;
+      sel.appendChild(o);
+    });
+    sel.disabled = false;
+    const chosen = presets.some(p => p.id === currentVal) ? currentVal : presets[0].id;
+    sel.value = chosen;
+    aiDrawerState.presetByTab[tabId] = chosen;
+    return presets.find(p => p.id === chosen) || presets[0];
+  }
+
+  function renderQuickCommentChips() {
+    const wrap = document.getElementById('aiQuickCommentChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    (AI_PROMPT_CONFIG.quickComments || []).forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ai-chip-btn';
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => {
+        const box = document.getElementById('aiUserComment');
+        if (!box) return;
+        const cur = cleanText(box.value);
+        if (cur.includes(item.text)) return;
+        box.value = cur ? `${cur}\n${item.text}` : item.text;
+        handleAiUserCommentInput();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateCharCountAndEditedUi() {
+    const out = document.getElementById('aiOutputTextarea');
+    const countEl = document.getElementById('aiCharCount');
+    const badgeEl = document.getElementById('aiEditedBadge');
+    const copyBtn = document.getElementById('aiCopyBtn');
+    const regenBtn = document.getElementById('aiRegenerateBtn');
+    const textVal = out ? out.value : '';
+    if (countEl) countEl.textContent = `約 ${textVal.length.toLocaleString('ja-JP')} 文字`;
+    if (badgeEl) badgeEl.hidden = !aiDrawerState.isManuallyEdited;
+    if (copyBtn) copyBtn.disabled = !textVal.trim();
+    if (regenBtn) regenBtn.disabled = !aiDrawerState.lastGeneratedText;
+  }
+
+  function updateTriggerButtonVisual(tabId, tabCfg) {
+    const btn = document.getElementById('aiDrawerToggleBtn');
+    const label = document.getElementById('aiDrawerToggleText');
+    if (!btn || !label) return;
+    btn.classList.toggle('active', aiDrawerState.open);
+    btn.setAttribute('aria-expanded', aiDrawerState.open ? 'true' : 'false');
+    if (tabCfg && tabCfg.supported && isCsvLoaded && isRosterLoaded && isMasterLoaded && analysisRows.length) {
+      label.textContent = `AI分析用プロンプト（${tabCfg.tabLabel}）`;
+    } else {
+      label.textContent = 'AI分析用プロンプト';
+    }
+  }
+
+  function renderAiDrawer(forceRegenerate = false) {
+    const tabId = getActiveTabId();
+    const tabCfg = (AI_PROMPT_CONFIG.tabs && AI_PROMPT_CONFIG.tabs[tabId]) || { tabLabel: tabId, supported: false };
+    updateTriggerButtonVisual(tabId, tabCfg);
+
+    const contextEl = document.getElementById('aiDrawerContextText');
+    const anonBadge = document.getElementById('aiDrawerAnonBadge');
+    const noticeEl = document.getElementById('aiDrawerNotice');
+    const anonCheck = document.getElementById('aiAnonymizeCheck');
+    const includeChildWrap = document.getElementById('aiIncludeChildWrap');
+    const includeChildCheck = document.getElementById('aiIncludeChildCheck');
+    const includeAllChoicesWrap = document.getElementById('aiIncludeAllChoicesWrap');
+    const includeAllChoicesCheck = document.getElementById('aiIncludeAllChoicesCheck');
+    const commentBox = document.getElementById('aiUserComment');
+    const outBox = document.getElementById('aiOutputTextarea');
+    const copyStatus = document.getElementById('aiCopyStatus');
+
+    const anonymize = !!(anonCheck && anonCheck.checked);
+    const includeChildren = !!(includeChildCheck && includeChildCheck.checked);
+    const includeAllChoices = !!(includeAllChoicesCheck && includeAllChoicesCheck.checked);
+
+    if (anonBadge) {
+      anonBadge.textContent = anonymize ? '匿名化 ON' : '実名表示';
+      anonBadge.classList.toggle('raw', !anonymize);
+    }
+
+    const preset = populatePresetSelect(tabId, tabCfg);
+    if (commentBox) commentBox.disabled = !!(preset && preset.dataOnly);
+
+    if (!tabCfg.supported) {
+      if (contextEl) contextEl.textContent = `現在表示中：${tabCfg.tabLabel || 'ファイル読み込み'}`;
+      if (includeChildWrap) includeChildWrap.style.display = 'none';
+      if (includeAllChoicesWrap) includeAllChoicesWrap.style.display = 'none';
+      if (noticeEl) {
+        noticeEl.className = 'ai-drawer-notice';
+        noticeEl.textContent = 'B・C/D・Aファイルを読み込み、各レポート・分析タブを開くとAI分析用のプロンプトとデータを自動生成します。';
+      }
+      if (outBox) outBox.value = '';
+      aiDrawerState.lastGeneratedText = '';
+      aiDrawerState.isManuallyEdited = false;
+      if (copyStatus) copyStatus.textContent = '';
+      updateCharCountAndEditedUi();
+      return;
+    }
+
+    const options = { anonymize, includeChildren, includeAllChoices };
+    let result;
+    if (tabId === 'overall') result = buildOverallAiData(options);
+    else if (tabId === 'region') result = buildRegionAiData(options);
+    else if (tabId === 'compare') result = buildCompareAiData(options);
+    else if (tabId === 'choiceAnalysis') result = buildChoiceAiData(options);
+    else result = buildTimeCrossAiData(options);
+
+    if (contextEl) contextEl.textContent = `現在表示中：${result.contextLabel}`;
+    if (includeChildWrap) includeChildWrap.style.display = (tabId === 'overall' || tabId === 'region') && result.hasChildren ? 'flex' : 'none';
+    if (includeAllChoicesWrap) includeAllChoicesWrap.style.display = tabId === 'choiceAnalysis' ? 'flex' : 'none';
+
+    const nextContextKey = `${tabId}::${result.contextKeyExtra || result.contextLabel}::${anonymize}::${includeChildren}::${includeAllChoices}::${preset ? preset.id : ''}`;
+    const contextChanged = aiDrawerState.lastContextKey !== nextContextKey;
+
+    if (!result.ready) {
+      if (noticeEl) {
+        noticeEl.className = 'ai-drawer-notice warn';
+        if (result.reason === 'invalid_bounds') {
+          noticeEl.textContent = '滞在時間クロスの固定境界（秒）に不正な値があります。0以上の数値を小さい順に入力してください。';
+        } else if (result.reason === 'no_target') {
+          noticeEl.textContent = '表示対象を選択すると、AI分析用のプロンプトとデータを自動生成します。';
+        } else {
+          noticeEl.textContent = '「ファイル読み込み」でB・C/D・Aの3ファイルを読み込むと、表示データとプロンプトを自動生成します。';
+        }
+      }
+      if (outBox) outBox.value = '';
+      aiDrawerState.lastGeneratedText = '';
+      aiDrawerState.isManuallyEdited = false;
+      aiDrawerState.lastContextKey = nextContextKey;
+      if (copyStatus) copyStatus.textContent = '';
+      updateCharCountAndEditedUi();
+      return;
+    }
+
+    const generated = buildPromptText(tabCfg, preset, commentBox ? commentBox.value : '', result.dataText);
+    aiDrawerState.lastGeneratedText = generated;
+
+    if (forceRegenerate || contextChanged || !aiDrawerState.isManuallyEdited) {
+      if (outBox) outBox.value = generated;
+      aiDrawerState.isManuallyEdited = false;
+      aiDrawerState.lastContextKey = nextContextKey;
+      if (copyStatus) copyStatus.textContent = '';
+    }
+
+    if (noticeEl) {
+      if (aiDrawerState.isManuallyEdited) {
+        noticeEl.className = 'ai-drawer-notice warn';
+        noticeEl.textContent = '出力欄を手動編集中のため、コメント変更の自動反映を保留しています。「最新表示で再生成」を押すと反映されます。';
+      } else if (preset && preset.dataOnly) {
+        noticeEl.className = 'ai-drawer-notice';
+        noticeEl.textContent = 'プロンプト文を含めず、整理された表示データのみを出力しています。';
+      } else if (result.count > 0 && result.count < 15) {
+        noticeEl.className = 'ai-drawer-notice warn';
+        noticeEl.textContent = `表示対象は ${result.count} 人と少人数のため、プロンプト内に解釈上の注意を含めています。`;
+      } else {
+        noticeEl.className = 'ai-drawer-notice';
+        noticeEl.textContent = 'コピーして各自の生成AI（ChatGPT / Gemini / Copilot 等）にそのまま貼り付けてご活用ください。';
+      }
+    }
+    updateCharCountAndEditedUi();
+  }
+
+  // 既存メインスクリプト（drawCompareDashboard / renderChoiceAnalysis / renderTimeCross）を
+  // 無編集のまま安全に連動させるラッパーフック（AI側で例外が起きても本体描画には影響させない）
+  function attachSafeAiRefreshHook(fnName, targetTabId) {
+    const orig = window[fnName];
+    if (typeof orig !== 'function' || orig.__aiRefreshWrapped) return;
+    const wrapped = function(...args) {
+      const res = orig.apply(this, args);
+      try {
+        if (getActiveTabId() === targetTabId) {
+          renderAiDrawer(false);
+        }
+      } catch (err) {
+        console.error(`AIドロワー連動更新エラー (${fnName}):`, err);
+      }
+      return res;
+    };
+    wrapped.__aiRefreshWrapped = true;
+    window[fnName] = wrapped;
+  }
+
+  attachSafeAiRefreshHook('drawCompareDashboard', 'compare');
+  attachSafeAiRefreshHook('renderChoiceAnalysis', 'choiceAnalysis');
+  attachSafeAiRefreshHook('renderTimeCross', 'timeCross');
+
+  window.refreshAiDrawer = function() {
+    renderAiDrawer(false);
+  };
+
+  window.openAiDrawer = function() {
+    const drawer = document.getElementById('aiAnalysisDrawer');
+    if (!drawer) return;
+    aiDrawerState.open = true;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    renderAiDrawer(false);
+  };
+
+  window.closeAiDrawer = function() {
+    const drawer = document.getElementById('aiAnalysisDrawer');
+    if (!drawer) return;
+    aiDrawerState.open = false;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    const tabId = getActiveTabId();
+    updateTriggerButtonVisual(tabId, AI_PROMPT_CONFIG.tabs[tabId]);
+  };
+
+  window.toggleAiDrawer = function() {
+    if (aiDrawerState.open) window.closeAiDrawer();
+    else window.openAiDrawer();
+  };
+
+  window.toggleAiDrawerWidth = function() {
+    const drawer = document.getElementById('aiAnalysisDrawer');
+    const btn = document.getElementById('aiDrawerWidthBtn');
+    if (!drawer) return;
+    aiDrawerState.wide = !aiDrawerState.wide;
+    drawer.classList.toggle('wide', aiDrawerState.wide);
+    if (btn) btn.textContent = aiDrawerState.wide ? '標準幅に戻す' : '幅を広げる';
+  };
+
+  window.handleAiOptionChange = function() {
+    const tabId = getActiveTabId();
+    const sel = document.getElementById('aiPresetSelect');
+    if (sel && sel.value) aiDrawerState.presetByTab[tabId] = sel.value;
+    renderAiDrawer(true);
+  };
+
+  window.handleAiUserCommentInput = function() {
+    renderAiDrawer(false);
+  };
+
+  window.handleAiOutputManualEdit = function() {
+    const outBox = document.getElementById('aiOutputTextarea');
+    aiDrawerState.isManuallyEdited = !!outBox && outBox.value !== aiDrawerState.lastGeneratedText;
+    updateCharCountAndEditedUi();
+  };
+
+  window.regenerateAiOutput = function() {
+    aiDrawerState.isManuallyEdited = false;
+    renderAiDrawer(true);
+  };
+
+  window.copyAiOutputText = async function() {
+    const outBox = document.getElementById('aiOutputTextarea');
+    const status = document.getElementById('aiCopyStatus');
+    if (!outBox || !outBox.value.trim()) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(outBox.value);
+      } else {
+        outBox.focus();
+        outBox.select();
+        if (!document.execCommand('copy')) throw new Error('copy failed');
+        outBox.setSelectionRange(0, 0);
+      }
+      if (status) {
+        status.className = 'ai-copy-status';
+        status.textContent = `コピーしました（${outBox.value.length.toLocaleString('ja-JP')}文字）。各自の生成AIに貼り付けてください。`;
+      }
+    } catch (e) {
+      console.error(e);
+      if (status) {
+        status.className = 'ai-copy-status error';
+        status.textContent = '自動コピーできませんでした。テキスト欄内を選択（Ctrl+A → Ctrl+C）してコピーしてください。';
+      }
+    }
+  };
+
+  renderQuickCommentChips();
+  renderAiDrawer(false);
+})();
+</script></body>
 </html>
