@@ -7,7 +7,9 @@ function getChoiceRowsForSelection(unit, target) {
 }
 
 function getChoiceSelectionLabel(unit, target) {
-  return unit === 'csv-all' ? '読み込んだCSV全体' : target;
+  if (unit === 'csv-all') return '読み込んだCSV全体';
+  if (unit === 'class') return formatGroupLabel(target);
+  return target;
 }
 
 function aggregateShortAnswerQuestion(rows, m) {
@@ -163,10 +165,15 @@ function populateChoiceTargetSelect() {
     ? [...scopeStats.offices]
     : unit === 'municipality'
       ? [...scopeStats.municipalities]
-      : [...scopeStats.schools];
-  vals.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+      : unit === 'class'
+        ? (scopeStats && scopeStats.groups ? [...scopeStats.groups] : [])
+        : [...scopeStats.schools];
+
+  if (unit === 'class') vals.sort(naturalGroupCompare);
+  else vals.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+
   if (!vals.length) add('', '-- 対象なし --');
-  else vals.forEach(v => add(v, v));
+  else vals.forEach(v => add(v, unit === 'class' ? formatGroupLabel(v) : v));
   if (prev && vals.includes(prev)) sel.value = prev;
 }
 

@@ -160,6 +160,46 @@ function getRegionExportTargets(unit, target) {
       };
     });
   }
+  if (unit === 'school' && isClassUnitAvailable()) {
+    const groups = [...new Set(
+      analysisRows.filter(st => (st.schoolName === target || st.schoolCode === target) && st.group).map(st => st.group)
+    )].sort(naturalGroupCompare);
+    if (groups.length) {
+      return groups.map(grp => {
+        const rows = analysisRows.filter(st => (st.schoolName === target || st.schoolCode === target) && st.group === grp);
+        const first = rows[0] || {};
+        const info = schoolCodeMap[first.schoolCode] || {};
+        const schoolLabel = first.schoolName || info.schoolName || target;
+        return {
+          unit: 'クラス',
+          parent: schoolLabel,
+          office: first.office || info.office || '',
+          municipality: first.municipality || info.municipality || '',
+          schoolCode: first.schoolCode || '',
+          schoolName: `${schoolLabel}（${formatGroupLabel(grp)}）`,
+          group: grp,
+          rows
+        };
+      });
+    }
+  }
+  if (unit === 'class') {
+    const rows = getRowsForRegionSelection('class', target);
+    if (!rows.length) return [];
+    const first = rows[0] || {};
+    const info = schoolCodeMap[first.schoolCode] || {};
+    const schoolLabel = first.schoolName || info.schoolName || '';
+    return [{
+      unit: 'クラス',
+      parent: schoolLabel,
+      office: first.office || info.office || '',
+      municipality: first.municipality || info.municipality || '',
+      schoolCode: first.schoolCode || '',
+      schoolName: schoolLabel ? `${schoolLabel}（${formatGroupLabel(target)}）` : formatGroupLabel(target),
+      group: target,
+      rows
+    }];
+  }
   const rows = getRowsForRegionSelection('school', target);
   if (!rows.length) return [];
   const first = rows[0] || {};
@@ -266,7 +306,12 @@ function makeRegionExportData(unit, target) {
     ];
   });
 
-  return { headers, rows, rowUnit: unit === 'office' ? '市町村教育委員会' : '学校' };
+  const rowUnit = unit === 'office'
+    ? '市町村教育委員会'
+    : (unit === 'class' || (unit === 'school' && isClassUnitAvailable()))
+      ? 'クラス'
+      : '学校';
+  return { headers, rows, rowUnit };
 }
 
 function renderRegionExport(unit, target) {
@@ -279,6 +324,8 @@ function renderRegionExport(unit, target) {
   const status = document.getElementById('regionExportCopyStatus');
   if (!head || !body || !text) return;
 
+  const displayLabel = unit === 'class' ? formatGroupLabel(target) : target;
+
   head.innerHTML = '<tr>' + data.headers.map(x => `<th>${escapeHtml(x)}</th>`).join('') + '</tr>';
   body.innerHTML = data.rows.length
     ? data.rows.map(r => '<tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>').join('')
@@ -287,7 +334,7 @@ function renderRegionExport(unit, target) {
   const tab = String.fromCharCode(9);
   const nl = String.fromCharCode(10);
   text.value = [data.headers.join(tab), ...data.rows.map(r => r.join(tab))].join(nl);
-  summary.innerHTML = `<span>選択対象：${escapeHtml(target)}</span><span>出力単位：${escapeHtml(data.rowUnit)}</span><span>行数：${data.rows.length}件</span><span>列数：${data.headers.length}列</span>`;
+  summary.innerHTML = `<span>選択対象：${escapeHtml(displayLabel)}</span><span>出力単位：${escapeHtml(data.rowUnit)}</span><span>行数：${data.rows.length}件</span><span>列数：${data.headers.length}列</span>`;
   button.disabled = !data.rows.length;
   if (status) status.textContent = '';
 }

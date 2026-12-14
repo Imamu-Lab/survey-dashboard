@@ -258,6 +258,9 @@ function resetCsvDerivedStateForSubjectChange() {
   isCsvLoaded = false;
   isRosterLoaded = false;
   schoolCodeMap = {};
+  studentGroupMap = {};
+  isRosterGroupAvailable = false;
+  rosterGroupStats = { totalRows: 0, matchedRows: 0, groups: new Set() };
 
   codeStats = {
     elementary: 0,
@@ -283,7 +286,8 @@ function resetCsvDerivedStateForSubjectChange() {
     offices: new Set(),
     municipalities: new Set(),
     schools: new Set(),
-    schoolCodes: new Set()
+    schoolCodes: new Set(),
+    groups: new Set()
   };
 
   updateOfficeUnitAvailability();
@@ -298,7 +302,6 @@ function resetCsvDerivedStateForSubjectChange() {
   updateCodePanel();
   updateScopePanel();
 }
-
 function handleSubjectSlotChange() {
   const sel = document.getElementById('subjectSlotSelect');
   if (!sel || !sel.value || !currentMasterWorkbook) return;
@@ -388,7 +391,12 @@ function initializeDefaultReports() {
   if (defaultReportsInitialized || !isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) return;
   updateOfficeUnitAvailability();
 
-  const defaultLocalUnit = isSingleMunicipalityScope() ? 'municipality' : 'office';
+  let defaultLocalUnit = 'office';
+  if (isSingleSchoolScope()) {
+    defaultLocalUnit = isClassUnitAvailable() ? 'class' : 'school';
+  } else if (isSingleMunicipalityScope()) {
+    defaultLocalUnit = 'municipality';
+  }
   const unit = document.getElementById('regionUnitSelect');
   if (unit) unit.value = defaultLocalUnit;
   populateRegionTargetSelect(true);
@@ -418,6 +426,7 @@ function updateFilePanel() {
   document.getElementById('fileSummary').innerHTML =
     `<span>CSV：${isCsvLoaded ? '読み込み済み' : '未読み込み'}</span>` +
     `<span>名簿・答案番号Excel：${isRosterLoaded ? '読み込み済み' : '未読み込み'}</span>` +
+    `<span>名簿クラス情報：${isRosterGroupAvailable ? 'あり（' + rosterGroupStats.groups.size + 'クラス：学校モード）' : 'なし（委員会モード）'}</span>` +
     `<span>共通マスタ：${isMasterLoaded ? '読み込み済み' : '未読み込み'}</span>` +
     `<span>箱ひげ図ライブラリ：${isBoxplotLibraryLoaded() ? '読み込み済み' : '未読み込み'}</span>`;
 

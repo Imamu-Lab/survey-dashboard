@@ -37,6 +37,7 @@
     if (unit === 'csv-all') return '読み込んだCSV全体';
     if (unit === 'office') return '対象教育事務所';
     if (unit === 'school') return '対象学校';
+    if (unit === 'class') return '対象クラス';
     return '対象市町村';
   }
 
@@ -47,9 +48,14 @@
     const info = first.schoolCode && schoolCodeMap ? (schoolCodeMap[first.schoolCode] || {}) : {};
     const office = first.office || info.office || '';
     const muni = first.municipality || info.municipality || '';
+    const school = first.schoolName || info.schoolName || '';
     if (unit === 'municipality') return office ? `所属教育事務所: ${office}` : '';
     if (unit === 'school') {
       const joined = [office, muni].filter(Boolean).join(' / ');
+      return joined ? `所属: ${joined}` : '';
+    }
+    if (unit === 'class') {
+      const joined = [office, muni, school].filter(Boolean).join(' / ');
       return joined ? `所属: ${joined}` : '';
     }
     return '';
@@ -399,7 +405,8 @@
     }
 
     const unitLabel = getRegionUnitLabel(unit);
-    const displayTargetName = options.anonymize ? getAnonUnitName(unit) : target;
+    const rawDisplayTarget = unit === 'class' ? formatGroupLabel(target) : target;
+    const displayTargetName = options.anonymize ? getAnonUnitName(unit) : rawDisplayTarget;
     const count = rows.length;
     const avgRate = calcRowsAverageRate(rows);
     const scores = rows.map(st => parseNumber(st.totalScore, 0));
@@ -444,20 +451,33 @@
     lines.push(...buildAreaSectionLines(areaLabels, areaRates, prefAreaRates));
     lines.push(...buildQuestionSectionLines(qRates, prefQRates));
 
-    const childTargets = unit !== 'school' ? getRegionExportTargets(unit, target) : [];
+    const childTargets = (unit === 'office' || unit === 'municipality' || (unit === 'school' && isClassUnitAvailable()))
+      ? getRegionExportTargets(unit, target)
+      : [];
     const hasChildren = childTargets.length > 0;
     if (options.includeChildren && hasChildren) {
       const childItems = childTargets.map(t => {
         const ld = buildRegionScoreLayerData(t.rows);
         return {
-          name: unit === 'office' ? (t.municipality || '未設定') : (t.schoolName || t.schoolCode || '未設定'),
+          name: unit === 'office'
+            ? (t.municipality || '未設定')
+            : unit === 'school'
+              ? formatGroupLabel(t.group || t.schoolName || '未設定')
+              : (t.schoolName || t.schoolCode || '未設定'),
           count: t.rows.length,
           avgRate: t.rows.length ? calcRowsAverageRate(t.rows) : NaN,
           layers: ld.valid ? ld.regionData : null
         };
-      }).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja'));
-      const title = unit === 'office' ? '管内市町村教育委員会別サマリー' : '配下学校別サマリー';
-      const prefix = unit === 'office' ? '市町村' : '学校';
+      });
+      if (unit !== 'school') {
+        childItems.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja'));
+      }
+      const title = unit === 'office'
+        ? '管内市町村教育委員会別サマリー'
+        : unit === 'school'
+          ? '配下クラス別サマリー'
+          : '配下学校別サマリー';
+      const prefix = unit === 'office' ? '市町村' : unit === 'school' ? 'クラス' : '学校';
       lines.push(...buildChildSummarySectionLines(title, childItems, pref.avgRate, options.anonymize, prefix));
     }
 
@@ -729,9 +749,10 @@
     }
 
     const unitLabel = unit === 'csv-all' ? '読み込んだCSV全体' : getRegionUnitLabel(unit);
-    const displayTargetName = unit === 'csv-all'
-      ? '読み込んだCSV全体'
-      : (options.anonymize ? getAnonUnitName(unit) : target);
+    const rawTarget = unit === 'class' ? formatGroupLabel(target) : target;
+      const displayTargetName = unit === 'csv-all'
+        ? '読み込んだCSV全体'
+        : (options.anonymize ? getAnonUnitName(unit) : rawTarget);
     const belongingText = !options.anonymize ? getParentBelongingText(unit, target, rows) : '';
 
     const agg = aggregateChoiceQuestion(rows, m);
@@ -898,9 +919,10 @@
     const allStats = calcTimeGroupSummary(sortedAll);
 
     const unitLabel = unit === 'csv-all' ? '読み込んだCSV全体' : getRegionUnitLabel(unit);
-    const displayTargetName = unit === 'csv-all'
-      ? '読み込んだCSV全体'
-      : (options.anonymize ? getAnonUnitName(unit) : target);
+    const rawTarget = unit === 'class' ? formatGroupLabel(target) : target;
+      const displayTargetName = unit === 'csv-all'
+        ? '読み込んだCSV全体'
+        : (options.anonymize ? getAnonUnitName(unit) : rawTarget);
     const belongingText = !options.anonymize ? getParentBelongingText(unit, target, rows) : '';
     const modeLabel = mode === 'fixed' ? `固定区分（境界：${bounds.join(' / ')}秒）` : '四分位区分';
 

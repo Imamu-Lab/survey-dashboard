@@ -23,6 +23,7 @@ function timeTargets(unit) {
   if (unit === 'office') return [...new Set(analysisRows.map(x => x.office).filter(Boolean))].sort();
   if (unit === 'municipality') return [...new Set(analysisRows.map(x => x.municipality).filter(Boolean))].sort();
   if (unit === 'school') return [...new Set(analysisRows.map(x => x.schoolName).filter(Boolean))].sort();
+  if (unit === 'class') return [...new Set(analysisRows.map(x => x.group).filter(Boolean))].sort(naturalGroupCompare);
   return ['csv-all'];
 }
 
@@ -34,7 +35,7 @@ function populateTimeTargets() {
   const vals = timeTargets(u);
   e.innerHTML = u === 'csv-all'
     ? '<option value="csv-all">読み込んだCSV全体</option>'
-    : vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    : vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(u === 'class' ? formatGroupLabel(v) : v)}</option>`).join('');
   e.value = vals.includes(cur) ? cur : (vals[0] || '');
 }
 
@@ -195,7 +196,7 @@ function renderTimeCross() {
   const bins = aggregateTimeBins(col.data, binDef.specs);
   const unit = document.getElementById('timeUnitSelect')?.value || 'csv-all';
   const target = document.getElementById('timeTargetSelect')?.value || 'csv-all';
-  const label = unit === 'csv-all' ? '読み込んだCSV全体' : target;
+  const label = unit === 'csv-all' ? '読み込んだCSV全体' : unit === 'class' ? formatGroupLabel(target) : target;
 
   document.getElementById('timeCrossMeta').innerHTML = [
     ['対象', label],

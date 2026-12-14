@@ -1,0 +1,340 @@
+/* =========================================================
+   クラス別ドットプロット（Dot Plot）専用スタイル
+   ========================================================= */
+.dotplot-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dotplot-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dotplot-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #555;
+  background: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.dotplot-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dotplot-legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dotplot-container-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dotplot-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 8px;
+}
+
+.dotplot-card-header h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #2c3e50;
+}
+
+.dotplot-card-header .dotplot-meta {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.dotplot-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.dotplot-grid {
+  display: grid;
+  gap: 2px;
+  min-width: max-content;
+  align-items: end;
+  position: relative;
+  background: #ffffff;
+  border-bottom: 2px solid #64748b;
+  padding: 30px 4px 0;
+}
+
+/* 得点層（A〜D層）背景帯 */
+.dotplot-layer-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  border-right: 1px dashed rgba(100, 116, 139, .35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.dotplot-layer-band.layer-d { background: rgba(230, 126, 34, .06); }
+.dotplot-layer-band.layer-c { background: rgba(52, 152, 219, .06); }
+.dotplot-layer-band.layer-b { background: rgba(46, 204, 113, .06); }
+.dotplot-layer-band.layer-a { background: rgba(155, 89, 182, .06); }
+
+/* 各得点カラム */
+.dotplot-col {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  width: 32px;
+  min-height: 220px;
+  position: relative;
+  z-index: 1;
+}
+
+.dotplot-col-axis {
+  position: absolute;
+  bottom: -24px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #475569;
+}
+
+/* 生徒のドットボタン */
+.dot-badge {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .15);
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.dot-badge:hover {
+  transform: scale(1.28);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+  z-index: 10;
+}
+
+/* 配色：通常モード（層別） */
+.dot-badge.color-default { background: #3498db; }
+.dot-badge.color-d { background: #e67e22; border-color: #d35400; }
+.dot-badge.color-c { background: #2980b9; border-color: #1f618d; }
+.dot-badge.color-b { background: #27ae60; border-color: #1e8449; }
+.dot-badge.color-a { background: #8e44ad; border-color: #71368a; }
+
+/* 配色：設問着目モード（正誤） */
+.dot-badge.color-correct   { background: #2ecc71; border-color: #27ae60; }
+.dot-badge.color-incorrect { background: #e74c3c; border-color: #c0392b; }
+.dot-badge.color-blank     { background: #95a5a6; border-color: #7f8c8d; }
+
+.dotplot-axis-label {
+  text-align: right;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 26px;
+  padding-right: 8px;
+}
+
+/* =========================================================
+   S-P表（Student-Problem Chart）専用スタイル
+   ========================================================= */
+.sptable-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sptable-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sptable-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #334155;
+}
+
+.sptable-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.sptable-wrap {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sptable-scroll {
+  width: 100%;
+  overflow: auto;
+  max-height: calc(100dvh - 270px);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.sp-matrix {
+  border-collapse: collapse;
+  font-size: 11px;
+  width: max-content;
+  min-width: 100%;
+  text-align: center;
+}
+
+.sp-matrix th,
+.sp-matrix td {
+  padding: 4px 6px;
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+/* 固定ヘッダー（左列・上行） */
+.sp-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: #edf2f7;
+  color: #1e293b;
+  z-index: 5;
+  font-weight: bold;
+}
+
+.sp-matrix th.sticky-col {
+  position: sticky;
+  left: 0;
+  background: #f8fafc;
+  z-index: 6;
+  text-align: left;
+}
+
+.sp-matrix thead th.sticky-col {
+  z-index: 10;
+  background: #e2e8f0;
+}
+
+.sp-matrix .student-name-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  font-weight: bold;
+  color: #2563eb;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.sp-matrix .student-name-btn:hover {
+  color: #1d4ed8;
+}
+
+/* マトリクスセル配色 */
+.sp-cell {
+  font-weight: bold;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sp-cell.correct {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.sp-cell.incorrect {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.sp-cell.blank {
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* S曲線（青実線）と P曲線（赤破線）のセル境界線 */
+.sp-matrix td.s-right { border-right: 2.5px solid #2563eb !important; }
+.sp-matrix td.s-bottom { border-bottom: 2.5px solid #2563eb !important; }
+.sp-matrix td.p-bottom { border-bottom: 2.5px dashed #dc2626 !important; }
+.sp-matrix td.p-right { border-right: 2.5px dashed #dc2626 !important; }
+
+/* 注意係数バッジ */
+.caution-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.caution-badge.warn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #f87171;
+}
+
+.sptable-guide-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.sptable-guide-card strong {
+  color: #0f172a;
+}

@@ -104,6 +104,14 @@ let comparisonState = {
 
 let defaultReportsInitialized = false;
 
+let studentGroupMap = {};
+let isRosterGroupAvailable = false;
+let rosterGroupStats = {
+  totalRows: 0,
+  matchedRows: 0,
+  groups: new Set()
+};
+
 /* =========================================================
    2. 初期設定・ライブラリ確認
    ========================================================= */
@@ -227,7 +235,7 @@ function normalizeAggregationUnit(v) {
 }
 
 function getSurveyTitle() {
-  return buildConfiguredSurveyTitle() || cleanText(prefStats.surveyTitle) || '学力調査 管理用ダッシュボード';
+  return buildConfiguredSurveyTitle() || cleanText(prefStats.surveyTitle) || '学力調査 教科調査用ダッシュボード';
 }
 
 function updateDashboardTitle() {
@@ -311,4 +319,21 @@ function quartileValue(sorted, q) {
   return sorted[base + 1] !== undefined
     ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
     : sorted[base];
+}
+
+/* =========================================================
+   5. クラス（名簿グループ）整形・比較ユーティリティ
+   ========================================================= */
+function normalizeStudentNumber(v) {
+  const t = cleanText(v);
+  return /^\d+$/.test(t) && t.length < 3 ? t.padStart(3, '0') : t;
+}
+
+function formatGroupLabel(g) {
+  const t = cleanText(g);
+  return !t ? '-' : /組$/.test(t) ? t : t + '組';
+}
+
+function naturalGroupCompare(a, b) {
+  return String(a).localeCompare(String(b), 'ja', { numeric: true, sensitivity: 'base' });
 }

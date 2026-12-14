@@ -179,6 +179,33 @@ function readCodeListSheet(wb, sheetName, type) {
   }
 }
 
+function buildAnswerIdFromMemberRow(row) {
+  const sc = cleanText(getCellValue(row, ['学校コード']));
+  const num = normalizeStudentNumber(getCellValue(row, ['数字']));
+  const sym = cleanText(getCellValue(row, ['記号2']));
+  return sc && num && sym ? `${sc}${num}${sym}` : '';
+}
+
+function readRosterGroupSheet(wb) {
+  studentGroupMap = {};
+  isRosterGroupAvailable = false;
+  rosterGroupStats = { totalRows: 0, matchedRows: 0, groups: new Set() };
+  const sh = wb.Sheets['名簿'] || wb.Sheets['受験者名簿'];
+  if (!sh) return;
+
+  XLSX.utils.sheet_to_json(sh, { defval: '', range: 5 }).forEach(row => {
+    let id = cleanText(getCellValue(row, ['児童・生徒答案番号', '答案番号', '答案No', 'ID']));
+    if (!id || id.startsWith('=')) id = buildAnswerIdFromMemberRow(row);
+    const group = cleanText(getCellValue(row, ['組', '所属グループ', 'クラス']));
+    if (!id || !group) return;
+    studentGroupMap[id] = { answerId: id, group };
+    rosterGroupStats.totalRows++;
+    rosterGroupStats.groups.add(group);
+  });
+
+  isRosterGroupAvailable = Object.keys(studentGroupMap).length > 0;
+}
+
 function readCodeWorkbook(wb) {
   schoolCodeMap = {};
   codeStats = {
@@ -192,11 +219,11 @@ function readCodeWorkbook(wb) {
   };
   readCodeListSheet(wb, '小学校コード一覧表', '小学校');
   readCodeListSheet(wb, '中学校コード一覧表', '中学校');
+  readRosterGroupSheet(wb);
   updateCodePanel();
   updateScopePanel();
   updateComparePanel();
 }
-
 /* =========================================================
    3. 問題マスタ・選択肢マスタ・解答類型マスタ・県データ読み込み
    ========================================================= */
@@ -699,6 +726,7 @@ function buildAnalysisRows() {
     const id = getCsvAnswerId(row);
     const code = getSchoolCodeFromAnswerId(id);
     const info = schoolCodeMap[code] || {};
+    const groupInfo = studentGroupMap[id] || {};
     const responses = {};
     let reconstructedTotal = 0;
     let reconstructedMax = 0;
@@ -733,6 +761,7 @@ function buildAnalysisRows() {
       office: info.office || '',
       municipality: info.municipality || '',
       schoolName: info.schoolName || '',
+      group: groupInfo.group || '',
       totalScore: reconstructedTotal,
       maxScore: reconstructedMax,
       responses,
@@ -747,7 +776,6 @@ function buildAnalysisRows() {
   updateCsvRelations();
   updateDashboard();
 }
-
 function computeCsvHeaderMatchStats() {
   masterStats.csvHeaderTotal = 0;
   masterStats.csvHeaderMatched = 0;
@@ -796,14 +824,40 @@ function isSingleMunicipalityScope() {
   return scopeStats && scopeStats.municipalities instanceof Set && scopeStats.municipalities.size === 1;
 }
 
+function isSingleSchoolScope() {
+  if (!scopeStats || !(scopeStats.municipalities instanceof Set) || scopeStats.municipalities.size > 1) return false;
+  const schoolCount = scopeStats.schools instanceof Set ? scopeStats.schools.size : 0;
+  const codeCount = scopeStats.schoolCodes instanceof Set ? scopeStats.schoolCodes.size : 0;
+  return schoolCount === 1 || (schoolCount === 0 && codeCount === 1);
+}
+
+function isClassUnitAvailable() {
+  return !!(isRosterGroupAvailable && isRosterLoaded && scopeStats && scopeStats.groups instanceof Set && scopeStats.groups.size > 0);
+}
+
 function updateOfficeUnitAvailability() {
   const disableOffice = isSingleMunicipalityScope();
-  ['regionUnitSelect', 'compareLeftUnitSelect', 'compareRightUnitSelect', 'choiceUnitSelect'].forEach(id => {
+  const disableMunicipality = isSingleSchoolScope();
+  const enableClass = isClassUnitAvailable();
+
+  ['regionUnitSelect', 'compareLeftUnitSelect', 'compareRightUnitSelect', 'choiceUnitSelect', 'timeUnitSelect'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    const option = Array.from(sel.options).find(o => o.value === 'office');
-    if (option) option.disabled = disableOffice;
-    if (disableOffice && sel.value === 'office') sel.value = 'municipality';
+    const officeOpt = Array.from(sel.options).find(o => o.value === 'office');
+    const muniOpt = Array.from(sel.options).find(o => o.value === 'municipality');
+    const classOpt = Array.from(sel.options).find(o => o.value === 'class');
+
+    if (officeOpt) officeOpt.disabled = disableOffice;
+    if (muniOpt) muniOpt.disabled = disableMunicipality;
+    if (classOpt) classOpt.disabled = !enableClass;
+
+    if (disableMunicipality && (sel.value === 'office' || sel.value === 'municipality')) {
+      sel.value = (id === 'regionUnitSelect' && enableClass) ? 'class' : 'school';
+    } else if (disableOffice && sel.value === 'office') {
+      sel.value = 'municipality';
+    } else if (!enableClass && sel.value === 'class') {
+      sel.value = disableMunicipality ? 'school' : (disableOffice ? 'municipality' : 'office');
+    }
   });
 }
 
@@ -813,15 +867,21 @@ function updateCsvRelations() {
   csvStats.unmatchedRows = 0;
   csvStats.unmatchedCodes = new Set();
   csvStats.matchedSamples = [];
+  rosterGroupStats.matchedRows = 0;
   scopeStats = {
     offices: new Set(),
     municipalities: new Set(),
     schools: new Set(),
-    schoolCodes: new Set()
+    schoolCodes: new Set(),
+    groups: new Set()
   };
 
   analysisRows.forEach(st => {
     if (st.schoolCode) csvStats.usedSchoolCodes.add(st.schoolCode);
+    if (st.group) {
+      scopeStats.groups.add(st.group);
+      rosterGroupStats.matchedRows++;
+    }
     if (st.schoolCode && schoolCodeMap[st.schoolCode]) {
       csvStats.matchedRows++;
       if (csvStats.matchedSamples.length < 10) {
@@ -849,7 +909,6 @@ function updateCsvRelations() {
   updateScopePanel();
   updateComparePanel();
 }
-
 /* =========================================================
    5. ファイル選択・読み込み入口（CSV / 名簿 / マスタ）
    ========================================================= */

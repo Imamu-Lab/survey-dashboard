@@ -1,0 +1,298 @@
+/* =========================================================
+   1. 全体基本スタイル・レイアウト・ヘッダー・タブ
+   ========================================================= */
+html,
+body {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: sans-serif;
+  background: #f4f7f6;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  color: #2c3e50;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+  min-height: 42px;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.dashboard-version {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid #d7dde2;
+  border-radius: 999px;
+  background: #fff;
+  color: #5d6d7e;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.header-actions,
+.file-inputs-group,
+.summary-cards,
+.summary-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.file-upload,
+.card,
+.status-message,
+.status-panel,
+.chart-container,
+.control-panel {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+}
+
+.file-upload {
+  padding: 10px 14px;
+}
+
+.tabs {
+  margin-bottom: 10px;
+  border-bottom: 2px solid #ddd;
+  flex-shrink: 0;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #666;
+}
+
+.tab-button.active {
+  border-bottom: 3px solid #3498db;
+  color: #3498db;
+  font-weight: bold;
+}
+
+.status-message {
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  font-weight: bold;
+  border-left: 5px solid #95a5a6;
+}
+
+.waiting {
+  border-left-color: #e67e22;
+  background: #fffaf3;
+}
+
+.ready {
+  border-left-color: #2ecc71;
+  background: #f3fff7;
+}
+
+.view-section {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.view-section.active {
+  display: flex;
+}
+
+.scrollable-view {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-height: 0;
+}
+
+/* =========================================================
+   2. 共通カード・コントロール・フォーム・メンテナンスパネル
+   ========================================================= */
+.card {
+  padding: 15px;
+  flex: 1;
+  text-align: center;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  color: #666;
+  font-size: 14px;
+}
+
+.card .number {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.chart-container {
+  padding: 15px;
+  box-sizing: border-box;
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+
+.control-panel {
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.control-panel > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+select,
+input {
+  padding: 6px;
+  font-size: 15px;
+  border-radius: 4px;
+}
+
+select:disabled {
+  background: #eee;
+  color: #999;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+.status-panel {
+  padding: 15px;
+  border-left: 5px solid #3498db;
+}
+
+.status-panel.master {
+  border-left-color: #9b59b6;
+}
+
+.status-panel.normalized {
+  border-left-color: #2ecc71;
+}
+
+.status-panel.file {
+  border-left-color: #e67e22;
+}
+
+.status-panel.choice {
+  border-left-color: #16a085;
+}
+
+.status-panel.pref {
+  border-left-color: #c0392b;
+}
+
+.summary-line span {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+
+.detail-box {
+  font-size: 13px;
+  color: #555;
+  max-height: 260px;
+  overflow-y: auto;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+  line-height: 1.6;
+}
+
+.status-note {
+  text-align: left;
+  line-height: 1.7;
+  color: #555;
+}
+
+/* =========================================================
+   3. レスポンシブ・本体印刷共通設定
+   ========================================================= */
+@media (max-width: 640px) {
+  .header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .dashboard-version {
+    width: 100%;
+    margin-left: 0;
+    text-align: right;
+    box-sizing: border-box;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .file-inputs-group,
+  .tabs,
+  .control-panel,
+  .print-button,
+  .status-message,
+  #status,
+  #files {
+    display: none !important;
+  }
+  .view-section {
+    display: none !important;
+  }
+  .view-section.active {
+    display: block !important;
+    height: auto !important;
+  }
+  .scrollable-view {
+    overflow: visible !important;
+    height: auto !important;
+    display: block !important;
+  }
+  .chart-container {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

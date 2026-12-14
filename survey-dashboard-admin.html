@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学力調査 管理用ダッシュボード</title>
+  <title>学力調査 教科調査用ダッシュボード</title>
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/file-load.css">
   <link rel="stylesheet" href="./css/export-panels.css">
@@ -14,7 +14,7 @@
 
   <!-- ヘッダー -->
   <div class="header">
-    <h2 id="dashboardTitle">学力調査 管理用ダッシュボード</h2>
+    <h2 id="dashboardTitle">学力調査 教科調査用ダッシュボード</h2>
     <div class="header-tools">
       <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()">
         <span id="aiDrawerToggleText">AI分析用プロンプト</span>
@@ -28,8 +28,7 @@
     <button class="tab-button" onclick="switchTab('overall')">全体レポート</button>
     <button class="tab-button" onclick="switchTab('region')">選択レポート</button>
     <button class="tab-button" onclick="switchTab('compare')">比較レポート</button>
-    <button class="tab-button" onclick="switchTab('choiceAnalysis')">選択肢・解答類型分析</button>
-    <button class="tab-button" onclick="switchTab('timeCross')">滞在時間クロス</button>
+    <button class="tab-button" onclick="switchTab('choiceAnalysis')">選択肢・解答類型分析</button>    <button class="tab-button" onclick="switchTab('timeCross')">滞在時間クロス</button>
     <button id="maintenanceTabButton" class="tab-button" onclick="switchTab('status')" hidden>メンテナンス</button>
   </div>
 
@@ -39,7 +38,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div class="dashboard-version">ダッシュボードバージョン Ver_2.6.0</div>
+          <div class="dashboard-version">ダッシュボードバージョン Ver_3.0.0</div>
         </div>
         <p>画面の赤い「ここを読み込み」または「ここを確認」を、左から順に進めてください。A・B・C・Dは、ファイル名に含まれる呼び方です。教科1はC、教科2はDです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -186,6 +185,7 @@
           <option value="office">教育事務所</option>
           <option value="municipality">市町村教育委員会</option>
           <option value="school">学校</option>
+          <option value="class" disabled>クラス</option>
         </select>
       </div>
       <div>
@@ -282,6 +282,7 @@
           <option value="office">教育事務所</option>
           <option value="municipality">市町村教育委員会</option>
           <option value="school">学校</option>
+          <option value="class" disabled>クラス</option>
         </select>
       </div>
       <div>
@@ -300,6 +301,7 @@
           <option value="office">教育事務所</option>
           <option value="municipality">市町村教育委員会</option>
           <option value="school">学校</option>
+          <option value="class" disabled>クラス</option>
         </select>
       </div>
       <div>
@@ -381,6 +383,7 @@
           <option value="office">教育事務所</option>
           <option value="municipality">市町村教育委員会</option>
           <option value="school">学校</option>
+          <option value="class" disabled>クラス</option>
         </select>
       </div>
       <div>
@@ -478,6 +481,7 @@
           <option value="office">教育事務所</option>
           <option value="municipality">市町村教育委員会</option>
           <option value="school">学校</option>
+          <option value="class" disabled>クラス</option>
         </select>
       </div>
       <div>
