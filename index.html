@@ -33,25 +33,24 @@
     .dashboard-stack{display:grid;gap:14px;padding:16px}
     .dashboard-card{display:flex;flex-direction:column;min-height:225px;padding:19px;border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:12px;background:#fff}
     .dashboard-card.questionnaire{border-top-color:var(--orange)}
+    .dashboard-card.deprecated{border-top-color:#94a3b8;background:#f8fafc;opacity:0.9}
     .dashboard-card .type{align-self:flex-start;margin-bottom:9px;padding:3px 9px;border-radius:999px;background:#eaf3fa;color:var(--blue-dark);font-size:12px;font-weight:700}
     .dashboard-card.questionnaire .type{background:#fff1df;color:var(--orange-dark)}
+    .dashboard-card.deprecated .type{background:#e2e8f0;color:#475569}
     .dashboard-card h4{margin:0 0 8px;font-size:19px;line-height:1.45}
     .dashboard-card p{flex:1;margin:0 0 16px;color:var(--muted);font-size:14px}
+    .dashboard-card.deprecated p, .dashboard-card.deprecated h4{color:#64748b}
     .button{display:block;padding:11px 14px;border-radius:8px;color:#fff;background:var(--blue);text-align:center;text-decoration:none;font-weight:700;transition:transform .15s ease,background .15s ease}
     .button:hover,.button:focus-visible{background:var(--blue-dark);transform:translateY(-1px)}
     .questionnaire .button{background:var(--orange)}.questionnaire .button:hover,.questionnaire .button:focus-visible{background:var(--orange-dark)}
+    .deprecated-button{background:#94a3b8!important}.deprecated-button:hover{background:#64748b!important}
     .download-panel,.guide-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
     .download-panel{padding:20px}.download-note{margin:0 0 14px;color:var(--muted);font-size:13px}
     .download-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .download-item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
-    .file-letter{display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:#e9f4ef;color:var(--green-dark);font-size:28px;font-weight:900}
-    .file-letter.csv{background:#eaf3fa;color:var(--blue-dark)}
-    .file-name{overflow-wrap:anywhere;font-size:14px;font-weight:700;line-height:1.45}
-    .file-use{margin-top:3px;color:var(--muted);font-size:12px}
-    .download-button{padding:8px 11px;border-radius:7px;background:var(--green);color:#fff;text-decoration:none;white-space:nowrap;font-size:13px;font-weight:700}
-    .download-button:hover,.download-button:focus-visible{background:var(--green-dark)}
-    .download-item.unavailable{background:#f0f2f4;border-style:dashed;color:#7a858f}
-    .download-item.unavailable .file-letter{background:#e1e5e8;color:#8b949c}
+    .download-item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f0f2f4;border-style:dashed}
+    .file-letter{display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:#e1e5e8;color:#8b949c;font-size:28px;font-weight:900}
+    .file-name{overflow-wrap:anywhere;font-size:14px;font-weight:700;line-height:1.45;color:#64748b}
+    .file-use{margin-top:3px;color:#7a858f;font-size:12px}
     .unavailable-label{padding:7px 10px;border-radius:7px;background:#dfe3e6;color:#727b83;white-space:nowrap;font-size:12px;font-weight:700}
     .sample-wide{grid-column:1/-1}
     .guide-panel{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px}
@@ -59,7 +58,7 @@
     .privacy-note{margin-top:20px;padding:16px 18px;background:#eef7f2;border-left:5px solid var(--green);border-radius:9px;color:#285a45}
     footer{margin-top:30px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     @media(max-width:900px){.audience-grid{grid-template-columns:1fr}.download-list{grid-template-columns:1fr}.sample-wide{grid-column:auto}.guide-panel{grid-template-columns:1fr}}
-    @media(max-width:600px){.page{width:min(100% - 20px,1180px);padding-top:12px}.hero{padding:22px 18px;border-radius:12px}.download-item{grid-template-columns:48px minmax(0,1fr)}.file-letter{width:46px;height:46px;font-size:24px}.download-button,.unavailable-label{grid-column:1/-1;text-align:center}.section-heading{display:block}.section-heading span{display:block;margin-top:4px}}
+    @media(max-width:600px){.page{width:min(100% - 20px,1180px);padding-top:12px}.hero{padding:22px 18px;border-radius:12px}.download-item{grid-template-columns:48px minmax(0,1fr)}.file-letter{width:46px;height:46px;font-size:24px}.unavailable-label{grid-column:1/-1;text-align:center}.section-heading{display:block}.section-heading span{display:block;margin-top:4px}}
 
     .office-tool-stack{display:grid;gap:14px}
     .office-tool-panel{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:18px;padding:22px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;box-shadow:var(--shadow)}
@@ -80,13 +79,13 @@
 <body>
 <main class="page">
   <header class="hero">
-    <div class="hero-badge">開発・動作確認用</div>
+    <div class="hero-badge">Ver_3.0.0 統合版対応ハブ</div>
     <h1>学力調査・質問調査ダッシュボード</h1>
-    <p>学校用・教育委員会用それぞれの教科調査／質問調査ダッシュボードへの入口です。動作確認には、下部のダミーファイルを使用してください。</p>
+    <p>学校用・教育委員会用それぞれの教科調査／質問調査ダッシュボードへの入口です。</p>
   </header>
 
   <section class="notice" aria-label="利用上の注意">
-    <strong>利用上の注意：</strong> このページは開発・動作確認用です。GitHub上には、実際の児童生徒情報、学校別実データ、未公開の集計値を配置しないでください。公開ページでの確認には、必ずダミーファイルを使用してください。
+    <strong>利用上の注意：</strong> このページは開発・動作確認用です。GitHub上には、実際の児童生徒情報、学校別実データ、未公開の集計値を配置しないでください。
   </section>
 
   <div class="section-heading"><h2>ダッシュボード</h2><span>最初に利用者区分、その後に調査種別を選択してください。</span></div>
@@ -95,14 +94,19 @@
       <header class="audience-heading"><h3 id="school-heading">学校用</h3><p>学校全体・クラス・個人の結果を確認します。</p></header>
       <div class="dashboard-stack">
         <article class="dashboard-card">
-          <div class="type">教科調査</div><h4>学校用 教科調査ダッシュボード</h4>
-          <p>学校全体、クラス、個人の教科調査結果を確認します。問題別・領域別正答率、得点分布、個人の解答状況や印刷ページを表示できます。</p>
-          <a class="button" href="./survey-dashboard-school.html">学校用・教科調査を開く</a>
+          <div class="type">教科調査（Ver_3.0.0）</div><h4>学校用 個人帳票・指導支援ダッシュボード</h4>
+          <p>新しく統合された学校用ツールです。クラス別ドットプロット、生徒名表示ありS-P表、個人レポートの閲覧・A4印刷（MathJax数式対応）を行います。</p>
+          <a class="button" href="./survey-dashboard-personal.html">学校用・個人帳票を開く</a>
         </article>
         <article class="dashboard-card questionnaire">
           <div class="type">質問調査</div><h4>学校用 質問調査ダッシュボード</h4>
           <p>学校全体と県全体の回答分布、クラスごとの回答傾向、生徒一人ひとりの回答内容を確認します。全質問の印刷にも対応します。</p>
           <a class="button" href="./survey-dashboard-school-q.html">学校用・質問調査を開く</a>
+        </article>
+        <article class="dashboard-card deprecated">
+          <div class="type">【旧版】教科調査</div><h4>【旧版・参考用】学校用 教科調査ダッシュボード（Ver_2.1）</h4>
+          <p>旧バージョンの学校用ダッシュボードです（のちに削除予定）。新しく追加された個人帳票ツール（Ver_3.0.0）のご利用を推奨します。</p>
+          <a class="button deprecated-button" href="./survey-dashboard-school.html">旧版・学校用を開く（参考）</a>
         </article>
       </div>
     </section>
@@ -111,8 +115,8 @@
       <header class="audience-heading"><h3 id="admin-heading">教育委員会用</h3><p>県・地域・市町村・学校単位で集計・比較します。</p></header>
       <div class="dashboard-stack">
         <article class="dashboard-card">
-          <div class="type">教科調査</div><h4>教育委員会用 教科調査ダッシュボード</h4>
-          <p>教育事務所、市町村教育委員会、学校などの単位で、教科調査結果を集計・比較します。</p>
+          <div class="type">教科調査（Ver_3.0.0）</div><h4>教育委員会用 教科調査ダッシュボード</h4>
+          <p>教育事務所、市町村教育委員会、学校などの単位で教科調査結果を集計・比較します。名簿を読み込むとクラス単位の分析も有効化されます。</p>
           <a class="button" href="./survey-dashboard-admin.html">教育委員会用・教科調査を開く</a>
         </article>
         <article class="dashboard-card questionnaire">
@@ -124,14 +128,14 @@
     </section>
   </section>
 
-  <div class="section-heading"><h2>事務局作業用ツール</h2><span>上記4つのダッシュボードとは別に使用する、データ準備・分析用のツールです。</span></div>
+  <div class="section-heading"><h2>事務局作業用ツール</h2><span>データ準備・分析用のツールです。</span></div>
   <section class="office-tool-stack" aria-label="事務局作業用ツール一覧">
     <article class="office-tool-panel">
       <div class="office-tool-icon" aria-hidden="true">CSV</div>
       <div>
         <div class="office-tool-label">事務局作業用</div>
         <h3>学校・市町村別CSV分割ツール</h3>
-        <p>学力調査等のローデータを学校コードExcelと照合し、市町村単位・学校単位・1校指定で切り分けます。ダッシュボードへ読み込むファイルの準備に使用します。</p>
+        <p>学力調査等のローデータを学校コードExcelと照合し、市町村単位・学校単位・1校指定で切り分けます。</p>
       </div>
       <a class="office-tool-button" href="https://imamu-lab.github.io/survey-csv-splitter/survey-csv-splitter.html" target="_blank" rel="noopener noreferrer">CSV分割ツールを開く</a>
     </article>
@@ -140,33 +144,35 @@
       <div>
         <div class="office-tool-label">データ分析用</div>
         <h3>3D散布図ビューアー</h3>
-        <p>Excel・CSVの数値データから3D散布図を作成し、3つの指標の分布や関係、相関を確認します。答案番号を使った2ファイルの照合や、条件による絞り込みにも対応しています。</p>
+        <p>Excel・CSVの数値データから3D散布図を作成し、3つの指標の分布や関係、相関を確認します。</p>
       </div>
       <a class="office-tool-button" href="https://imamu-lab.github.io/3d_scatter_viewer/3d_scatter_viewer.html" target="_blank" rel="noopener noreferrer">3D散布図ビューアーを開く</a>
     </article>
   </section>
 
-  <div class="section-heading"><h2>動作確認用ダミーファイル</h2><span>現在のサンプルCSVは、2教科と質問調査を1つにまとめたCのファイルです。</span></div>
+  <div class="section-heading"><h2>動作確認用ダミーファイル</h2><span>※現在の公開用リポジトリではファイルダウンロードを停止しています。</span></div>
   <section class="download-panel" aria-label="ダミーファイル一覧">
-    <p class="download-note">A・B・Cは個別にダウンロードできます。現在のサンプル調査では、D（教科2専用）とE（質問調査専用）は独立ファイルとして用意していないため、グレー表示しています。</p>
+    <p class="download-note">A・B・Cなどのサンプルファイルは、著作権・保護の観点および公開リポジトリの運用方針に基づきダウンロードを停止（リンクカット）しています。</p>
     <div class="download-list">
       <article class="download-item">
-        <div class="file-letter">A</div><div><div class="file-name">R8_A_県学調_答案番号整理ファイル.xlsx</div><div class="file-use">Aのファイル／名簿・答案番号Excel</div></div>
-        <a class="download-button" href="./samples/R8_A_県学調_答案番号整理ファイル.xlsx" download>ダウンロード</a>
+        <div class="file-letter">A</div><div><div class="file-name">R8_A_県学調_答案番号整理ファイル.xlsx</div><div class="file-use">Aのファイル／名簿・答案番号Excel（※現在ダウンロード停止中）</div></div>
+        <div class="unavailable-label">利用停止</div>
       </article>
       <article class="download-item">
-        <div class="file-letter">B</div><div><div class="file-name">R8_B小_県学調_共通マスタ.xlsx</div><div class="file-use">Bのファイル／共通マスタExcel</div></div>
-        <a class="download-button" href="./samples/R8_B小_県学調_共通マスタ.xlsx" download>ダウンロード</a>
+        <div class="file-letter">B</div><div><div class="file-name">R8_B小_県学調_共通マスタ.xlsx</div><div class="file-use">Bのファイル／共通マスタExcel（※現在ダウンロード停止中）</div></div>
+        <div class="unavailable-label">利用停止</div>
       </article>
       <article class="download-item sample-wide">
-        <div class="file-letter csv">C</div><div><div class="file-name">R8_C小_CBTトライアル_小5国算質（岩手県作成問題）_20260701.csv</div><div class="file-use">Cのファイル／現在のサンプルでは、教科1・教科2・質問調査の回答を1つのCSVに収録</div></div>
-        <a class="download-button" href="./samples/R8_C小_CBTトライアル_小5国算質（岩手県作成問題）_20260701.csv" download>ダウンロード</a>
+        <div class="file-letter csv">C</div><div><div class="file-name">R8_C小_CBTトライアル_小5国算質（岩手県作成問題）_20260701.csv</div><div class="file-use">Cのファイル／教科1・教科2・質問調査の回答を1つのCSVに収録（※現在ダウンロード停止中）</div></div>
+        <div class="unavailable-label">利用停止</div>
       </article>
-      <article class="download-item unavailable" aria-disabled="true">
-        <div class="file-letter">D</div><div><div class="file-name">Dのファイル</div><div class="file-use">教科2専用の解答CSV。現在のサンプルではCに含まれるため使用しません。</div></div><div class="unavailable-label">サンプルなし</div>
+      <article class="download-item">
+        <div class="file-letter">D</div><div><div class="file-name">Dのファイル</div><div class="file-use">教科2専用の解答CSV。現在のサンプルではCに含まれるため使用しません。</div></div>
+        <div class="unavailable-label">サンプルなし</div>
       </article>
-      <article class="download-item unavailable" aria-disabled="true">
-        <div class="file-letter">E</div><div><div class="file-name">Eのファイル</div><div class="file-use">質問調査専用CSV。現在のサンプルではCに含まれるため使用しません。</div></div><div class="unavailable-label">サンプルなし</div>
+      <article class="download-item">
+        <div class="file-letter">E</div><div><div class="file-name">Eのファイル</div><div class="file-use">質問調査専用CSV。現在のサンプルではCに含まれるため使用しません。</div></div>
+        <div class="unavailable-label">サンプルなし</div>
       </article>
     </div>
   </section>
@@ -177,8 +183,8 @@
     <div><h3>質問調査ダッシュボード</h3><ol><li>Bのファイルを読み込む</li><li>Eのファイルを読み込む</li><li>Aのファイルを読み込む</li></ol><p class="guide-note">現在の一体型サンプルでは、質問調査用ダッシュボードのE読み込み欄にもCのサンプルCSVを指定してください。</p></div>
   </section>
 
-  <section class="privacy-note"><strong>ファイル処理について：</strong> 各ダッシュボードで選択したExcel・CSVは、現在の実装ではブラウザ内で読み取り・集計されます。ダミーファイル以外を用いた検証を行う場合は、外部通信処理が含まれていないことを事前に確認してください。</section>
-  <footer><p>Survey Dashboard Development Hub</p></footer>
+  <section class="privacy-note"><strong>ファイル処理について：</strong> 各ダッシュボードで選択したExcel・CSVは、現在の実装ではブラウザ内で読み取り・集計されます。</section>
+  <footer><p>Survey Dashboard Development Hub - Ver_3.0.0</p></footer>
 </main>
 </body>
 </html>
