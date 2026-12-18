@@ -25,10 +25,20 @@ body {
   align-items: center;
   margin-bottom: 10px;
   gap: 12px;
+  min-height: 42px;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.header-actions {
+  display: none;
 }
 
 .header-actions,
 .file-inputs-group,
+.summary-cards,
 .summary-line {
   display: flex;
   gap: 12px;
@@ -85,6 +95,10 @@ body {
   font-weight: bold;
 }
 
+.tab-button[hidden] {
+  display: none !important;
+}
+
 .status-message {
   padding: 8px 12px;
   font-size: 13px;
@@ -92,6 +106,16 @@ body {
   font-weight: bold;
   border-left: 5px solid #e67e22;
   background: #fffaf3;
+}
+
+.waiting {
+  border-left-color: #e67e22;
+  background: #fffaf3;
+}
+
+.ready {
+  border-left-color: #2ecc71;
+  background: #f3fff7;
 }
 
 .view-section {
@@ -124,7 +148,7 @@ body {
 }
 
 /* =========================================================
-   2. ダッシュボード グリッド配置（全体・地域・比較）
+   2. ダッシュボード グリッド配置（全体・選択・比較）
    ========================================================= */
 .overall-row-top {
   display: grid;
@@ -136,7 +160,7 @@ body {
 
 .overall-row-bottom {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 2fr 1fr;
   gap: 15px;
   height: 310px;
   flex-shrink: 0;
@@ -152,7 +176,7 @@ body {
 
 .region-row-bottom {
   display: grid;
-  grid-template-columns: 3fr 3fr 4fr;
+  grid-template-columns: 2fr 1fr;
   gap: 15px;
   height: 310px;
   flex-shrink: 0;
@@ -168,7 +192,17 @@ body {
 
 .compare-row-bottom {
   display: grid;
-  grid-template-columns: 3fr 4fr 3fr;
+  grid-template-columns: 2fr 1fr;
+  gap: 15px;
+  height: 310px;
+  flex-shrink: 0;
+}
+
+.overall-row-third,
+.region-row-third,
+.compare-row-third {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
   gap: 15px;
   height: 310px;
   flex-shrink: 0;
@@ -222,6 +256,14 @@ body {
   font-weight: bold;
 }
 
+.pref-average-reference {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #7f8c8d;
+  line-height: 1.35;
+}
+
 .chart-container,
 .chart-container-large {
   padding: 15px;
@@ -254,6 +296,11 @@ input {
   border-radius: 4px;
 }
 
+select:disabled {
+  background: #eee;
+  color: #999;
+}
+
 .status-panel {
   padding: 15px;
   border-left: 5px solid #3498db;
@@ -279,6 +326,14 @@ input {
   border-left-color: #34495e;
 }
 
+.status-panel.normalized {
+  border-left-color: #2ecc71;
+}
+
+.status-panel.choice {
+  border-left-color: #16a085;
+}
+
 .summary-line span {
   background: #f8f9fa;
   border: 1px solid #ddd;
@@ -300,6 +355,7 @@ input {
 .status-note {
   text-align: left;
   line-height: 1.7;
+  color: #555;
 }
 
 .placeholder {
@@ -311,21 +367,13 @@ input {
   text-align: center !important;
 }
 
+.text-right {
+  text-align: right !important;
+}
+
 /* =========================================================
-   4. ヘッダー追加調整・観点別チャート枠
+   4. 観点別チャート枠・箱ひげ図メッセージ
    ========================================================= */
-.header {
-  min-height: 42px;
-}
-
-.header h2 {
-  margin: 0;
-}
-
-.header-actions {
-  display: none;
-}
-
 .aspect-chart-wrap {
   display: flex;
   flex-direction: column;
@@ -371,22 +419,57 @@ input {
   display: none !important;
 }
 
+.boxplot-message {
+  font-size: 12px;
+  color: #c0392b;
+  text-align: center;
+  margin-top: 6px;
+}
+
 /* =========================================================
-   5. レスポンシブ・印刷基本設定・追加グリッド上書き
+   5. ファイル読み込みタブ最下部（オプション機能トグル・目立たない右寄せ）
+   ========================================================= */
+.file-load-option-wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 8px;
+  padding: 2px 4px 6px;
+}
+
+.file-load-option-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #7b8794;
+  cursor: pointer;
+  user-select: none;
+}
+
+.file-load-option-toggle:hover {
+  color: #486581;
+}
+
+.file-load-option-toggle input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #486581;
+}
+
+/* =========================================================
+   6. レスポンシブ・印刷基本設定
    ========================================================= */
 @media (max-width: 1250px) {
-  .region-row-top {
-    grid-template-columns: minmax(140px, 1fr) minmax(360px, 4fr);
-    height: auto;
-  }
-  .region-row-top > .summary-stack,
-  .region-row-top > .chart-container-large {
-    min-height: 400px;
-  }
+  .region-row-top,
   .overall-row-top {
     grid-template-columns: minmax(140px, 1fr) minmax(360px, 4fr);
     height: auto;
   }
+  .region-row-top > .summary-stack,
+  .region-row-top > .chart-container-large,
   .overall-row-top > .summary-stack,
   .overall-row-top > .chart-container-large {
     min-height: 400px;
@@ -394,16 +477,12 @@ input {
 }
 
 @media (max-width: 760px) {
-  .region-row-top {
-    grid-template-columns: 1fr;
-  }
-  .region-row-top > .summary-stack,
-  .region-row-top > .chart-container-large {
-    min-height: 360px;
-  }
+  .region-row-top,
   .overall-row-top {
     grid-template-columns: 1fr;
   }
+  .region-row-top > .summary-stack,
+  .region-row-top > .chart-container-large,
   .overall-row-top > .summary-stack,
   .overall-row-top > .chart-container-large {
     min-height: 360px;
@@ -426,7 +505,10 @@ input {
   .file-inputs-group,
   .tabs,
   .control-panel,
+  .print-button,
   .status-message,
+  .file-load-option-wrap,
+  #status,
   #files {
     display: none !important;
   }
@@ -451,28 +533,4 @@ input {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-}
-
-/* 箱ひげ図メッセージ・下段および3段目グリッド設定（元の順序通り後半で上書き） */
-.boxplot-message {
-  font-size: 12px;
-  color: #c0392b;
-  text-align: center;
-  margin-top: 6px;
-}
-
-.overall-row-bottom,
-.region-row-bottom,
-.compare-row-bottom {
-  grid-template-columns: 2fr 1fr;
-}
-
-.overall-row-third,
-.region-row-third,
-.compare-row-third {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 15px;
-  height: 310px;
-  flex-shrink: 0;
 }

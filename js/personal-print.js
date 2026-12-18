@@ -7,7 +7,7 @@ function getPrintGeneratedAt() {
 }
 
 function getSortedStudentsByGroup(group) {
-  return analysisData
+  return analysisRows
     .filter(st => st.group === group)
     .sort((a, b) => parseInt(a.number || '9999', 10) - parseInt(b.number || '9999', 10) || String(a.name).localeCompare(String(b.name), 'ja'));
 }
@@ -383,7 +383,7 @@ function buildPrintPreviewDocument(students, previewTitle) {
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${escapeHtml(previewTitle)}</title><base href="${escapeHtml(baseHref)}"><style>${printStyle}</style></head><body><div class="print-toolbar"><button id="printBtn" onclick="window.print()" disabled>数式を準備中...</button></div>${pages}</body></html>`;
 }
 
-function writePrintPreviewHtml(html) {
+function writePersonalPrintPreviewHtml(html) {
   const w = window.open('', '_blank');
   if (!w) {
     alert('ポップアップがブロックされました。ブラウザの設定を確認してください。');
@@ -469,21 +469,29 @@ function writePrintPreviewHtml(html) {
 }
 
 function openPrintPreviewTab() {
+  if (!hasStudentNames) {
+    alert('氏名入り名簿（Aのファイル）が読み込まれていないため、個人レポートは印刷できません。');
+    return;
+  }
   const selectedId = document.getElementById('userSelect')?.value;
   if (!selectedId) {
     alert('個人レポートで参加者を選択してから印刷用ページを開いてください。');
     return;
   }
-  const st = analysisData.find(x => x.answerId === selectedId);
+  const st = analysisRows.find(x => x.answerId === selectedId);
   if (!st) {
     alert('選択中の参加者データが見つかりません。');
     return;
   }
   drawPersonalDashboard();
-  writePrintPreviewHtml(buildPrintPreviewDocument([st], `${getSurveyTitle()} 個人レポート`));
+  writePersonalPrintPreviewHtml(buildPrintPreviewDocument([st], `${getSurveyTitle()} 個人レポート`));
 }
 
 function openPrintPreviewClassTab() {
+  if (!hasStudentNames) {
+    alert('氏名入り名簿（Aのファイル）が読み込まれていないため、個人レポートは印刷できません。');
+    return;
+  }
   const group = document.getElementById('personalGroupSelect')?.value;
   if (!group) {
     alert('個人レポートでクラスを選択してから、クラス全員の印刷用ページを開いてください。');
@@ -494,5 +502,5 @@ function openPrintPreviewClassTab() {
     alert('選択したクラスの参加者データが見つかりません。');
     return;
   }
-  writePrintPreviewHtml(buildPrintPreviewDocument(students, `${getSurveyTitle()} ${formatGroupLabel(group)} 全員 個人レポート`));
+  writePersonalPrintPreviewHtml(buildPrintPreviewDocument(students, `${getSurveyTitle()} ${formatGroupLabel(group)} 全員 個人レポート`));
 }

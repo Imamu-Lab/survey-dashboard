@@ -26,6 +26,7 @@ function readMasterConfigSheet(wb) {
     else if (key === '教科1マスタシート') cfg.subject1MasterSheet = value || cfg.subject1MasterSheet;
     else if (key === '教科2マスタシート') cfg.subject2MasterSheet = value || cfg.subject2MasterSheet;
     else if (key === '質問マスタシート') cfg.questionMasterSheet = value || cfg.questionMasterSheet;
+    else if (key === '選択肢マスタシート') cfg.choiceMasterSheet = value || cfg.choiceMasterSheet;
     else if (key === '解答類型マスタシート') cfg.answerTypeMasterSheet = value || cfg.answerTypeMasterSheet;
     else if (key === '教科1県データシート') cfg.subject1PrefSheet = value || cfg.subject1PrefSheet;
     else if (key === '教科2県データシート') cfg.subject2PrefSheet = value || cfg.subject2PrefSheet;
@@ -90,7 +91,7 @@ function selectConfiguredQuestionMasterSheet(wb) {
     masterConfig.selectedMasterSheet = wb.Sheets['問題マスタ'] ? '問題マスタ' : '問題カテゴリ';
     return { sheet: legacy, name: masterConfig.selectedMasterSheet, mode: 'legacy' };
   }
-  throw new Error('問題マスタシートが見つかりません。設定シート、または旧形式の問題マスタシートを確認してください。');
+  throw new Error('問題マスタシートが見つかりません。設定シートを確認してください。');
 }
 
 function buildConfiguredSurveyTitle() {
@@ -110,7 +111,7 @@ function getMasterConfigStatusHtml() {
   const issues = (masterConfig.issues && masterConfig.issues.length)
     ? '<br><strong>設定警告</strong><br>' + masterConfig.issues.map(x => '△ ' + escapeHtml(x)).join('<br>')
     : '';
-  return `<strong>マスタ設定</strong><br>形式：新形式（設定シートあり）<br>校種：${escapeHtml(masterConfig.schoolType || '-')} / 年度：${escapeHtml(masterConfig.surveyYear || '-')}<br>調査名：${escapeHtml(masterConfig.surveyName || '-')}<br>実施教科数：${escapeHtml(masterConfig.subjectCount ?? '-')} / 質問調査：${q}<br>対象教科：${escapeHtml(masterConfig.targetSubjectSlot || '-')}（${escapeHtml(masterConfig.targetSubjectName || '-')}）<br>問題マスタシート：${escapeHtml(masterConfig.selectedMasterSheet || masterConfig.targetMasterSheet || '-')}<br>県データシート：${escapeHtml(prefStats.sourceSheet || masterConfig.targetPrefSheet || '-')}${issues}`;
+  return `<strong>マスタ設定</strong><br>形式：新形式（設定シートあり）<br>校種：${escapeHtml(masterConfig.schoolType || '-')} / 年度：${escapeHtml(masterConfig.surveyYear || '-')}<br>調査名：${escapeHtml(masterConfig.surveyName || '-')}<br>実施教科数：${escapeHtml(masterConfig.subjectCount ?? '-')} / 質問調査：${q}<br>対象教科：${escapeHtml(masterConfig.targetSubjectSlot || '-')}（${escapeHtml(masterConfig.targetSubjectName || '-')}）<br>問題マスタシート：${escapeHtml(masterConfig.selectedMasterSheet || masterConfig.targetMasterSheet || '-')}<br>県データシート：${escapeHtml(prefStats.sourceSheet || masterConfig.targetPrefSheet || '-')}<br>選択肢マスタシート：${escapeHtml(masterConfig.selectedChoiceSheet || masterConfig.choiceMasterSheet || '-')}<br>解答類型マスタシート：${escapeHtml(masterConfig.selectedAnswerTypeSheet || masterConfig.answerTypeMasterSheet || '-')}${issues}`;
 }
 
 function buildSubjectOptionsFromConfig() {
@@ -126,7 +127,7 @@ function buildSubjectOptionsFromConfig() {
 }
 
 /* =========================================================
-   2. 学校コード表（名簿・答案番号Excel）読み込み
+   2. 学校コード表・名簿（名簿・答案番号Excel）読み込み
    ========================================================= */
 function recordCode(code, office, muni, schoolName, type) {
   code = compactText(code);
@@ -186,24 +187,39 @@ function buildAnswerIdFromMemberRow(row) {
   return sc && num && sym ? `${sc}${num}${sym}` : '';
 }
 
-function readRosterGroupSheet(wb) {
+function readRosterSheetData(wb) {
   studentGroupMap = {};
+  studentInfoMap = {};
+  hasStudentNames = false;
   isRosterGroupAvailable = false;
   rosterGroupStats = { totalRows: 0, matchedRows: 0, groups: new Set() };
+
   const sh = wb.Sheets['名簿'] || wb.Sheets['受験者名簿'];
   if (!sh) return;
 
   XLSX.utils.sheet_to_json(sh, { defval: '', range: 5 }).forEach(row => {
     let id = cleanText(getCellValue(row, ['児童・生徒答案番号', '答案番号', '答案No', 'ID']));
     if (!id || id.startsWith('=')) id = buildAnswerIdFromMemberRow(row);
+    if (!id) return;
+
+    const name = cleanText(getCellValue(row, ['氏名', '名前']));
     const group = cleanText(getCellValue(row, ['組', '所属グループ', 'クラス']));
-    if (!id || !group) return;
-    studentGroupMap[id] = { answerId: id, group };
-    rosterGroupStats.totalRows++;
-    rosterGroupStats.groups.add(group);
+    const number = cleanText(getCellValue(row, ['番号', '出席番号']));
+    const grade = cleanText(getCellValue(row, ['学年']));
+    const schoolCode = cleanText(getCellValue(row, ['学校コード']));
+
+    if (group) {
+      studentGroupMap[id] = { answerId: id, group };
+      rosterGroupStats.totalRows++;
+      rosterGroupStats.groups.add(group);
+    }
+    if (name) {
+      studentInfoMap[id] = { answerId: id, name, group, number, grade, schoolCode };
+    }
   });
 
   isRosterGroupAvailable = Object.keys(studentGroupMap).length > 0;
+  hasStudentNames = Object.keys(studentInfoMap).length > 0;
 }
 
 function readCodeWorkbook(wb) {
@@ -219,11 +235,14 @@ function readCodeWorkbook(wb) {
   };
   readCodeListSheet(wb, '小学校コード一覧表', '小学校');
   readCodeListSheet(wb, '中学校コード一覧表', '中学校');
-  readRosterGroupSheet(wb);
+  readRosterSheetData(wb);
+
   updateCodePanel();
   updateScopePanel();
   updateComparePanel();
+  if (typeof updateMatchCheckPanel === 'function') updateMatchCheckPanel();
 }
+
 /* =========================================================
    3. 問題マスタ・選択肢マスタ・解答類型マスタ・県データ読み込み
    ========================================================= */
@@ -232,11 +251,24 @@ function resetMasterData() {
   scoreMasters = [];
   questionList = [];
   questionMasterMap = {};
+
   choiceMasterList = [];
   choiceMasterMap = {};
+  choiceDisplayMap = {};
+  choiceDisplayMapNoResp = {};
+  choiceCorrectMap = {};
+  choiceStats = { total: 0, withDisplay: 0, withCorrect: 0, samples: [] };
+
   answerTypeMasterList = [];
   answerTypeMasterMap = {};
+  answerTypeStats = { total: 0, correct: 0, blank: 0, samples: [] };
+
   areaMap = {};
+  aspectMap = {};
+  aspectsList = [];
+  overallAspectRates = [];
+  correctAnswersMaster = {};
+  answerDisplayMap = {};
   overallMaxScore = 0;
 
   masterStats = {
@@ -249,7 +281,8 @@ function resetMasterData() {
     csvHeaderTotal: 0,
     csvHeaderMatched: 0,
     csvHeaderMissing: [],
-    samples: []
+    samples: [],
+    issues: []
   };
 
   prefStats = {
@@ -266,18 +299,36 @@ function resetMasterData() {
     choiceDenoms: {},
     scoreDist: [],
     counts: { summary: 0, question: 0, choice: 0, scoreDist: 0, title: 0 },
-    samples: []
+    issues: [],
+    samples: [],
+    matchedQuestions: 0,
+    missingQuestions: [],
+    areaMismatches: [],
+    invalidRates: []
   };
   updateDashboardTitle();
 }
 
 function isScoreTargetMaster(m) {
   if (!m || !m.enabled) return false;
+  const csvType = normalizeCsvType(m.csvType);
+  if (csvType === '質問') return false;
   const unit = normalizeAggregationUnit(m.aggregationUnit);
-  if (unit === '除外' || unit === '解答欄表示のみ') return false;
+  if (unit === '除外' || unit === '解答欄表示のみ' || unit === '質問項目') return false;
   if (unit === '問題単位') return true;
   if (m.csvItemKey && parseNumber(m.maxScore, 0) > 0 && /^Q/i.test(String(m.questionId || ''))) return true;
   return false;
+}
+
+function getMasterJudgeMemo(m) {
+  if (!m) return '';
+  if (!m.enabled) return '除外：分析対象=0/除外扱い';
+  const unit = normalizeAggregationUnit(m.aggregationUnit);
+  if (unit === '除外') return '除外：集計単位=除外';
+  if (unit === '解答欄表示のみ') return '表示のみ：集計には不使用';
+  if (unit === '質問項目') return '質問項目：教科得点集計には不使用';
+  if (unit === '問題単位') return '問題単位として集計';
+  return '未集計';
 }
 
 function choiceFlag(v) {
@@ -296,29 +347,46 @@ function choiceCompositeKey(csvItemKey, occ, responseKey) {
 function readChoiceMasterSheet(wb) {
   choiceMasterList = [];
   choiceMasterMap = {};
+  choiceDisplayMap = {};
+  choiceDisplayMapNoResp = {};
+  choiceCorrectMap = {};
+  choiceStats = { total: 0, withDisplay: 0, withCorrect: 0, samples: [] };
+
+  let sheetName = '';
+  let sh = null;
   const names = [];
   if (masterConfig && masterConfig.choiceMasterSheet) names.push(masterConfig.choiceMasterSheet);
-  names.push('選択肢マスタ');
+  names.push('選択肢マスタ', '回答表示マスタ');
 
-  let sh = null;
   for (const n of names) {
     if (n && wb.Sheets[n]) {
       sh = wb.Sheets[n];
+      sheetName = n;
       break;
     }
   }
+  if (masterConfig) masterConfig.selectedChoiceSheet = sheetName;
   if (!sh) return;
 
   XLSX.utils.sheet_to_json(sh, { defval: '' }).forEach((row, idx) => {
     const qid = normalizeQuestionId(getCellValue(row, ['問題番号', '問番号', '設問番号']));
-    const csvItemKey = cleanText(getCellValue(row, ['CSV項目キー', '項目キー']));
+    const csvItemKey = cleanText(getCellValue(row, ['CSV項目キー', 'CSVキー', '項目キー']));
     const csvItemOccurrence = parseNumber(getCellValue(row, ['CSV項目出現順', '項目出現順']), 1);
-    const responseKey = cleanText(getCellValue(row, ['RESPONSEキー', '回答キー'])) || 'RESPONSE';
+    const responseKey = cleanText(getCellValue(row, ['RESPONSEキー', 'レスポンスキー', '回答キー'])) || 'RESPONSE';
+    const rawRespKey = cleanText(getCellValue(row, ['RESPONSEキー', 'レスポンスキー', '回答キー']));
     const code = cleanText(getCellValue(row, ['回答値', '選択肢コード', '選択肢', '解答値', '値', 'コード']));
-    if (!qid || !csvItemKey || !code) return;
+    if (!csvItemKey && !code) return;
 
-    const label = cleanText(getCellValue(row, ['表示値', '選択肢表示', '表示名', '選択肢ラベル', '内容', '選択肢内容'])) || code;
+    const rawDisplay = cleanText(getCellValue(row, ['表示値', '表示文言', '表示', '選択肢表示', '表示名', '選択肢ラベル', '内容', '選択肢内容']));
+    const label = rawDisplay || code;
     const correct = choiceFlag(getCellValue(row, ['正答フラグ', '正答', '正解', '正解フラグ', '判定']));
+    const order = parseNumber(getCellValue(row, ['表示順', '選択肢順', '順序']), idx + 1);
+    const note = cleanText(getCellValue(row, ['備考']));
+
+    choiceStats.total++;
+    if (rawDisplay) choiceStats.withDisplay++;
+    if (correct) choiceStats.withCorrect++;
+
     const rec = {
       questionId: qid,
       csvItemKey,
@@ -327,12 +395,38 @@ function readChoiceMasterSheet(wb) {
       code,
       label,
       correct,
-      order: parseNumber(getCellValue(row, ['表示順', '順序']), idx + 1),
-      note: cleanText(getCellValue(row, ['備考']))
+      order,
+      note,
+      answerValue: code,
+      displayValue: rawDisplay,
+      displayOrder: order,
+      isCorrect: correct
     };
-    choiceMasterList.push(rec);
-    const key = choiceCompositeKey(csvItemKey, csvItemOccurrence, responseKey);
-    (choiceMasterMap[key] || (choiceMasterMap[key] = [])).push(rec);
+
+    if (qid && csvItemKey && code) {
+      choiceMasterList.push(rec);
+      const key = choiceCompositeKey(csvItemKey, csvItemOccurrence, responseKey);
+      (choiceMasterMap[key] || (choiceMasterMap[key] = [])).push(rec);
+    }
+
+    if (csvItemKey && code && rawDisplay) {
+      choiceDisplayMap[makeChoiceKey(csvItemKey, csvItemOccurrence, rawRespKey, code)] = rawDisplay;
+      if (rawRespKey !== responseKey) {
+        choiceDisplayMap[makeChoiceKey(csvItemKey, csvItemOccurrence, responseKey, code)] = rawDisplay;
+      }
+      choiceDisplayMapNoResp[makeChoiceKeyNoResp(csvItemKey, csvItemOccurrence, code)] = rawDisplay;
+      if (correct) {
+        choiceCorrectMap[`${csvItemKey}|${csvItemOccurrence}|${rawRespKey}`] = rawDisplay;
+        if (rawRespKey !== responseKey) {
+          choiceCorrectMap[`${csvItemKey}|${csvItemOccurrence}|${responseKey}`] = rawDisplay;
+        }
+        if (!choiceCorrectMap[`${csvItemKey}|${csvItemOccurrence}|`]) {
+          choiceCorrectMap[`${csvItemKey}|${csvItemOccurrence}|`] = rawDisplay;
+        }
+      }
+    }
+
+    if (choiceStats.samples.length < 10) choiceStats.samples.push(rec);
   });
 
   Object.values(choiceMasterMap).forEach(a => a.sort((x, y) => x.order - y.order));
@@ -345,22 +439,36 @@ function answerTypeCorrect(v) {
 function readAnswerTypeMasterSheet(wb) {
   answerTypeMasterList = [];
   answerTypeMasterMap = {};
-  const sheetName = (masterConfig && masterConfig.answerTypeMasterSheet) || '解答類型マスタ';
-  const sh = wb.Sheets[sheetName] || wb.Sheets['解答類型マスタ'];
+  answerTypeStats = { total: 0, correct: 0, blank: 0, samples: [] };
+
+  let sheetName = '';
+  const preferred = (masterConfig && masterConfig.answerTypeMasterSheet) || '解答類型マスタ';
+  let sh = null;
+  if (preferred && wb.Sheets[preferred]) {
+    sh = wb.Sheets[preferred];
+    sheetName = preferred;
+  } else if (wb.Sheets['解答類型マスタ']) {
+    sh = wb.Sheets['解答類型マスタ'];
+    sheetName = '解答類型マスタ';
+  }
+  if (masterConfig) masterConfig.selectedAnswerTypeSheet = sheetName;
   if (!sh) return;
 
   XLSX.utils.sheet_to_json(sh, { defval: '' }).forEach((row, idx) => {
     const csvItemKey = cleanText(getCellValue(row, ['問題識別子', 'CSV項目キー', '項目キー']));
-    const code = compactText(getCellValue(row, ['解答類型番号', '類型番号', '回答値', 'コード']));
+    const code = compactText(getCellValue(row, ['解答類型番号', '類型番号', '解答値', '回答値', 'コード']));
     if (!csvItemKey || !code) return;
-    if (!/^[0-9]$/.test(code)) return;
+    if (!/^\d+$/.test(code)) return;
 
     const displayClass = cleanText(getCellValue(row, ['表示区分', '区分']));
-    const isBlank = code === '0' || displayClass.includes('無回答');
+    const isBlank = code === '0' || displayClass.includes('無解答') || displayClass.includes('無回答');
+    const customLabel = cleanText(getCellValue(row, ['表示値', '表示文言', '類型名', '内容']));
+    const label = isBlank ? '無解答' : (customLabel || ('類型' + code));
+
     const rec = {
       csvItemKey,
       code,
-      label: isBlank ? '無回答' : '類型' + code,
+      label,
       correct: answerTypeCorrect(getCellValue(row, ['正誤', '判定'])),
       order: parseNumber(getCellValue(row, ['表示順', '順序']), idx + 1),
       isAnswerType: true,
@@ -368,6 +476,10 @@ function readAnswerTypeMasterSheet(wb) {
     };
     answerTypeMasterList.push(rec);
     (answerTypeMasterMap[csvItemKey] || (answerTypeMasterMap[csvItemKey] = [])).push(rec);
+    answerTypeStats.total++;
+    if (rec.correct) answerTypeStats.correct++;
+    if (rec.isBlank) answerTypeStats.blank++;
+    if (answerTypeStats.samples.length < 10) answerTypeStats.samples.push(rec);
   });
 
   Object.values(answerTypeMasterMap).forEach(a => a.sort((x, y) => x.order - y.order));
@@ -375,7 +487,7 @@ function readAnswerTypeMasterSheet(wb) {
 
 function getAnswerTypeItemsForMaster(m) {
   if (!m) return [];
-  return (answerTypeMasterMap[m.csvItemKey] || []).map(x => ({
+  return (answerTypeMasterMap[cleanText(m.csvItemKey)] || []).map(x => ({
     ...x,
     questionId: m.questionId,
     responseKey: m.responseKey || 'RESPONSE'
@@ -413,6 +525,10 @@ function getChoiceQuestions() {
   return questionMasterList
     .filter(m => m.enabled && m.csvItemKey && (isSingleChoiceMaster(m) || isAnswerTypeMaster(m) || isAutoScoredShortAnswerMaster(m)))
     .sort((a, b) => a.order - b.order);
+}
+
+function getQuestionMaster(q) {
+  return questionMasterMap[q] || null;
 }
 
 function getQuestionResponseValue(row, m) {
@@ -510,16 +626,22 @@ function readQuestionMasterWorkbook(wb, sourceLabel) {
       enabled: flagOn(getCellValue(row, ['分析対象']), true),
       questionId: qid,
       displayName: cleanText(getCellValue(row, ['表示名', '問題名'])) || qid,
+      subject: cleanText(getCellValue(row, ['教科'])),
       area: cleanText(getCellValue(row, ['領域', 'カテゴリ', '分野'])),
-      aspect: cleanText(getCellValue(row, ['観点'])),
+      aspect: cleanText(getCellValue(row, ['観点', '評価の観点'])),
       questionType: cleanText(getCellValue(row, ['問題形式'])),
       scoringType: cleanText(getCellValue(row, ['採点形式'])),
       scoringRule: normalizeScoringRule(getCellValue(row, ['採点ルール'])),
+      csvType: normalizeCsvType(getCellValue(row, ['CSV種別'])),
       csvItemKey: cleanText(getCellValue(row, ['CSV項目キー', 'CSVキー'])),
       csvItemOccurrence: Math.max(1, parseInt(compactText(getCellValue(row, ['CSV項目出現順'])) || '1', 10) || 1),
       responseKey: cleanText(getCellValue(row, ['RESPONSEキー', 'レスポンスキー'])) || 'RESPONSE',
+      responseNumber: cleanText(getCellValue(row, ['RESPONSE番号'])),
       aggregationUnit: normalizeAggregationUnit(getCellValue(row, ['集計単位'])),
-      maxScore: parseNumber(getCellValue(row, ['満点']), 1)
+      maxScore: parseNumber(getCellValue(row, ['満点']), 1),
+      correctAnswer: getCellValue(row, ['正答', '正解', '答え', '解答']),
+      showCorrectAnswer: flagOn(getCellValue(row, ['正答表示', '表示', '正答を表示']), false),
+      answerLabel: cleanText(getCellValue(row, ['解答欄表示名']))
     };
 
     questionMasterList.push(m);
@@ -531,6 +653,9 @@ function readQuestionMasterWorkbook(wb, sourceLabel) {
       masterStats.scoreTargets++;
       questionMasterMap[m.questionId] = m;
       areaMap[m.questionId] = m.area;
+      aspectMap[m.questionId] = m.aspect;
+      correctAnswersMaster[m.questionId] = m.correctAnswer;
+      answerDisplayMap[m.questionId] = m.showCorrectAnswer;
     } else if (m.enabled && normalizeAggregationUnit(m.aggregationUnit) === '解答欄表示のみ') {
       masterStats.displayOnly++;
     }
@@ -541,6 +666,8 @@ function readQuestionMasterWorkbook(wb, sourceLabel) {
   questionMasterList.sort((a, b) => a.order - b.order);
   scoreMasters = questionMasterList.filter(isScoreTargetMaster).sort((a, b) => a.order - b.order);
   questionList = scoreMasters.map(x => x.questionId);
+  aspectsList = [...new Set(scoreMasters.map(q => q.aspect).filter(Boolean))];
+  areasList = [...new Set(scoreMasters.map(q => q.area).filter(Boolean))];
   overallMaxScore = scoreMasters.reduce((s, m) => s + parseNumber(m.maxScore, 1), 0);
 
   readPrefDataSheet(wb, masterConfig.targetPrefSheet);
@@ -552,9 +679,9 @@ function readQuestionMasterWorkbook(wb, sourceLabel) {
 
 function normalizePrefItem(v) {
   const t = compactText(v).toLowerCase();
-  if (['参加人数', '回答者数', '人数', '母数', 'n'].includes(t)) return 'participantCount';
+  if (['参加人数', '解答者数', '回答者数', '人数', '母数', 'n'].includes(t)) return 'participantCount';
   if (['平均点', '合計得点平均', '平均'].includes(t)) return 'averageScore';
-  if (['平均正答率', '全体平均正答率', 'averageRate'].includes(t)) return 'averageRate';
+  if (['平均正答率', '全体平均正答率', 'averagerate'].includes(t)) return 'averageRate';
   if (['最高点', '最大値', '合計得点最大値'].includes(t)) return 'maxScore';
   if (['最低点', '最小値', '合計得点最小値'].includes(t)) return 'minScore';
   if (['q1', '第1四分位', '第一四分位'].includes(t)) return 'q1';
@@ -562,6 +689,25 @@ function normalizePrefItem(v) {
   if (['q3', '第3四分位', '第三四分位'].includes(t)) return 'q3';
   if (['満点', '合計得点満点'].includes(t)) return 'fullScore';
   return cleanText(v);
+}
+
+function checkPrefQuestionConsistency() {
+  prefStats.matchedQuestions = 0;
+  prefStats.missingQuestions = [];
+  prefStats.areaMismatches = [];
+  Object.keys(prefStats.questionRates).forEach(q => {
+    const m = questionMasterMap[q] || questionMasterList.find(x => x.questionId === q);
+    if (!m) {
+      prefStats.missingQuestions.push(q);
+      return;
+    }
+    prefStats.matchedQuestions++;
+    const pa = compactText(prefStats.questionAreas[q]);
+    const ma = compactText(m.area);
+    if (pa && ma && pa !== ma) {
+      prefStats.areaMismatches.push(`${q}: 県データ=${cleanText(prefStats.questionAreas[q])} / 問題マスタ=${cleanText(m.area)}`);
+    }
+  });
 }
 
 function readPrefDataSheet(wb, preferredSheetName) {
@@ -611,6 +757,11 @@ function readPrefDataSheet(wb, preferredSheetName) {
   XLSX.utils.sheet_to_json(sh, { defval: '' }).forEach(row => {
     const type = compactText(getCellValue(row, ['データ種別', '種別'])).toLowerCase();
     const item = cleanText(getCellValue(row, ['項目']));
+    const targetCode = cleanText(getCellValue(row, ['対象コード']));
+    if (targetCode && targetCode !== 'pref') return;
+    const targetName = cleanText(getCellValue(row, ['対象名']));
+    if (targetName) prefStats.targetName = targetName;
+
     const value = getCellValue(row, ['値']);
     const count = getCellValue(row, ['人数']);
     const denom = getCellValue(row, ['母数']);
@@ -640,6 +791,9 @@ function readPrefDataSheet(wb, preferredSheetName) {
         prefStats.questionRates[q] = rate;
         prefStats.questionAreas[q] = area;
         if (prefStats.samples.length < 8) prefStats.samples.push({ q, area, rate });
+        if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+          prefStats.invalidRates.push(`${q}: ${cleanText(value)}`);
+        }
       }
       return;
     }
@@ -676,7 +830,27 @@ function readPrefDataSheet(wb, preferredSheetName) {
     prefStats.counts.scoreDist +
     prefStats.counts.title
   ) > 0;
+  checkPrefQuestionConsistency();
   updateDashboardTitle();
+}
+
+function getPrefAreaRateData() {
+  if (!prefStats.loaded || !areasList.length) return null;
+  const weighted = {};
+  const weights = {};
+  areasList.forEach(a => { weighted[a] = 0; weights[a] = 0; });
+  questionList.forEach(q => {
+    const a = areaMap[q];
+    const v = prefStats.questionRates[q];
+    const m = getQuestionMaster(q);
+    const w = getQuestionMaxScore(m);
+    if (a && Number.isFinite(v) && weighted[a] !== undefined && w > 0) {
+      weighted[a] += Number(v) * w;
+      weights[a] += w;
+    }
+  });
+  const data = areasList.map(a => weights[a] ? Number((weighted[a] / weights[a]).toFixed(1)) : null);
+  return data.some(v => v !== null) ? data : null;
 }
 
 /* =========================================================
@@ -712,12 +886,189 @@ function isCorrect(row, q) {
   return judged === null ? getQuestionCorrectness(row, m) === '正' : judged;
 }
 
+function getRawAnswerText(row, q) {
+  const m = getQuestionMaster(q);
+  return m ? getQuestionResponseValue(row, m) : '';
+}
+
+function getChoiceDisplay(m, value) {
+  if (!m) return '';
+  const raw = cleanText(value);
+  if (!raw) return '';
+  return choiceDisplayMap[makeChoiceKey(m.csvItemKey, m.csvItemOccurrence, m.responseKey, raw)] ||
+    choiceDisplayMapNoResp[makeChoiceKeyNoResp(m.csvItemKey, m.csvItemOccurrence, raw)] || '';
+}
+
+function displayAnswerText(row, q) {
+  const m = getQuestionMaster(q);
+  const raw = cleanText(getRawAnswerText(row, q));
+  if (!m || !raw) return raw;
+  const exact = getChoiceDisplay(m, raw);
+  if (exact) return exact;
+  const matches = [...raw.matchAll(/choice_\d+/g)].map(x => x[0]);
+  return matches.length ? matches.map(v => getChoiceDisplay(m, v) || v).join('、') : raw;
+}
+
+function getCorrectAnswerText(q) {
+  const m = getQuestionMaster(q);
+  if (m) {
+    const cs = choiceCorrectMap[`${cleanText(m.csvItemKey)}|${parseNumber(m.csvItemOccurrence, 1)}|${cleanText(m.responseKey)}`] ||
+      choiceCorrectMap[`${cleanText(m.csvItemKey)}|${parseNumber(m.csvItemOccurrence, 1)}|`];
+    if (cs) return cs;
+  }
+  const a = correctAnswersMaster[q];
+  if (a != null && cleanText(a) !== '') {
+    if (m) {
+      const converted = getChoiceDisplay(m, a);
+      if (converted) return converted;
+    }
+    return cleanText(a);
+  }
+  if (answerDisplayMap[q] === false) return '別途資料参照';
+  return '不明';
+}
+
+function getAnswerType(row, q, precomputedCorrect = null) {
+  const m = getQuestionMaster(q);
+  if (!m) return 0;
+  const correct = precomputedCorrect === null ? isCorrect(row, q) : precomputedCorrect;
+  if (correct) return 1;
+
+  const typ = compactText(getQuestionCsvValue(row, m, '解答類型'));
+  const raw = compactText(getQuestionResponseValue(row, m));
+  const cor = getQuestionCorrectness(row, m);
+
+  if (typ === '0' || (!raw && !typ)) return 0;
+  if (typ) {
+    const item = getAnswerTypeItemsForMaster(m).find(x => compactText(x.code) === typ);
+    if (item && item.isBlank) return 0;
+    const n = parseInt(typ, 10);
+    if (Number.isFinite(n) && n !== 0) return n;
+  }
+  if (!raw && cor !== '誤') return 0;
+  return 2;
+}
+
 function isFinalAttemptRow(row) {
   return compactText(getCellValue(row, ['最終回受検フラグ', '最終受検フラグ', '最終受験フラグ'])) === '○';
 }
 
 function chooseAnalysisRows(rows) {
   return (rows || []).filter(isFinalAttemptRow);
+}
+
+function calculateScoreDiagnostics(rows) {
+  const d = {
+    scoreCompared: 0, scoreMatched: 0, scoreMismatched: 0, scoreMissing: 0,
+    reconstructedTotal: 0, csvTotal: 0, differenceTotal: 0,
+    maxCompared: 0, maxMatched: 0, maxMismatched: 0, maxMissing: 0,
+    reconstructedMaxTotal: 0, csvMaxTotal: 0,
+    samples: [], questionIssues: {}, questionScoreMissing: 0, questionMaxMissing: 0
+  };
+  const ensureIssue = q => {
+    if (!d.questionIssues[q]) {
+      d.questionIssues[q] = {
+        questionId: q,
+        label: getQuestionMaster(q)?.displayName || q,
+        total: 0, correctLow: 0, correctHigh: 0, incorrectPositive: 0,
+        scoreMissing: 0, maxMismatch: 0, maxMissing: 0
+      };
+    }
+    return d.questionIssues[q];
+  };
+
+  (rows || []).forEach(st => {
+    d.reconstructedTotal += parseNumber(st.totalScore, 0);
+    d.reconstructedMaxTotal += parseNumber(st.maxScore, 0);
+    const personCauses = [];
+
+    questionList.forEach(q => {
+      const m = getQuestionMaster(q);
+      const r = st.responses[q];
+      const csvScore = parseNumber(getQuestionCsvValue(st.raw, m, '得点'), NaN);
+      const csvMax = parseNumber(getQuestionCsvValue(st.raw, m, '満点'), NaN);
+      const expected = parseNumber(r?.score, 0);
+      const masterMax = parseNumber(r?.maxScore, 0);
+      const correct = !!r?.isCorrect;
+      let issue = null;
+
+      if (!Number.isFinite(csvScore)) {
+        issue = ensureIssue(q);
+        issue.scoreMissing++;
+        d.questionScoreMissing++;
+        personCauses.push(`${q}［正誤=${correct ? '正' : '誤'}、CSV得点なし、マスタ配点=${masterMax}］`);
+      } else if (Math.abs(csvScore - expected) >= 1e-9) {
+        issue = ensureIssue(q);
+        if (correct && csvScore < expected) issue.correctLow++;
+        else if (correct && csvScore > expected) issue.correctHigh++;
+        else if (!correct && csvScore > 0) issue.incorrectPositive++;
+        personCauses.push(`${q}［正誤=${correct ? '正' : '誤'}、CSV得点=${csvScore}、マスタ配点=${masterMax}］`);
+      }
+      if (!Number.isFinite(csvMax)) {
+        issue = issue || ensureIssue(q);
+        issue.maxMissing++;
+        d.questionMaxMissing++;
+      } else if (Math.abs(csvMax - masterMax) >= 1e-9) {
+        issue = issue || ensureIssue(q);
+        issue.maxMismatch++;
+        personCauses.push(`${q}［CSV満点=${csvMax}、マスタ配点=${masterMax}］`);
+      }
+      if (issue) issue.total++;
+    });
+
+    if (Number.isFinite(st.csvTotalScore)) {
+      d.scoreCompared++;
+      d.csvTotal += st.csvTotalScore;
+      const diff = st.totalScore - st.csvTotalScore;
+      d.differenceTotal += diff;
+      if (Math.abs(diff) < 1e-9) d.scoreMatched++;
+      else {
+        d.scoreMismatched++;
+        if (d.samples.length < 5) {
+          d.samples.push({
+            answerId: st.answerId, group: st.group, number: st.number,
+            reconstructed: st.totalScore, csv: st.csvTotalScore, diff, causes: personCauses
+          });
+        }
+      }
+    } else d.scoreMissing++;
+
+    if (Number.isFinite(st.csvMaxScore)) {
+      d.maxCompared++;
+      d.csvMaxTotal += st.csvMaxScore;
+      if (Math.abs(st.maxScore - st.csvMaxScore) < 1e-9) d.maxMatched++;
+      else d.maxMismatched++;
+    } else d.maxMissing++;
+  });
+
+  d.questionIssueList = questionList.map(q => d.questionIssues[q]).filter(Boolean);
+  return d;
+}
+
+function reconcileCsvWithMembers(targetRows) {
+  const rows = targetRows || chooseAnalysisRows(allRows);
+  matchStats = {
+    csvCount: rows.length,
+    memberCount: Object.keys(studentInfoMap).length,
+    matchedCount: 0,
+    unmatchedCount: 0,
+    unmatchedIds: [],
+    matchedSamples: []
+  };
+  rows.forEach(row => {
+    const id = getCsvAnswerId(row);
+    const s = studentInfoMap[id];
+    if (s) {
+      matchStats.matchedCount++;
+      if (matchStats.matchedSamples.length < 10) {
+        matchStats.matchedSamples.push({ answerId: id, name: s.name, group: s.group, number: s.number });
+      }
+    } else {
+      matchStats.unmatchedCount++;
+      if (id && matchStats.unmatchedIds.length < 20) matchStats.unmatchedIds.push(id);
+    }
+  });
+  if (typeof updateMatchCheckPanel === 'function') updateMatchCheckPanel();
 }
 
 function buildAnalysisRows() {
@@ -727,6 +1078,7 @@ function buildAnalysisRows() {
     const code = getSchoolCodeFromAnswerId(id);
     const info = schoolCodeMap[code] || {};
     const groupInfo = studentGroupMap[id] || {};
+    const student = studentInfoMap[id] || {};
     const responses = {};
     let reconstructedTotal = 0;
     let reconstructedMax = 0;
@@ -736,17 +1088,25 @@ function buildAnalysisRows() {
       const qmax = getQuestionMaxScore(m);
       const correct = isCorrect(row, q);
       const score = correct ? qmax : 0;
+      const typ = getAnswerType(row, q, correct);
       reconstructedTotal += score;
       reconstructedMax += qmax;
+
       responses[q] = {
+        questionId: q,
+        displayName: m?.displayName || q,
+        questionType: m?.questionType || '',
+        answerText: displayAnswerText(row, q),
         score,
         maxScore: qmax,
+        answerType: typ,
         isCorrect: correct,
         csvIsCorrect: getQuestionCorrectness(row, m) === '正',
         correctness: getQuestionCorrectness(row, m),
         response: getQuestionResponseValue(row, m),
         scoringRule: getEffectiveScoringRule(m),
-        area: m?.area || ''
+        area: m?.area || '',
+        aspect: m?.aspect || ''
       };
     });
 
@@ -761,7 +1121,10 @@ function buildAnalysisRows() {
       office: info.office || '',
       municipality: info.municipality || '',
       schoolName: info.schoolName || '',
-      group: groupInfo.group || '',
+      name: student.name || `番号:${id}`,
+      group: student.group || groupInfo.group || '',
+      number: student.number || '',
+      grade: student.grade || '',
       totalScore: reconstructedTotal,
       maxScore: reconstructedMax,
       responses,
@@ -773,9 +1136,22 @@ function buildAnalysisRows() {
   csvStats.finalRows = source.length;
   csvStats.nonFinalRows = allRows.length - source.length;
   csvStats.analysisRows = analysisRows.length;
+
+  reconcileCsvWithMembers(source);
+  normalizedStats = {
+    rawRows: allRows.length,
+    finalRows: source.length,
+    nonFinalRows: allRows.length - source.length,
+    analysisRows: analysisRows.length,
+    samples: analysisRows.slice(0, 5),
+    scoreDiagnostics: calculateScoreDiagnostics(analysisRows)
+  };
+  if (typeof updateNormalizedPanel === 'function') updateNormalizedPanel();
+
   updateCsvRelations();
   updateDashboard();
 }
+
 function computeCsvHeaderMatchStats() {
   masterStats.csvHeaderTotal = 0;
   masterStats.csvHeaderMatched = 0;
@@ -835,30 +1211,57 @@ function isClassUnitAvailable() {
   return !!(isRosterGroupAvailable && isRosterLoaded && scopeStats && scopeStats.groups instanceof Set && scopeStats.groups.size > 0);
 }
 
-function updateOfficeUnitAvailability() {
-  const disableOffice = isSingleMunicipalityScope();
-  const disableMunicipality = isSingleSchoolScope();
-  const enableClass = isClassUnitAvailable();
+function applyRoleUnitVisibility() {
+  const schoolRole = isSchoolRole();
+  const enableClass = schoolRole && isClassUnitAvailable();
+  const disableOffice = schoolRole || isSingleMunicipalityScope();
+  const disableMunicipality = schoolRole || isSingleSchoolScope();
 
   ['regionUnitSelect', 'compareLeftUnitSelect', 'compareRightUnitSelect', 'choiceUnitSelect', 'timeUnitSelect'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     const officeOpt = Array.from(sel.options).find(o => o.value === 'office');
     const muniOpt = Array.from(sel.options).find(o => o.value === 'municipality');
+    const schoolOpt = Array.from(sel.options).find(o => o.value === 'school');
     const classOpt = Array.from(sel.options).find(o => o.value === 'class');
 
-    if (officeOpt) officeOpt.disabled = disableOffice;
-    if (muniOpt) muniOpt.disabled = disableMunicipality;
-    if (classOpt) classOpt.disabled = !enableClass;
+    if (officeOpt) {
+      officeOpt.hidden = schoolRole;
+      officeOpt.disabled = disableOffice;
+    }
+    if (muniOpt) {
+      muniOpt.hidden = schoolRole;
+      muniOpt.disabled = disableMunicipality;
+    }
+    if (schoolOpt) {
+      schoolOpt.hidden = false;
+      schoolOpt.disabled = false;
+    }
+    if (classOpt) {
+      classOpt.hidden = !schoolRole;
+      classOpt.disabled = !enableClass;
+    }
 
-    if (disableMunicipality && (sel.value === 'office' || sel.value === 'municipality')) {
-      sel.value = (id === 'regionUnitSelect' && enableClass) ? 'class' : 'school';
-    } else if (disableOffice && sel.value === 'office') {
-      sel.value = 'municipality';
-    } else if (!enableClass && sel.value === 'class') {
-      sel.value = disableMunicipality ? 'school' : (disableOffice ? 'municipality' : 'office');
+    if (schoolRole) {
+      if (sel.value === 'office' || sel.value === 'municipality') {
+        sel.value = (id === 'regionUnitSelect' && enableClass) ? 'class' : 'school';
+      } else if (!enableClass && sel.value === 'class') {
+        sel.value = 'school';
+      }
+    } else {
+      if (sel.value === 'class') {
+        sel.value = disableMunicipality ? 'school' : (disableOffice ? 'municipality' : 'office');
+      } else if (disableMunicipality && (sel.value === 'office' || sel.value === 'municipality')) {
+        sel.value = 'school';
+      } else if (disableOffice && sel.value === 'office') {
+        sel.value = 'municipality';
+      }
     }
   });
+}
+
+function updateOfficeUnitAvailability() {
+  applyRoleUnitVisibility();
 }
 
 function updateCsvRelations() {
@@ -909,6 +1312,7 @@ function updateCsvRelations() {
   updateScopePanel();
   updateComparePanel();
 }
+
 /* =========================================================
    5. ファイル選択・読み込み入口（CSV / 名簿 / マスタ）
    ========================================================= */

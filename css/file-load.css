@@ -24,7 +24,7 @@
   margin: 0;
 }
 
-.dashboard-version {
+.file-load-intro-header .dashboard-version {
   font-size: 11px;
   color: #7b8794;
   white-space: nowrap;
@@ -294,7 +294,7 @@
     flex-direction: column;
     gap: 4px;
   }
-  .dashboard-version {
+  .file-load-intro-header .dashboard-version {
     white-space: normal;
   }
 }

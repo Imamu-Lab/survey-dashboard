@@ -7,7 +7,7 @@ function makePrefExportRows() {
   const rows = [];
   if (!analysisRows.length || !questionList.length) return rows;
 
-  const isPrefOffice = document.getElementById('prefOfficeMode')?.checked;
+  const isPrefOffice = !isSchoolRole() && document.getElementById('prefOfficeMode')?.checked;
   const outputCode = isPrefOffice ? 'pref' : '';
   const outputName = isPrefOffice ? '県全体' : '';
   const count = analysisRows.length;
@@ -77,6 +77,11 @@ function makePrefExportRows() {
 }
 
 function renderPrefExportTable() {
+  const officeModeLabel = document.querySelector('.pref-office-mode');
+  if (officeModeLabel) {
+    officeModeLabel.hidden = isSchoolRole();
+  }
+
   const tbody = document.getElementById('prefExportTableBody');
   const text = document.getElementById('prefExportText');
   if (!tbody || !text) return;
@@ -93,7 +98,7 @@ function renderPrefExportTable() {
 }
 
 /* =========================================================
-   2. 地域・学校データ出力用（選択レポートタブ内）
+   2. 地域・学校・クラスデータ出力用（選択レポートタブ内）
    ========================================================= */
 function clearRegionExport() {
   const head = document.getElementById('regionExportTableHead');
@@ -226,22 +231,27 @@ function getRegionExportQuestionRates(rows) {
   });
 }
 
+/* 領域別正答率（配点ベースに統一） */
 function getRegionExportAreaRates(rows, areas) {
   if (!rows.length) return areas.map(() => '');
-  const correct = {};
-  const total = {};
+  const scores = {};
+  const maxScores = {};
   areas.forEach(a => {
-    correct[a] = 0;
-    total[a] = 0;
+    scores[a] = 0;
+    maxScores[a] = 0;
   });
   rows.forEach(st => questionList.forEach(q => {
     const a = areaMap[q];
-    if (a && total[a] !== undefined) {
-      total[a]++;
-      if (st.responses[q]?.isCorrect) correct[a]++;
+    const r = st.responses[q];
+    if (!a || !r || scores[a] === undefined) return;
+    const score = parseNumber(r.score, NaN);
+    const max = parseNumber(r.maxScore, NaN);
+    if (Number.isFinite(score) && Number.isFinite(max) && max > 0) {
+      scores[a] += score;
+      maxScores[a] += max;
     }
   }));
-  return areas.map(a => total[a] ? regionExportPct(correct[a] / total[a] * 100) : '');
+  return areas.map(a => maxScores[a] > 0 ? regionExportPct(scores[a] / maxScores[a] * 100) : '');
 }
 
 function getRegionExportLayerRates(rows) {

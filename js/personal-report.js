@@ -1,28 +1,8 @@
 /* =========================================================
-   1. Chart.js 共通描画 & ラベルプラグイン
+   1. 個人レポート専用 レーダーラベルプラグイン
    ========================================================= */
-function drawChart(id, type, labels, datasets, title, plugins = []) {
-  const c = document.getElementById(id);
-  if (!c || typeof Chart === 'undefined') return;
-  if (charts[id]) charts[id].destroy();
-  charts[id] = new Chart(c.getContext('2d'), {
-    type,
-    data: { labels, datasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      plugins: { title: { display: true, text: title } },
-      scales: type === 'radar'
-        ? { r: { min: 0, max: 100, ticks: { stepSize: 20 } } }
-        : { y: { beginAtZero: true, grace: '15%' } }
-    },
-    plugins
-  });
-}
-
-const radarLabel = {
-  id: 'radarLabel',
+const personalRadarLabel = {
+  id: 'personalRadarLabel',
   afterDatasetsDraw(c) {
     const { ctx } = c;
     c.data.datasets.forEach((ds, di) => {
@@ -31,30 +11,11 @@ const radarLabel = {
       meta.data.forEach((p, i) => {
         const v = ds.data[i];
         if (v == null) return;
+        ctx.save();
         ctx.fillStyle = '#2c3e50';
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(v + '%', p.x, p.y - 7);
-      });
-    });
-  }
-};
-
-const barLabel = {
-  id: 'barLabel',
-  afterDatasetsDraw(c) {
-    const { ctx } = c;
-    c.data.datasets.forEach((ds, di) => {
-      const meta = c.getDatasetMeta(di);
-      if (meta.hidden) return;
-      meta.data.forEach((b, i) => {
-        const v = ds.data[i];
-        if (v == null || v === '') return;
-        ctx.save();
-        ctx.fillStyle = '#2c3e50';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(v, b.x, b.y - 5);
         ctx.restore();
       });
     });
@@ -67,12 +28,18 @@ const barLabel = {
 function setupPersonalView() {
   const pg = document.getElementById('personalGroupSelect');
   const u = document.getElementById('userSelect');
+  const subText = document.getElementById('personalScoreSubText');
+  if (!pg || !u) return;
+
+  pg.disabled = false;
   pg.innerHTML = '<option value="">-- クラスを選択 --</option>';
   u.innerHTML = '<option value="">-- 先にクラスを選択してください --</option>';
   u.disabled = true;
-  document.getElementById('personalScoreSubText').textContent = overallMaxScore ? `（${overallMaxScore}点満点）` : '（-点満点）';
+  if (subText) {
+    subText.textContent = overallMaxScore ? `（${overallMaxScore}点満点）` : '（-点満点）';
+  }
 
-  const groups = [...new Set(analysisData.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
+  const groups = [...new Set(analysisRows.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
   groups.forEach(g => {
     const o = document.createElement('option');
     o.value = g;
@@ -82,6 +49,8 @@ function setupPersonalView() {
   if (groups.length) {
     pg.value = groups[0];
     updatePersonalUserSelectByGroup();
+  } else {
+    updatePersonalNavigationButtons();
   }
 }
 
@@ -94,20 +63,27 @@ function compareStudentsForInitialDisplay(a, b) {
 }
 
 function updatePersonalUserSelectByGroup() {
-  const g = document.getElementById('personalGroupSelect').value;
+  const pg = document.getElementById('personalGroupSelect');
   const u = document.getElementById('userSelect');
+  if (!pg || !u) return;
+
+  const g = pg.value;
   u.innerHTML = '';
-  document.getElementById('personalScore').textContent = '- 点';
-  document.getElementById('personalName').textContent = '氏名：-';
+  const scoreEl = document.getElementById('personalScore');
+  const nameEl = document.getElementById('personalName');
+  if (scoreEl) scoreEl.textContent = '- 点';
+  if (nameEl) nameEl.textContent = '氏名：-';
+
   if (!g) {
     u.disabled = true;
     u.innerHTML = '<option value="">-- 先にクラスを選択してください --</option>';
     updatePersonalNavigationButtons();
     return;
   }
+
   u.disabled = false;
   u.innerHTML = '<option value="">-- 参加者を選択してください --</option>';
-  const students = analysisData.filter(x => x.group === g).sort(compareStudentsForInitialDisplay);
+  const students = analysisRows.filter(x => x.group === g).sort(compareStudentsForInitialDisplay);
   students.forEach(st => {
     const o = document.createElement('option');
     o.value = st.answerId;
@@ -123,7 +99,7 @@ function updatePersonalUserSelectByGroup() {
 
 function getCurrentPersonalStudents() {
   const group = document.getElementById('personalGroupSelect')?.value || '';
-  return group ? analysisData.filter(x => x.group === group).sort(compareStudentsForInitialDisplay) : [];
+  return group ? analysisRows.filter(x => x.group === group).sort(compareStudentsForInitialDisplay) : [];
 }
 
 function updatePersonalNavigationButtons() {
@@ -298,12 +274,12 @@ function drawPersonalPrefScoreDistChart(st) {
 }
 
 function drawPersonalDashboard() {
-  const id = document.getElementById('userSelect').value;
+  const id = document.getElementById('userSelect')?.value;
   if (!id) {
     updatePersonalNavigationButtons();
     return;
   }
-  const st = analysisData.find(x => x.answerId === id);
+  const st = analysisRows.find(x => x.answerId === id);
   if (!st) {
     updatePersonalNavigationButtons();
     return;
@@ -320,7 +296,7 @@ function drawPersonalDashboard() {
     if (prefArea) {
       ds.push({ label: '県 領域別平均正答率 (%)', data: prefArea, borderColor: 'rgba(127,140,141,.9)', backgroundColor: 'rgba(127,140,141,.10)', borderWidth: 2, pointBackgroundColor: '#7f8c8d' });
     }
-    drawChart('personalAreaChart', 'radar', areasList, ds, prefArea ? '領域別状況（個人・県比較）' : '領域別状況（個人）', [radarLabel]);
+    drawChart('personalAreaChart', 'radar', areasList, ds, prefArea ? '領域別状況（個人・県比較）' : '領域別状況（個人）', [personalRadarLabel]);
   }
 
   drawPersonalPrefScoreDistChart(st);

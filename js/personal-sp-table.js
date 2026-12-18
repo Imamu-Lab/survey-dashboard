@@ -1,5 +1,5 @@
 /* =========================================================
-   生徒名表示あり S-P表（personal用）
+   生徒名表示あり S-P表（学校用統合版）
    ========================================================= */
 let currentSpData = null;
 
@@ -9,7 +9,7 @@ function setupSpTableView() {
   const currentVal = sel.value;
   sel.innerHTML = '<option value="__all__">学校全体（学年全体）</option>';
 
-  const groups = [...new Set(analysisData.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
+  const groups = [...new Set(analysisRows.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
   groups.forEach(g => {
     const o = document.createElement('option');
     o.value = g;
@@ -43,8 +43,8 @@ function calcCovariance(xArr, yArr) {
 // S-P表のデータ構造・ソート・注意係数(Cs, Cp)の計算
 function buildSpTableMatrix(targetGroup) {
   const students = targetGroup === '__all__'
-    ? [...analysisData]
-    : analysisData.filter(st => st.group === targetGroup);
+    ? [...analysisRows]
+    : analysisRows.filter(st => st.group === targetGroup);
 
   if (!students.length || !questionList.length) return null;
 
@@ -153,8 +153,12 @@ function buildSpTableMatrix(targetGroup) {
 function drawSpTableDashboard() {
   const container = document.getElementById('spTableArea');
   if (!container) return;
-  if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisData.length) {
+  if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
     container.innerHTML = '<div class="card status-note"><p>ファイルを読み込むとS-P表が表示されます。</p></div>';
+    return;
+  }
+  if (!hasStudentNames) {
+    container.innerHTML = '<div class="card status-note"><p>読み込まれたAのファイルには氏名情報が含まれていないため、S-P表は利用できません。</p></div>';
     return;
   }
 
@@ -224,12 +228,10 @@ function drawSpTableDashboard() {
       const p_k = P[k];
       const classes = ['sp-cell'];
 
-      // 配色
       if (cell.isCorrect) classes.push('correct');
       else if (cell.isBlank) classes.push('blank');
       else classes.push('incorrect');
 
-      // S曲線（青実線）の境界線判定
       if (showS) {
         if (s_i > 0 && k === s_i - 1) classes.push('s-right');
         if (i < N - 1) {
@@ -240,7 +242,6 @@ function drawSpTableDashboard() {
         }
       }
 
-      // P曲線（赤破線）の境界線判定
       if (showP) {
         if (p_k > 0 && i === p_k - 1) classes.push('p-bottom');
         if (k < M - 1) {
@@ -280,12 +281,12 @@ function drawSpTableDashboard() {
 }
 
 // Excel貼り付け用（TSV）コピー機能
-function copySpTableTsv() {
+async function copySpTableTsv() {
   if (!currentSpData) {
     alert('コピーできるS-P表データがありません。');
     return;
   }
-  const { isAll, N, M, students, questions, matrix, S, csValues, cpValues } = currentSpData;
+  const { isAll, students, questions, matrix, csValues, cpValues } = currentSpData;
 
   const headerRow = [
     '出席番号',
@@ -322,17 +323,29 @@ function copySpTableTsv() {
   ]);
 
   const tsv = [headerRow, rateRow, cpRow, ...studentRows].map(r => r.join('\t')).join('\n');
-  navigator.clipboard.writeText(tsv).then(() => {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(tsv);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = tsv;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      if (!document.execCommand('copy')) throw new Error('copy failed');
+      ta.remove();
+    }
     alert('S-P表データをクリップボードにコピーしました！\nExcelにそのまま貼り付け（Ctrl+V）できます。');
-  }).catch(() => {
+  } catch (e) {
     alert('自動コピーに失敗しました。');
-  });
+  }
 }
 
 // S-P表 A4横印刷プレビュー
 function openSpTablePrintPreview() {
   const tableEl = document.querySelector('.sp-matrix');
-  if (!tableEl) {
+  if (!tableEl || !hasStudentNames) {
     alert('印刷するS-P表データがありません。');
     return;
   }

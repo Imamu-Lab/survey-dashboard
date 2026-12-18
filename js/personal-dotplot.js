@@ -1,5 +1,5 @@
 /* =========================================================
-   クラス別ドットプロット（personal用）
+   クラス別ドットプロット（学校用統合版）
    ========================================================= */
 function setupDotplotView() {
   const gs = document.getElementById('dotplotGroupSelect');
@@ -9,7 +9,7 @@ function setupDotplotView() {
   const currentGroup = gs.value;
   gs.innerHTML = '<option value="__all__">全クラス一覧（縦並び）</option>';
 
-  const groups = [...new Set(analysisData.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
+  const groups = [...new Set(analysisRows.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
   groups.forEach(g => {
     const o = document.createElement('option');
     o.value = g;
@@ -40,7 +40,7 @@ function handleDotplotChange() {
 
 // ドットをクリックしたときに個人レポートタブへ即時ジャンプする関数
 function jumpToPersonalStudent(answerId) {
-  const st = analysisData.find(x => x.answerId === answerId);
+  const st = analysisRows.find(x => x.answerId === answerId);
   if (!st) return;
 
   const pg = document.getElementById('personalGroupSelect');
@@ -148,8 +148,12 @@ function buildSingleClassDotplotHtml(groupName, students, maxScore, focusQ, q1, 
 function drawDotplotDashboard() {
   const container = document.getElementById('dotplotContentArea');
   if (!container) return;
-  if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisData.length) {
+  if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) {
     container.innerHTML = '<div class="card status-note"><p>ファイルを読み込むとドットプロットが表示されます。</p></div>';
+    return;
+  }
+  if (!hasStudentNames) {
+    container.innerHTML = '<div class="card status-note"><p>読み込まれたAのファイルには氏名情報が含まれていないため、ドットプロットは利用できません。</p></div>';
     return;
   }
 
@@ -169,17 +173,17 @@ function drawDotplotDashboard() {
   }
 
   if (selectedGroup === '__all__') {
-    const groups = [...new Set(analysisData.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
+    const groups = [...new Set(analysisRows.map(r => r.group).filter(Boolean))].sort(naturalGroupCompare);
     if (!groups.length) {
-      container.innerHTML = buildSingleClassDotplotHtml('__all__', analysisData, maxScore, focusQ, q1, med, q3);
+      container.innerHTML = buildSingleClassDotplotHtml('__all__', analysisRows, maxScore, focusQ, q1, med, q3);
       return;
     }
     container.innerHTML = groups.map(g => {
-      const students = analysisData.filter(st => st.group === g);
+      const students = analysisRows.filter(st => st.group === g);
       return buildSingleClassDotplotHtml(g, students, maxScore, focusQ, q1, med, q3);
     }).join('');
   } else {
-    const students = analysisData.filter(st => st.group === selectedGroup);
+    const students = analysisRows.filter(st => st.group === selectedGroup);
     container.innerHTML = buildSingleClassDotplotHtml(selectedGroup, students, maxScore, focusQ, q1, med, q3);
   }
 }
@@ -187,7 +191,7 @@ function drawDotplotDashboard() {
 // ドットプロットA4横印刷プレビュー
 function openDotplotPrintPreview() {
   const content = document.getElementById('dotplotContentArea')?.innerHTML;
-  if (!content) {
+  if (!content || !hasStudentNames) {
     alert('印刷するデータがありません。');
     return;
   }

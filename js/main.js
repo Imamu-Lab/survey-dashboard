@@ -9,7 +9,9 @@ function setupDropZone(zoneId, processor) {
     zone.addEventListener(t, e => {
       e.preventDefault();
       e.stopPropagation();
-      if (!zone.classList.contains('disabled')) zone.classList.add('dragover');
+      if (!zone.classList.contains('disabled') && !zone.classList.contains('loading')) {
+        zone.classList.add('dragover');
+      }
     })
   );
 
@@ -30,20 +32,23 @@ function setupDropZone(zoneId, processor) {
 
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => {
-  if (!e.target.closest || !e.target.closest('.drop-zone')) e.preventDefault();
+  if (!e.target.closest || !e.target.closest('.load-step, .drop-zone')) e.preventDefault();
 });
 
-document.getElementById('csvFileInput').addEventListener('change', e => {
+window.addEventListener('beforeprint', () => Object.values(charts).forEach(c => c && c.resize()));
+window.addEventListener('afterprint', () => Object.values(charts).forEach(c => c && c.resize()));
+
+document.getElementById('csvFileInput')?.addEventListener('change', e => {
   const f = e.target.files[0];
   if (f) processCsvFile(f);
 });
 
-document.getElementById('rosterFileInput').addEventListener('change', e => {
+document.getElementById('rosterFileInput')?.addEventListener('change', e => {
   const f = e.target.files[0];
   if (f) processRosterFile(f);
 });
 
-document.getElementById('masterFileInput').addEventListener('change', e => {
+document.getElementById('masterFileInput')?.addEventListener('change', e => {
   const f = e.target.files[0];
   if (f) processMasterFile(f);
 });
@@ -52,7 +57,10 @@ setupDropZone('masterDropZone', processMasterFile);
 setupDropZone('csvDropZone', processCsvFile);
 setupDropZone('rosterDropZone', processRosterFile);
 
+updateDashboardTitle();
 applyMaintenanceTabVisibility();
+if (typeof applyRoleUnitVisibility === 'function') applyRoleUnitVisibility();
+if (typeof applyAdvancedTabVisibility === 'function') applyAdvancedTabVisibility();
 updateDashboard();
 updateSubjectSelectUI();
 updateGuidedLoadState();
