@@ -6,6 +6,20 @@ function getPrintGeneratedAt() {
   return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+function getQuestionPrintTargetInfo(unit, target) {
+  if (unit === 'class') {
+    return { targetName: formatGroupLabel(target), targetMeta: 'クラス' };
+  }
+  if (unit === 'school') {
+    const schoolLabel = isSchoolRole() ? (analysisRows[0]?.schoolName || target || '自校') : target;
+    return { targetName: schoolLabel, targetMeta: '学校' };
+  }
+  return {
+    targetName: target,
+    targetMeta: unit === 'office' ? '教育事務所' : '市町村教育委員会'
+  };
+}
+
 function getRegionPrintTargetContext() {
   const unit = document.getElementById('regionUnitSelect')?.value || 'pref';
   const target = document.getElementById('regionTargetSelect')?.value || '';
@@ -29,7 +43,7 @@ function getRegionPrintTargetContext() {
   if (!target) return { error: '印刷する対象を選択してください。' };
   const rows = filterQuestionRowsByUnit(unit, target) || [];
   const summary = aggregateQuestion(rows, item);
-  const meta = unit === 'office' ? '教育事務所' : unit === 'school' ? '学校' : '市町村教育委員会';
+  const info = getQuestionPrintTargetInfo(unit, target);
   return {
     unit,
     target,
@@ -37,8 +51,8 @@ function getRegionPrintTargetContext() {
     item,
     summary,
     isPrefOnly: false,
-    targetName: target,
-    targetMeta: meta,
+    targetName: info.targetName,
+    targetMeta: info.targetMeta,
     rowCount: rows.length
   };
 }
@@ -416,7 +430,7 @@ function getRegionPrintTargetContextForItem(item) {
   if (!target) return { error: '印刷する対象を選択してください。' };
   const rows = filterQuestionRowsByUnit(unit, target) || [];
   const summary = aggregateQuestion(rows, item);
-  const meta = unit === 'office' ? '教育事務所' : unit === 'school' ? '学校' : '市町村教育委員会';
+  const info = getQuestionPrintTargetInfo(unit, target);
   return {
     unit,
     target,
@@ -424,8 +438,8 @@ function getRegionPrintTargetContextForItem(item) {
     item,
     summary,
     isPrefOnly: false,
-    targetName: target,
-    targetMeta: meta,
+    targetName: info.targetName,
+    targetMeta: info.targetMeta,
     rowCount: rows.length
   };
 }

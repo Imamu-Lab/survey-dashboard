@@ -164,7 +164,7 @@ function populateQuestionSelects() {
 function populateRegionTargetSelect(selectFirstIfNeeded = true) {
   const sel = document.getElementById('regionTargetSelect');
   if (!sel) return;
-  const unit = document.getElementById('regionUnitSelect')?.value || 'office';
+  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'class' : 'office');
   const previous = sel.value;
   if (unit === 'pref') {
     sel.innerHTML = '<option value="pref">県全体</option>';
@@ -175,15 +175,24 @@ function populateRegionTargetSelect(selectFirstIfNeeded = true) {
   sel.disabled = false;
   let values = [];
   if (unit === 'office') values = [...scopeStats.offices];
-  else if (unit === 'school') values = [...scopeStats.schools];
-  else values = [...scopeStats.municipalities];
+  else if (unit === 'class') values = scopeStats && scopeStats.groups ? [...scopeStats.groups] : [];
+  else if (unit === 'school') {
+    values = [...scopeStats.schools];
+    if (!values.length && isSchoolRole() && analysisRows.length) {
+      values = [analysisRows[0]?.schoolName || analysisRows[0]?.schoolCode || '自校'];
+    }
+  } else {
+    values = [...scopeStats.municipalities];
+  }
 
-  values.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+  if (unit === 'class') values.sort(naturalGroupCompare);
+  else values.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+
   sel.innerHTML = '';
   values.forEach(v => {
     const o = document.createElement('option');
     o.value = v;
-    o.textContent = v;
+    o.textContent = unit === 'class' ? formatGroupLabel(v) : v;
     sel.appendChild(o);
   });
   if (previous && values.includes(previous)) sel.value = previous;
@@ -228,7 +237,7 @@ function ensureRegionQuestionSelected() {
 
 function ensureRegionAutoReport() {
   if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !questionItems.length) return;
-  const unit = document.getElementById('regionUnitSelect')?.value || 'office';
+  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'class' : 'office');
   const target = document.getElementById('regionTargetSelect')?.value || '';
   const qid = ensureRegionQuestionSelected();
   if (!qid) return;
@@ -278,17 +287,26 @@ function populateCompareTargetSelect(side, selectFirstIfNeeded = true) {
     return;
   }
   if (unit === 'csv-all') {
-    add('csv-all', '読み込んだCSV全体');
+    add('csv-all', isSchoolRole() ? '学校全体' : '読み込んだCSV全体');
     targetEl.value = 'csv-all';
     return;
   }
   let values = [];
   if (unit === 'office') values = [...scopeStats.offices];
-  else if (unit === 'school') values = [...scopeStats.schools];
-  else values = [...scopeStats.municipalities];
+  else if (unit === 'class') values = scopeStats && scopeStats.groups ? [...scopeStats.groups] : [];
+  else if (unit === 'school') {
+    values = [...scopeStats.schools];
+    if (!values.length && isSchoolRole() && analysisRows.length) {
+      values = [analysisRows[0]?.schoolName || analysisRows[0]?.schoolCode || '自校'];
+    }
+  } else {
+    values = [...scopeStats.municipalities];
+  }
 
-  values.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
-  values.forEach(v => add(v, v));
+  if (unit === 'class') values.sort(naturalGroupCompare);
+  else values.sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+
+  values.forEach(v => add(v, unit === 'class' ? formatGroupLabel(v) : v));
   if (previous && values.includes(previous)) targetEl.value = previous;
   else if (selectFirstIfNeeded && values.length) targetEl.value = values[0];
   else if (!values.length) add('', '-- 対象なし --');
@@ -338,7 +356,9 @@ function initializeQuestionDefaultReports() {
   if (defaultReportsInitialized || !isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !questionItems.length) return;
   updateQuestionOfficeUnitAvailability();
   const first = questionItems[0].questionId;
-  const defaultLocalUnit = isSingleMunicipalityScope() ? 'municipality' : 'office';
+  const defaultLocalUnit = isSchoolRole()
+    ? (isClassUnitAvailable() ? 'class' : 'school')
+    : (isSingleMunicipalityScope() ? 'municipality' : 'office');
 
   const ru = document.getElementById('regionUnitSelect');
   const rq = document.getElementById('regionQuestionSelect');
@@ -353,7 +373,7 @@ function initializeQuestionDefaultReports() {
   if (lu) lu.value = 'pref';
   populateCompareTargetSelect('left', true);
   if (lt) lt.value = 'pref';
-  if (cu) cu.value = defaultLocalUnit;
+  if (cu) cu.value = isSchoolRole() ? 'school' : defaultLocalUnit;
   populateCompareTargetSelect('right', true);
   if (cq) cq.value = first;
 
@@ -431,6 +451,8 @@ function resetQuestionDashboard() {
   if (hb) hb.disabled = true;
   const hs = document.getElementById('horizontalExportCopyStatus');
   if (hs) hs.textContent = '';
+
+  if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
 }
 
 function initQuestionDashboard() {
@@ -531,12 +553,23 @@ function getRegionHorizontalExportContext() {
   }
   if (!target) return null;
   const rows = filterQuestionRowsByUnit(unit, target) || [];
-  const unitLabel = unit === 'office' ? '教育事務所' : unit === 'school' ? '学校' : '市町村教育委員会';
+  const unitLabel = unit === 'office'
+    ? '教育事務所'
+    : unit === 'school'
+      ? '学校'
+      : unit === 'class'
+        ? 'クラス'
+        : '市町村教育委員会';
+  const targetName = unit === 'class'
+    ? formatGroupLabel(target)
+    : (unit === 'school' && isSchoolRole())
+      ? (analysisRows[0]?.schoolName || target || '自校')
+      : target;
   return {
     unit,
     target,
     unitLabel,
-    targetName: target,
+    targetName,
     summaries: questionItems.map(m => aggregateQuestion(rows, m))
   };
 }
@@ -567,6 +600,7 @@ function drawOverallDashboard() {
       : '<div class="small-note">質問項目がありません。</div>';
   }
   renderHorizontalQuestionExport(summaries);
+  renderStudentRowExport();
   renderOverallExportCsvText();
 }
 
@@ -596,8 +630,21 @@ function drawRegionDashboard() {
   }
   const rows = filterQuestionRowsByUnit(unit, target) || [];
   const regionSummary = aggregateQuestion(rows, item);
-  document.getElementById('regionCurrentName').textContent = target;
-  document.getElementById('regionCurrentMeta').textContent = unit === 'office' ? '教育事務所' : unit === 'school' ? '学校' : '市町村教育委員会';
+  const displayLabel = unit === 'class'
+    ? formatGroupLabel(target)
+    : (unit === 'school' && isSchoolRole())
+      ? (analysisRows[0]?.schoolName || target || '自校')
+      : target;
+  const metaLabel = unit === 'office'
+    ? '教育事務所'
+    : unit === 'school'
+      ? '学校'
+      : unit === 'class'
+        ? 'クラス'
+        : '市町村教育委員会';
+
+  document.getElementById('regionCurrentName').textContent = displayLabel;
+  document.getElementById('regionCurrentMeta').textContent = metaLabel;
   document.getElementById('regionParticipantCount').textContent = rows.length + ' 人';
   document.getElementById('regionQuestionCount').textContent = questionItems.length + ' 問';
   drawRegionCharts(regionSummary, null, false);
@@ -783,7 +830,11 @@ function getSummaryForCompare(unit, target, qid) {
   }
   const rows = filterQuestionRowsByUnit(unit, target) || [];
   const s = aggregateQuestion(rows, m);
-  s.label = unit === 'csv-all' ? '読み込んだCSV全体' : target;
+  s.label = (unit === 'csv-all' || (unit === 'school' && isSchoolRole()))
+    ? (analysisRows[0]?.schoolName || target || (unit === 'csv-all' ? '読み込んだCSV全体' : '自校'))
+    : unit === 'class'
+      ? formatGroupLabel(target)
+      : target;
   return s;
 }
 
@@ -908,9 +959,14 @@ function updateQuestionFilePanel() {
   document.getElementById('fileSummary').innerHTML =
     `<span>質問CSV：${isCsvLoaded ? '読み込み済み' : '未読み込み'}</span>` +
     `<span>名簿・答案番号Excel：${isRosterLoaded ? '読み込み済み' : '未読み込み'}</span>` +
+    (isSchoolRole()
+      ? `<span>名簿クラス情報：${isRosterGroupAvailable ? 'あり（' + rosterGroupStats.groups.size + 'クラス）' : 'なし'}</span>` +
+        `<span>個人氏名情報：${hasStudentNames ? 'あり（' + Object.keys(studentInfoMap).length + '名）' : 'なし'}</span>`
+      : '') +
     `<span>共通マスタ：${isMasterLoaded ? '読み込み済み' : '未読み込み'}</span>`;
 
   document.getElementById('fileDetail').innerHTML =
+    (isSchoolRole() ? '動作ロール：学校用（school-q）<br>' : '動作ロール：管理用（admin-q）<br>') +
     `共通マスタ読み込み元：${escapeHtml(masterSource)}<br>` +
     `調査名：${escapeHtml(getSurveyTitle())}<br>` +
     `質問調査あり：${masterConfig.hasSettings ? (masterConfig.questionEnabled ? '1' : '0') : '設定シートなし'}<br>` +
@@ -983,4 +1039,142 @@ function updateQuestionComparePanel() {
 
   document.getElementById('compareDetail').innerHTML =
     '特別対象：pref=県データ、csv-all=読み込んだCSV全体。県データは共通マスタExcel内の県データシート questionnaire_dist を参照します。';
+}
+
+/* =========================================================
+   6. 学校用（school-q）：生徒別1人1行エクセルコピー用データ出力
+   ========================================================= */
+function sanitizeTsvCell(v) {
+  return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim();
+}
+
+function formatQuestionAnswerForStudentExport(st, m) {
+  const raw = cleanText(getQuestionAnswer(st.raw, m));
+  if (!raw) return '';
+  if (m.questionItemType === '自由記述') return sanitizeTsvCell(raw);
+  const vals = m.questionItemType === '複数選択'
+    ? parseQuestionChoices(raw)
+    : parseQuestionChoices(raw).slice(0, 1);
+  if (!vals.length) return sanitizeTsvCell(raw);
+  return vals.map(v => sanitizeTsvCell(getQuestionChoiceDisplay(m.questionId, v))).join('；');
+}
+
+function getSortedStudentRowsForExport() {
+  return [...(analysisRows || [])].sort((a, b) => {
+    const g = naturalGroupCompare(a.group || '', b.group || '');
+    if (g !== 0) return g;
+    const na = parseInt(a.number, 10);
+    const nb = parseInt(b.number, 10);
+    if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+    const nStr = String(a.number || '').localeCompare(String(b.number || ''), 'ja', { numeric: true });
+    if (nStr !== 0) return nStr;
+    return String(a.answerId || '').localeCompare(String(b.answerId || ''), 'ja', { numeric: true });
+  });
+}
+
+function makeStudentRowExportData() {
+  if (!isSchoolRole() || !analysisRows.length || !questionItems.length) {
+    return { text: '', rowCount: 0, questionCount: 0, includeName: false, hasSubjectCross: false, subjectName: '', joinedCount: 0 };
+  }
+
+  const nameCheck = document.getElementById('studentExportIncludeName');
+  const includeName = !!(nameCheck && nameCheck.checked && hasStudentNames);
+  const hasSubjectCross = !!(
+    typeof subjectJoinStats !== 'undefined' &&
+    subjectJoinStats &&
+    !subjectJoinStats.blocked &&
+    typeof subjectCrossData !== 'undefined' &&
+    subjectCrossData.length > 0
+  );
+  const crossMap = hasSubjectCross ? new Map(subjectCrossData.map(x => [x.survey, x])) : null;
+  const subjectPrefix = hasSubjectCross ? sanitizeTsvCell(subjectJoinStats.subjectName || '教科') : '';
+
+  const headers = ['クラス', '出席番号'];
+  if (includeName) headers.push('氏名');
+  headers.push('答案番号');
+  questionItems.forEach(m => {
+    const title = m.displayName && m.displayName !== m.questionId
+      ? `${m.questionId}_${m.displayName}`
+      : m.questionId;
+    headers.push(sanitizeTsvCell(title));
+  });
+  if (hasSubjectCross) {
+    headers.push(`${subjectPrefix}_得点`, `${subjectPrefix}_満点`, `${subjectPrefix}_正答率(%)`);
+  }
+
+  const sortedRows = getSortedStudentRowsForExport();
+  const bodyRows = sortedRows.map(st => {
+    const row = [
+      st.group ? formatGroupLabel(st.group) : '',
+      sanitizeTsvCell(st.number || '')
+    ];
+    if (includeName) row.push(sanitizeTsvCell(st.name || ''));
+    row.push(sanitizeTsvCell(st.answerId || ''));
+    questionItems.forEach(m => {
+      row.push(formatQuestionAnswerForStudentExport(st, m));
+    });
+    if (hasSubjectCross) {
+      const cross = crossMap.get(st);
+      row.push(
+        cross ? String(cross.score) : '',
+        cross ? String(cross.maxScore) : '',
+        cross && cross.scoreRate != null && Number.isFinite(cross.scoreRate) ? cross.scoreRate.toFixed(1) : ''
+      );
+    }
+    return row;
+  });
+
+  const tab = String.fromCharCode(9);
+  const nl = String.fromCharCode(10);
+  return {
+    text: [headers, ...bodyRows].map(r => r.join(tab)).join(nl),
+    rowCount: sortedRows.length,
+    questionCount: questionItems.length,
+    includeName,
+    hasSubjectCross,
+    subjectName: subjectPrefix,
+    joinedCount: hasSubjectCross ? subjectCrossData.length : 0
+  };
+}
+
+function renderStudentRowExport() {
+  const ta = document.getElementById('studentRowExportText');
+  const button = document.getElementById('copyStudentRowExportButton');
+  const status = document.getElementById('studentRowExportCopyStatus');
+  const summary = document.getElementById('studentRowExportSummary');
+  const nameCheck = document.getElementById('studentExportIncludeName');
+  const nameNote = document.getElementById('studentExportNameNote');
+  if (!ta) return;
+
+  if (nameCheck) {
+    if (isRosterLoaded && !hasStudentNames) {
+      nameCheck.checked = false;
+      nameCheck.disabled = true;
+    } else {
+      nameCheck.disabled = false;
+    }
+  }
+  if (nameNote) {
+    nameNote.textContent = (isRosterLoaded && !hasStudentNames)
+      ? '（読み込んだAのファイルに氏名情報がないため無効）'
+      : '';
+  }
+
+  const data = makeStudentRowExportData();
+  ta.value = data.text;
+  if (button) button.disabled = !data.text;
+  if (status) status.textContent = '';
+  if (summary) {
+    summary.innerHTML = data.text
+      ? `<span>対象生徒：${data.rowCount}人</span><span>質問項目：${data.questionCount}問</span><span>氏名列：${data.includeName ? '含む' : '含めない'}</span><span>追加教科列：${data.hasSubjectCross ? escapeHtml(data.subjectName) + '（結合' + data.joinedCount + '人）' : 'なし'}</span>`
+      : '<span>3ファイルを読み込むとデータを作成します。</span>';
+  }
+}
+
+function handleStudentExportOptionChange() {
+  renderStudentRowExport();
+}
+
+async function copyStudentRowExportText() {
+  return copyTextareaToClipboard('studentRowExportText', 'studentRowExportCopyStatus', 'コピーしました。');
 }

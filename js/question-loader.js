@@ -482,7 +482,9 @@ function buildQuestionAnalysisRows() {
       office: info.office || '',
       municipality: info.municipality || '',
       schoolName: info.schoolName || '',
-      group: student.group || groupInfo.group || ''
+      group: student.group || groupInfo.group || '',
+      number: student.number || '',
+      name: student.name || ''
     };
   });
   csvStats.analysisRows = analysisRows.length;
@@ -492,14 +494,49 @@ function buildQuestionAnalysisRows() {
 }
 
 function updateQuestionOfficeUnitAvailability() {
-  const disableOffice = isSingleMunicipalityScope();
+  const schoolRole = isSchoolRole();
+  const enableClass = schoolRole && isClassUnitAvailable();
+  const disableOffice = schoolRole || isSingleMunicipalityScope();
   const selectIds = ['regionUnitSelect', 'compareLeftUnitSelect', 'compareRightUnitSelect'];
+
   selectIds.forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    const option = Array.from(sel.options).find(o => o.value === 'office');
-    if (option) option.disabled = disableOffice;
-    if (disableOffice && sel.value === 'office') sel.value = 'municipality';
+    const officeOpt = Array.from(sel.options).find(o => o.value === 'office');
+    const muniOpt = Array.from(sel.options).find(o => o.value === 'municipality');
+    const schoolOpt = Array.from(sel.options).find(o => o.value === 'school');
+    const classOpt = Array.from(sel.options).find(o => o.value === 'class');
+
+    if (officeOpt) {
+      officeOpt.hidden = schoolRole;
+      officeOpt.disabled = disableOffice;
+    }
+    if (muniOpt) {
+      muniOpt.hidden = schoolRole;
+      muniOpt.disabled = schoolRole;
+    }
+    if (schoolOpt) {
+      schoolOpt.hidden = false;
+      schoolOpt.disabled = false;
+    }
+    if (classOpt) {
+      classOpt.hidden = !schoolRole;
+      classOpt.disabled = !enableClass;
+    }
+
+    if (schoolRole) {
+      if (sel.value === 'office' || sel.value === 'municipality') {
+        sel.value = (id === 'regionUnitSelect' && enableClass) ? 'class' : 'school';
+      } else if (!enableClass && sel.value === 'class') {
+        sel.value = 'school';
+      }
+    } else {
+      if (sel.value === 'class') {
+        sel.value = disableOffice ? 'municipality' : 'office';
+      } else if (disableOffice && sel.value === 'office') {
+        sel.value = 'municipality';
+      }
+    }
   });
 }
 
@@ -509,6 +546,7 @@ function updateQuestionCsvRelations() {
   csvStats.unmatchedRows = 0;
   csvStats.unmatchedCodes = new Set();
   csvStats.matchedSamples = [];
+  rosterGroupStats.matchedRows = 0;
   scopeStats = {
     offices: new Set(),
     municipalities: new Set(),
@@ -519,7 +557,10 @@ function updateQuestionCsvRelations() {
 
   analysisRows.forEach(st => {
     if (st.schoolCode) csvStats.usedSchoolCodes.add(st.schoolCode);
-    if (st.group) scopeStats.groups.add(st.group);
+    if (st.group) {
+      scopeStats.groups.add(st.group);
+      rosterGroupStats.matchedRows++;
+    }
     if (st.schoolCode && schoolCodeMap[st.schoolCode]) {
       csvStats.matchedRows++;
       if (csvStats.matchedSamples.length < 10) {
@@ -547,7 +588,11 @@ function filterQuestionRowsByUnit(unit, target) {
   if (unit === 'pref') return null;
   if (unit === 'csv-all') return analysisRows;
   if (unit === 'office') return analysisRows.filter(st => st.office === target);
-  if (unit === 'school') return analysisRows.filter(st => st.schoolName === target || st.schoolCode === target);
+  if (unit === 'school') {
+    if (isSchoolRole()) return analysisRows;
+    return analysisRows.filter(st => st.schoolName === target || st.schoolCode === target);
+  }
+  if (unit === 'class') return analysisRows.filter(st => st.group === target);
   return analysisRows.filter(st => st.municipality === target);
 }
 

@@ -237,6 +237,7 @@ function buildSubjectCrossData() {
   const item = additionalSubjectCsvFiles[0];
   if (!item || !item.ok || !isCsvLoaded) {
     renderSubjectJoinSummary();
+    if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
     setTimeout(() => {
       populateStep5Questions();
       renderStep5Aggregation();
@@ -362,6 +363,7 @@ function buildSubjectCrossData() {
     renderSubjectJoinSummary();
     updateCrossTabAvailability();
   }
+  if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
   setTimeout(() => {
     populateStep5Questions();
     renderStep5Aggregation();
@@ -831,7 +833,7 @@ function initQuestionCrossModule() {
     subjectCsvDropZone.setAttribute('aria-label', 'CまたはDの教科CSVをドロップ、または選択して読み込む');
   }
 
-  const clearSubjectCsvButton = document.getElementById('clearSubjectCsvButton');
+const clearSubjectCsvButton = document.getElementById('clearSubjectCsvButton');
   if (clearSubjectCsvButton) {
     clearSubjectCsvButton.addEventListener('click', () => {
       additionalSubjectCsvFiles = [];
@@ -840,9 +842,10 @@ function initQuestionCrossModule() {
       renderAdditionalSubjectCsvStatus();
       renderSubjectJoinSummary();
       updateCrossTabAvailability();
+      if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
     });
   }
-
+  
   const step5Select = document.getElementById('step5QuestionSelect');
   if (step5Select) step5Select.addEventListener('change', renderStep5Aggregation);
 

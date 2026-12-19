@@ -721,13 +721,13 @@ function updateScopePanel() {
     `<span>CSV内市町村：${scopeStats.municipalities.size}</span>` +
     `<span>CSV内学校：${scopeStats.schools.size}</span>` +
     `<span>CSV内学校コード：${scopeStats.schoolCodes.size}</span>` +
-    (isQuestionMode() ? '' : `<span>クラス数：${scopeStats.groups ? scopeStats.groups.size : 0}</span>`);
+    ((isQuestionMode() && !isSchoolRole()) ? '' : `<span>クラス数：${scopeStats.groups ? scopeStats.groups.size : 0}</span>`);
 
   detEl.innerHTML =
     `<strong>教育事務所</strong><br>${[...scopeStats.offices].sort().map(escapeHtml).join('、') || '-'}<br><br>` +
     `<strong>市町村教育委員会</strong><br>${[...scopeStats.municipalities].sort().map(escapeHtml).join('、') || '-'}<br><br>` +
     `<strong>学校</strong><br>${[...scopeStats.schools].sort().slice(0, 80).map(escapeHtml).join('<br>') || '-'}` +
-    (isQuestionMode() ? '' : `<br><br><strong>クラス</strong><br>${scopeStats.groups ? [...scopeStats.groups].sort(naturalGroupCompare).map(x => escapeHtml(formatGroupLabel(x))).join('、') || '-' : '-'}`);
+    ((isQuestionMode() && !isSchoolRole()) ? '' : `<br><br><strong>クラス</strong><br>${scopeStats.groups ? [...scopeStats.groups].sort(naturalGroupCompare).map(x => escapeHtml(formatGroupLabel(x))).join('、') || '-' : '-'}`);
 }
 
 function getCsvHeaderMatchHtml() {
