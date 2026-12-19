@@ -4,15 +4,29 @@
 const DASHBOARD_VERSION = 'Ver_3.1.0';
 
 function getDashboardRole() {
-  return (typeof window !== 'undefined' && window.DASHBOARD_ROLE === 'school') ? 'school' : 'admin';
+  const r = (typeof window !== 'undefined' && window.DASHBOARD_ROLE)
+    ? String(window.DASHBOARD_ROLE)
+    : 'admin';
+  if (r === 'school' || r === 'admin-q' || r === 'school-q') return r;
+  return 'admin';
 }
 
 function isSchoolRole() {
-  return getDashboardRole() === 'school';
+  const r = getDashboardRole();
+  return r === 'school' || r === 'school-q';
 }
 
 function isAdminRole() {
-  return getDashboardRole() === 'admin';
+  return !isSchoolRole();
+}
+
+function isQuestionMode() {
+  const r = getDashboardRole();
+  return r === 'admin-q' || r === 'school-q';
+}
+
+function isSubjectMode() {
+  return !isQuestionMode();
 }
 
 let charts = {};
@@ -20,6 +34,7 @@ let allRows = [];
 let analysisRows = [];
 let csvHeaders = [];
 
+/* 教科調査用マスタ・集計状態 */
 let questionMasterList = [];
 let scoreMasters = [];
 let questionList = [];
@@ -45,6 +60,14 @@ let answerDisplayMap = {};
 let overallMaxScore = 0;
 let areasList = [];
 
+/* 質問調査用マスタ・クロス分析準備状態 */
+let questionItems = [];
+let questionItemMap = {};
+let questionChoiceMeta = {};
+let subjectMasterConfig = { subjectCount: 2, subjects: [] };
+let subjectMasters = { subject1: null, subject2: null };
+let subjectMasterStats = { loaded: 0, warnings: [] };
+
 let isCsvLoaded = false;
 let isRosterLoaded = false;
 let isMasterLoaded = false;
@@ -67,14 +90,28 @@ let codeStats = {
 
 let csvStats = {
   rawRows: 0,
+  initialRows: 0,
+  nonInitialRows: 0,
   finalRows: 0,
   nonFinalRows: 0,
   analysisRows: 0,
+  selectionMode: 'none',
+  emptyAnswerIdRows: 0,
+  duplicateIds: 0,
   usedSchoolCodes: new Set(),
   matchedRows: 0,
   unmatchedRows: 0,
   unmatchedCodes: new Set(),
-  matchedSamples: []
+  matchedSamples: [],
+  headerCheck: {
+    level: 'none',
+    matched: 0,
+    total: 0,
+    missing: [],
+    hasInitial: false,
+    hasAnswerId: false,
+    message: ''
+  }
 };
 
 let scopeStats = {
@@ -90,8 +127,12 @@ let masterStats = {
   enabled: 0,
   scoreTargets: 0,
   displayOnly: 0,
+  questionItems: 0,
   excluded: 0,
   missingCsvKey: 0,
+  single: 0,
+  multi: 0,
+  free: 0,
   csvHeaderTotal: 0,
   csvHeaderMatched: 0,
   csvHeaderMissing: [],
@@ -105,6 +146,8 @@ let prefStats = {
   targetName: '県全体',
   surveyTitle: '',
   sourceSheet: '',
+  prefSheetName: '',
+  participantCount: null,
   summary: {},
   questionRates: {},
   questionAreas: {},
@@ -112,11 +155,13 @@ let prefStats = {
   choiceCounts: {},
   choiceDenoms: {},
   scoreDist: [],
+  questionnaireDist: {},
   counts: {
     summary: 0,
     question: 0,
     choice: 0,
     scoreDist: 0,
+    questionnaire: 0,
     title: 0
   },
   issues: [],
@@ -130,6 +175,7 @@ let prefStats = {
 let comparisonState = {
   leftCode: '',
   rightCode: '',
+  questionId: '',
   leftInfo: null,
   rightInfo: null
 };
@@ -177,6 +223,7 @@ function createDefaultMasterConfig() {
     surveyName: '',
     subjectCount: null,
     questionnaireEnabled: false,
+    questionEnabled: null,
     maintenanceTabVisible: false,
     subject1Name: '',
     subject2Name: '',
@@ -286,10 +333,15 @@ function getCellValue(row, names) {
   return '';
 }
 
-function normalizeQuestionId(v) {
+function normalizeQuestionId(v, forcePrefix = '') {
   let t = compactText(v)
-    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
-    .replace(/^q/i, 'Q');
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+  const useQuestionPrefix = forcePrefix === 'S' || (!forcePrefix && isQuestionMode());
+  if (useQuestionPrefix) {
+    const m = t.match(/^S0*(\d+)$/i);
+    return m ? 'S' + parseInt(m[1], 10) : t;
+  }
+  t = t.replace(/^q/i, 'Q');
   const m = t.match(/^Q0*(\d+)$/);
   if (m) t = 'Q' + parseInt(m[1], 10);
   return t;
@@ -318,11 +370,29 @@ function normalizeAggregationUnit(v) {
   return t;
 }
 
+function normalizeItemType(v) {
+  const t = compactText(v);
+  if (t.includes('自由記述')) return '自由記述';
+  if (t.includes('複数選択')) return '複数選択';
+  if (t.includes('単一選択')) return '単一選択';
+  return t || '単一選択';
+}
+
 function getSurveyTitle() {
+  if (isQuestionMode()) {
+    const defaultTitle = isSchoolRole()
+      ? '質問調査 学校用ダッシュボード'
+      : '質問調査 管理用ダッシュボード';
+    return (typeof buildConfiguredSurveyTitle === 'function' ? buildConfiguredSurveyTitle() : '') ||
+      cleanText(prefStats.surveyTitle) ||
+      defaultTitle;
+  }
   const defaultTitle = isSchoolRole()
     ? '学力調査 学校用ダッシュボード'
     : '学力調査 教科調査用ダッシュボード';
-  return buildConfiguredSurveyTitle() || cleanText(prefStats.surveyTitle) || defaultTitle;
+  return (typeof buildConfiguredSurveyTitle === 'function' ? buildConfiguredSurveyTitle() : '') ||
+    cleanText(prefStats.surveyTitle) ||
+    defaultTitle;
 }
 
 function updateDashboardTitle() {

@@ -61,6 +61,11 @@ updateDashboardTitle();
 applyMaintenanceTabVisibility();
 if (typeof applyRoleUnitVisibility === 'function') applyRoleUnitVisibility();
 if (typeof applyAdvancedTabVisibility === 'function') applyAdvancedTabVisibility();
-updateDashboard();
-updateSubjectSelectUI();
-updateGuidedLoadState();
+
+if (isQuestionMode() && typeof initQuestionDashboard === 'function') {
+  initQuestionDashboard();
+} else {
+  updateDashboard();
+  updateSubjectSelectUI();
+  updateGuidedLoadState();
+}

@@ -2,10 +2,12 @@
    1. ファイル読み込みガイドUI・ドロップゾーン表示制御
    ========================================================= */
 function getSelectedCsvFileLetter() {
+  if (isQuestionMode()) return 'E';
   return masterConfig && masterConfig.targetSubjectSlot === '教科2' ? 'D' : 'C';
 }
 
 function updateCsvFileIdentity() {
+  if (isQuestionMode()) return;
   const letter = getSelectedCsvFileLetter();
   const letterEl = document.getElementById('csvFileLetter');
   const aliasEl = document.getElementById('csvFileAlias');
@@ -37,6 +39,15 @@ function setStepVisual(id, state, text) {
 }
 
 function getFileUiIds(kind) {
+  if (isQuestionMode()) {
+    if (kind === 'master') {
+      return { zone: 'masterDropZone', input: 'masterFileInput', name: 'masterFileName', step: '手順1', label: 'Bの共通マスタExcel' };
+    }
+    if (kind === 'csv') {
+      return { zone: 'csvDropZone', input: 'csvFileInput', name: 'csvFileName', step: '手順2', label: 'Eの質問調査CSV' };
+    }
+    return { zone: 'rosterDropZone', input: 'rosterFileInput', name: 'rosterFileName', step: '手順3', label: 'Aの名簿・答案番号Excel' };
+  }
   if (kind === 'master') {
     return { zone: 'masterDropZone', input: 'masterFileInput', name: 'masterFileName', step: '手順1', label: 'Bの共通マスタExcel' };
   }
@@ -75,14 +86,21 @@ function finishFileLoading(kind, file) {
   }
   setLoadedFileName(kind, file.name, true);
   updateGuidedLoadState();
-  const message = document.getElementById('statusMessage');
-  if (message) {
-    message.style.borderLeftColor = '#27ae60';
-    message.style.background = '#effaf3';
+  if (isQuestionMode()) {
+    updateStatusMessage();
+  } else {
+    const message = document.getElementById('statusMessage');
+    if (message) {
+      message.style.borderLeftColor = '#27ae60';
+      message.style.background = '#effaf3';
+    }
+  }
+  if (typeof onDashboardFileLoaded === 'function') {
+    onDashboardFileLoaded(kind, file);
   }
 }
 
-function failFileLoading(kind) {
+function failFileLoading(kind, statusText = '読み込みエラー', detailText = '') {
   const u = getFileUiIds(kind);
   const zone = document.getElementById(u.zone);
   const input = document.getElementById(u.input);
@@ -93,17 +111,53 @@ function failFileLoading(kind) {
     delete zone.dataset.loading;
   }
   updateGuidedLoadState();
-  setStepVisual(u.zone, 'error', u.step + '　読み込みエラー');
-  setLoadedFileName(kind, '読み込みエラー。ファイルを確認して再度選択してください。', false);
+  setStepVisual(u.zone, 'error', u.step + '　' + (statusText || '読み込みエラー'));
+  setLoadedFileName(kind, detailText || '読み込みエラー。ファイルを確認して再度選択してください。', false);
   if (input) input.disabled = false;
   if (message) {
-    message.textContent = u.label + 'の読み込みに失敗しました。ファイルを確認して再度選択してください。';
+    message.textContent = isQuestionMode()
+      ? (u.label + 'の読み込みを完了できませんでした。ファイルを確認して再度選択してください。')
+      : (u.label + 'の読み込みに失敗しました。ファイルを確認して再度選択してください。');
     message.style.borderLeftColor = '#c0392b';
     message.style.background = '#fff0ef';
+  }
+  if (typeof onDashboardFileLoadFailed === 'function') {
+    onDashboardFileLoadFailed(kind, statusText, detailText);
   }
 }
 
 function updateGuidedLoadState() {
+  if (isQuestionMode()) {
+    const csv = document.getElementById('csvFileInput');
+    const roster = document.getElementById('rosterFileInput');
+    if (!isMasterLoaded) {
+      setStepVisual('masterDropZone', 'current', '手順1　ここを読み込み');
+      setStepVisual('csvDropZone', 'disabled', '手順2　Bの読み込み後に読み込み');
+      setStepVisual('rosterDropZone', 'disabled', '手順3　Eの読み込み後に読み込み');
+      if (csv) csv.disabled = true;
+      if (roster) roster.disabled = true;
+      return;
+    }
+    setStepVisual('masterDropZone', 'loaded', '✓ 手順1　読み込み済み');
+    if (!isCsvLoaded) {
+      setStepVisual('csvDropZone', 'current', '手順2　ここを読み込み');
+      setStepVisual('rosterDropZone', 'disabled', '手順3　Eの読み込み後に読み込み');
+      if (csv) csv.disabled = false;
+      if (roster) roster.disabled = true;
+      return;
+    }
+    setStepVisual('csvDropZone', 'loaded', '✓ 手順2　読み込み済み');
+    if (csv) csv.disabled = false;
+    if (!isRosterLoaded) {
+      setStepVisual('rosterDropZone', 'current', '手順3　ここを読み込み');
+      if (roster) roster.disabled = false;
+      return;
+    }
+    setStepVisual('rosterDropZone', 'loaded', '✓ 手順3　読み込み済み');
+    if (roster) roster.disabled = false;
+    return;
+  }
+
   updateCsvFileIdentity();
   const sub = document.getElementById('subjectSlotSelect');
   const btn = document.getElementById('confirmSubjectButton');
@@ -178,6 +232,14 @@ function setLoadedFileName(kind, text, loaded) {
   const z = document.getElementById(zid);
   if (el) el.textContent = text || '未読み込み';
   if (z) z.classList.toggle('loaded', !!loaded);
+}
+
+function setDataInputsEnabled(enabled) {
+  const csv = document.getElementById('csvFileInput');
+  const roster = document.getElementById('rosterFileInput');
+  if (csv) csv.disabled = !enabled;
+  if (roster) roster.disabled = !(enabled && isCsvLoaded);
+  updateGuidedLoadState();
 }
 
 /* =========================================================
@@ -278,14 +340,28 @@ function resetCsvDerivedStateForSubjectChange() {
   };
   csvStats = {
     rawRows: 0,
+    initialRows: 0,
+    nonInitialRows: 0,
     finalRows: 0,
     nonFinalRows: 0,
     analysisRows: 0,
+    selectionMode: 'none',
+    emptyAnswerIdRows: 0,
+    duplicateIds: 0,
     usedSchoolCodes: new Set(),
     matchedRows: 0,
     unmatchedRows: 0,
     unmatchedCodes: new Set(),
-    matchedSamples: []
+    matchedSamples: [],
+    headerCheck: {
+      level: 'none',
+      matched: 0,
+      total: 0,
+      missing: [],
+      hasInitial: false,
+      hasAnswerId: false,
+      message: ''
+    }
   };
   scopeStats = {
     offices: new Set(),
@@ -415,6 +491,9 @@ function resetPersonalAreaDisplay(message) {
 }
 
 function resetDashboard() {
+  if (isQuestionMode() && typeof resetQuestionDashboard === 'function') {
+    return resetQuestionDashboard();
+  }
   Object.values(charts).forEach(c => {
     if (c) c.destroy();
   });
@@ -441,6 +520,7 @@ function applyMaintenanceTabVisibility() {
 }
 
 function switchTab(id) {
+  if (id === 'cross' && typeof isCrossAnalysisReady === 'function' && !isCrossAnalysisReady()) return;
   if (id === 'status' && !(masterConfig && masterConfig.maintenanceTabVisible)) {
     id = isMasterLoaded ? 'overall' : 'files';
   }
@@ -458,6 +538,8 @@ function switchTab(id) {
 
   updateAiButtonVisibilityForTab(id);
 
+  if (id === 'cross' && typeof onCrossTabActivated === 'function') setTimeout(onCrossTabActivated, 0);
+  if (id === 'status' && typeof renderSubjectJoinSummary === 'function') setTimeout(() => renderSubjectJoinSummary(), 0);
   if (id === 'timeCross' && typeof renderTimeCross === 'function') renderTimeCross();
   if (id === 'dotplot' && typeof drawDotplotDashboard === 'function') drawDotplotDashboard();
   if (id === 'spTable' && typeof drawSpTableDashboard === 'function') drawSpTableDashboard();
@@ -465,6 +547,9 @@ function switchTab(id) {
 }
 
 function updateDashboard() {
+  if (isQuestionMode() && typeof updateQuestionDashboard === 'function') {
+    return updateQuestionDashboard();
+  }
   updateFilePanel();
   updateCsvPanel();
   updateCodePanel();
@@ -498,6 +583,9 @@ function updateDashboard() {
 }
 
 function initializeDefaultReports() {
+  if (isQuestionMode() && typeof initializeQuestionDefaultReports === 'function') {
+    return initializeQuestionDefaultReports();
+  }
   if (defaultReportsInitialized || !isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length) return;
   updateOfficeUnitAvailability();
 
@@ -554,6 +642,9 @@ function initializeDefaultReports() {
    4. メンテナンスタブ各パネル・ステータス表示更新
    ========================================================= */
 function updateFilePanel() {
+  if (isQuestionMode() && typeof updateQuestionFilePanel === 'function') {
+    return updateQuestionFilePanel();
+  }
   const sumEl = document.getElementById('fileSummary');
   const detEl = document.getElementById('fileDetail');
   if (!sumEl || !detEl) return;
@@ -574,6 +665,9 @@ function updateFilePanel() {
 }
 
 function updateCsvPanel() {
+  if (isQuestionMode() && typeof updateQuestionCsvPanel === 'function') {
+    return updateQuestionCsvPanel();
+  }
   const sumEl = document.getElementById('csvSummary');
   const detEl = document.getElementById('csvDetail');
   if (!sumEl || !detEl) return;
@@ -627,13 +721,13 @@ function updateScopePanel() {
     `<span>CSV内市町村：${scopeStats.municipalities.size}</span>` +
     `<span>CSV内学校：${scopeStats.schools.size}</span>` +
     `<span>CSV内学校コード：${scopeStats.schoolCodes.size}</span>` +
-    `<span>クラス数：${scopeStats.groups ? scopeStats.groups.size : 0}</span>`;
+    (isQuestionMode() ? '' : `<span>クラス数：${scopeStats.groups ? scopeStats.groups.size : 0}</span>`);
 
   detEl.innerHTML =
     `<strong>教育事務所</strong><br>${[...scopeStats.offices].sort().map(escapeHtml).join('、') || '-'}<br><br>` +
     `<strong>市町村教育委員会</strong><br>${[...scopeStats.municipalities].sort().map(escapeHtml).join('、') || '-'}<br><br>` +
-    `<strong>学校</strong><br>${[...scopeStats.schools].sort().slice(0, 80).map(escapeHtml).join('<br>') || '-'}<br><br>` +
-    `<strong>クラス</strong><br>${scopeStats.groups ? [...scopeStats.groups].sort(naturalGroupCompare).map(x => escapeHtml(formatGroupLabel(x))).join('、') || '-' : '-'}`;
+    `<strong>学校</strong><br>${[...scopeStats.schools].sort().slice(0, 80).map(escapeHtml).join('<br>') || '-'}` +
+    (isQuestionMode() ? '' : `<br><br><strong>クラス</strong><br>${scopeStats.groups ? [...scopeStats.groups].sort(naturalGroupCompare).map(x => escapeHtml(formatGroupLabel(x))).join('、') || '-' : '-'}`);
 }
 
 function getCsvHeaderMatchHtml() {
@@ -739,6 +833,9 @@ function getOverallAspectDiagnostics() {
 }
 
 function updateMasterPanel() {
+  if (isQuestionMode() && typeof updateQuestionMasterPanel === 'function') {
+    return updateQuestionMasterPanel();
+  }
   const sumEl = document.getElementById('masterSummary');
   const detEl = document.getElementById('masterDetail');
   if (!sumEl || !detEl) return;
@@ -767,6 +864,9 @@ function updateMasterPanel() {
 }
 
 function updatePrefPanel() {
+  if (isQuestionMode() && typeof updateQuestionPrefPanel === 'function') {
+    return updateQuestionPrefPanel();
+  }
   const sumEl = document.getElementById('prefSummary');
   const detEl = document.getElementById('prefDetail');
   if (!sumEl || !detEl) return;
@@ -792,6 +892,9 @@ function updatePrefPanel() {
 }
 
 function updateComparePanel() {
+  if (isQuestionMode() && typeof updateQuestionComparePanel === 'function') {
+    return updateQuestionComparePanel();
+  }
   const sumEl = document.getElementById('compareSummary');
   const detEl = document.getElementById('compareDetail');
   if (!sumEl || !detEl) return;
@@ -874,6 +977,9 @@ function updateNormalizedPanel() {
 }
 
 function updateStatusMessage() {
+  if (isQuestionMode() && typeof updateQuestionStatusMessage === 'function') {
+    return updateQuestionStatusMessage();
+  }
   const e = document.getElementById('statusMessage');
   if (!e) return;
   if (isMasterLoaded && isSubjectConfirmed && isCsvLoaded && isRosterLoaded) {

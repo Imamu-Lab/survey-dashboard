@@ -1,66 +1,119 @@
-# 学力調査 ダッシュボード システム（Ver_3.1.0 統合完成版）
+# 学力調査・質問調査 ダッシュボード システム（Ver_3.2.0 統合版）
 
 ## 1. プロジェクト概要と動作環境
-共通マスタExcel（B）・解答CSV（C/D）・名簿・答案番号Excel（A）をブラウザ上で読み込み、集計・可視化・印刷プレビュー・データ出力・AI分析プロンプト生成を行う、ビルド不要の Vanilla HTML / CSS / JavaScript ダッシュボードシステムです。
+共通マスタExcel（B）・解答CSV（C/D）・質問調査CSV（E）・名簿・答案番号Excel（A）をブラウザ上で読み込み、集計・可視化・印刷プレビュー・データ出力・AI分析プロンプト生成を行う、ビルド不要の Vanilla HTML / CSS / JavaScript ダッシュボードシステムです。
 
-- **公開・動作環境**: GitHub Pages および ローカル単体動作（ディレクトリ丸ごとの移動・`file://` 直開き対応）
-- **2つの独立した教科調査用ダッシュボードツール**:
-  1. **`survey-dashboard-admin.html`（教育委員会向け 統合分析ダッシュボード）**
-     - 全体レポート、選択レポート、比較レポート、選択肢・解答類型分析、滞在時間クロス、AI分析用プロンプト生成（Ver_3.1.0）。
-     - 委員会モード（教育事務所・市町村・学校）に対応。個人情報関連機能やMathJaxを含まない軽量・高セキュリティ設計。
-  2. **`survey-dashboard-school.html`（学校向け 統合支援ダッシュボード）**
-     - 1つのHTMLファイル内で「ファイル読み込み・全体・選択・比較・選択肢・滞在時間」の基本分析から、「個人レポート」までをシームレスに完結。
-     - ファイル読み込み最下部の「オプション機能を表示」チェック（Advanced Mode）をONにすると、**クラス別 dotplot（ドットプロット）** と **生徒名表示あり S-P表** が出現する段階的UI設計。
-     - 学校現場の利便性を考慮し、個人情報保護の観点から個人レポート・ドットプロット・S-P表タブではAIプロンプト機能を自動非表示化。
+- **公開・動作環境**: GitHub Pages および ローカル単体動作（ZIP配付・ディレクトリ丸ごとの移動・`file://` 直開き対応）
+- **2軸ロール設計（`window.DASHBOARD_ROLE`）**:
+  - 立場：`admin`（教育委員会・管理用） / `school`（学校用）
+  - 調査種別：教科調査（`admin`, `school`） / 質問調査（`admin-q`, 将来拡張 `school-q`）
+
+### 提供ツール一覧
+1. **`survey-dashboard-admin.html`（教科調査・教育委員会向け 統合分析ダッシュボード / `ROLE: 'admin'`）**
+   - 全体レポート、選択レポート、比較レポート、選択肢・解答類型分析、滞在時間クロス、AI分析用プロンプト生成。
+   - 委員会モード（教育事務所・市町村・学校）に対応。個人情報関連機能やMathJaxを含まない軽量・高セキュリティ設計。
+2. **`survey-dashboard-school.html`（教科調査・学校向け 統合支援ダッシュボード / `ROLE: 'school'`）**
+   - 1つのHTMLファイル内で「ファイル読み込み・全体・選択・比較・選択肢・滞在時間」の基本分析から、「個人レポート」までをシームレスに完結。
+   - ファイル読み込み最下部の「オプション機能を表示」チェック（Advanced Mode）をONにすると、**クラス別ドットプロット**と**生徒名表示ありS-P表**が出現する段階的UI設計。
+   - 個人情報保護の観点から、個人レポート・ドットプロット・S-P表タブではAIプロンプト機能を自動非表示化。
+3. **`survey-dashboard-admin-q.html`（質問調査・管理用ダッシュボード / `ROLE: 'admin-q'`）**
+   - 3ステップ読み込み（B:共通マスタ → E:質問調査CSV → A:名簿・答案番号）＋オプション（C/D:追加教科CSV）に対応。
+   - 全体レポート（質問項目別分布・横置きExcelコピー・CSV全体再集計）、選択レポート（県データ比較・単問/全問A4横印刷）、比較レポート、クロス分析（追加教科CSV結合による平均正答率・スピアマン順位相関係数・棒グラフ）を提供。
+4. **（将来予定）`survey-dashboard-school-q.html`（質問調査・学校向け / `ROLE: 'school-q'`）**
+   - 2軸ロール判定（`isSchoolRole()` / `isQuestionMode()`）および共通コード読込（名簿のクラス情報読込）を事前整備済み。
 
 ---
 
-## 2. 設計上の絶対制約（AIへ修正依頼する際の前提ルール）
+## 2. 設計上の絶対制約・改修時の留意点（AI・開発者向けルール）
+
 1. **ES Modules（`import` / `export`）や `fetch()` によるローカルファイル参照は禁止**
    - ローカル環境（`file://`）でHTMLを直接開いた際にCORSエラーで動かなくなるため、すべてのJSは通常の `<script src="...">` で順番に読み込み、グローバルスコープで共有します。
 2. **ファイル間の読み込み順序を維持すること**
-   - 各HTMLの末尾で指定されている `lib/` → 状態・データ読込JS → UI・描画・機能JS → 起動JS の読み込み順序を厳守してください。
+   - 各HTMLの末尾で指定されている `lib/` → 共通コア・読込・UI・出力JS（`state-utils.js` → `data-loader.js` → `ui-panels.js` → `export.js`）→ ロール別専用モジュール（`charts-dashboard.js` / `personal-*.js` / `question-*.js`）→ 起動JS（`main.js`）の順序を厳守してください。
 3. **印刷用CSSは `css/` へ外部化しないこと**
-   - 印刷プレビュー（`print.js` / `personal-print.js`）は `window.open('', '_blank')` へHTMLを書き出す仕組みのため、相対パスの `<link>` は使えません。印刷画面のスタイルは各印刷JS内の `printStyle` を編集します。
+   - 印刷プレビュー（`print.js` / `personal-print.js` / `question-print.js`）は `window.open('', '_blank')` へHTMLを書き出す仕組みのため、相対パスの `<link>` は使えません。印刷画面のスタイルは各印刷JS内にインライン記述します。
 4. **`switchTab()` のボタン特定ルール**
    - UIのタブ切り替えは `button[onclick="switchTab('...')"]` を検索してアクティブ状態を切り替えています。HTML上の `onclick` 記述形式は変更しないでください。
+5. **共通モジュールと専用モジュールの名前衝突・フックルール**
+   - `charts-dashboard.js`（教科版）と `question-dashboard.js`（質問版）は同一名の描画関数（`drawOverallDashboard` 等）を持つため、同一HTMLに同時読み込みしないでください。
+   - `data-loader.js` / `ui-panels.js` で共通化しつつ質問版固有の仕様を扱う箇所は、`isQuestionMode()` 分岐または専用フック（`onDashboardFileLoaded`, `onDashboardFileLoadFailed`, `onQuestionMasterLoaded`, `onQuestionAnalysisRowsBuilt`, `onCrossTabActivated`）経由で連携します。既存関数の上書き（モンキーパッチ）は行わないでください。
+   - 質問版・教科版のクリップボードコピー処理は `export.js` の `copyTextareaToClipboard()` に統一されています。
+6. **今後の拡張に向けた設計メモ**
+   - **AI分析プロンプト機能の質問版導入**: `question-dashboard.js` / `question-cross.js` 側の描画・集計完了時に `if (typeof refreshAiDrawer === 'function') refreshAiDrawer();` を呼び出し、`ai-drawer.js` / `ai-prompt-config.js` に `isQuestionMode()` 分岐および質問調査用タブビルダーを追加することで統合できます。
+   - **学校用質問調査版（`school-q`）の追加**: `data-loader.js` の `readCodeWorkbook()` は質問モードでも `readRosterSheetData()` を実行済みであり、`question-loader.js` の `buildQuestionAnalysisRows()` でも `group`（クラス）を保持済みです。`question-loader.js` のフィルタや `updateQuestionOfficeUnitAvailability()` に `isSchoolRole()`（`class` 単位）を追加して拡張します。
 
 ---
 
-## 3. ディレクトリ・ファイル構成マップ（Ver_3.1.0 整理版）
+## 3. ディレクトリ・ファイル構成マップ（Ver_3.2.0）
 
 ```text
 dashboard/
-├── survey-dashboard-admin.html      # 教育委員会向け統合分析ダッシュボード
-├── survey-dashboard-school.html     # 学校向け統合・指導支援ダッシュボード（Advanced Mode対応）
-├── README.md                        # 本設計マップ
-├── lib/                             # 共通外部ライブラリ（PapaParse, SheetJS, Chart.js, Boxplot, MathJax）
+├── survey-dashboard-admin.html       # 教科調査・教育委員会用ダッシュボード
+├── survey-dashboard-school.html      # 教科調査・学校用ダッシュボード（Advanced Mode対応）
+├── survey-dashboard-admin-q.html     # 質問調査・管理用ダッシュボード
+├── README.md                         # 本設計マップ＆変更履歴
+├── lib/                              # 共通外部ライブラリ（PapaParse, SheetJS, Chart.js, Boxplot, MathJax）
 │   ├── papaparse.min.js
 │   ├── xlsx.full.min.js
 │   ├── chart.umd.min.js
 │   ├── chartjs-chart-boxplot.umd.min.js
 │   └── mathjax/
-├── css/                             # スタイルシート群
-│   ├── base.css                     # [共用] 全体土台・グリッド・カード・オプション切替等
-│   ├── file-load.css                # [共用] 手順1〜4ガイド画面・ローディング表示
-│   ├── export-panels.css            # [admin] 出力テーブル・コピー欄
-│   ├── analysis-tabs.css            # [admin] 選択肢・時間分析タブ
-│   ├── ai-drawer.css                # [admin] AIドロワー
-│   ├── personal-report.css          # [school] 個人レポート・テーブル
-│   └── personal-views.css           # [school] ドットプロット・S-P表スタイル
-└── js/                              # JavaScript群
-    ├── state-utils.js               # [共用] 共有変数・数学/数式・共通ユーティリティ
-    ├── data-loader.js               # [共用] マスタ・名簿・CSV読込・ロール別範囲判定
-    ├── ui-panels.js                 # [共用] ガイドUI・タブ切替・Advanced切替・メンテナンス
-    ├── charts-dashboard.js          # [共用] グラフ共通・箱ひげ図・全体/選択/比較描画
-    ├── tab-choice.js                # [共用] 選択肢・解答類型分析タブ
-    ├── tab-time.js                  # [共用] 滞在時間クロスタブ
-    ├── export.js                    # [共用] 県・地域データ出力
-    ├── print.js                     # [admin] 比較/選択レポート印刷プレビュー
-    ├── personal-report.js           # [school] 個人レポート描画・生徒ナビ・レーダー
-    ├── personal-dotplot.js          # [school] クラス別ドットプロット描画・個人ジャンプ・印刷
-    ├── personal-sp-table.js         # [school] 生徒名表示S-P表・S/P曲線・注意係数・TSVコピー・印刷
-    ├── personal-print.js            # [school] 個人・クラス全員印刷プレビュー（MathJax対応）
-    ├── main.js                      # [共用] ドロップゾーン・イベント・初期化
-    ├── ai-prompt-config.js          # [admin] AIプロンプト設定
-    └── ai-drawer.js                 # [admin] AIドロワー制御
+├── css/                              # スタイルシート群
+│   ├── base.css                      # [共用] 全体土台・グリッド・カード・タブ・オプション切替等
+│   ├── file-load.css                 # [共用] ガイド画面（4ステップ / 3ステップ .flow-3step 対応）
+│   ├── export-panels.css             # [教科共用] 出力テーブル・コピー欄
+│   ├── analysis-tabs.css             # [教科共用] 選択肢・時間分析タブ
+│   ├── ai-drawer.css                 # [教科共用/将来質問対応] AIドロワー
+│   ├── personal-report.css           # [school専用] 個人レポート・テーブル
+│   ├── personal-views.css            # [school専用] ドットプロット・S-P表スタイル
+│   └── question-views.css            # [質問専用] 質問一覧・横置き出力・比較UI・クロス分析(STEP3〜5)
+└── js/                               # JavaScript群
+    ├── state-utils.js                # [共用] ロール/モード2軸判定・共有変数・数式/共通ユーティリティ
+    ├── data-loader.js                # [共用] 設定/学校コード/名簿読込・CSV解析・入口委譲
+    ├── ui-panels.js                  # [共用] 3/4ステップガイドUI・タブ切替・Advanced切替・共通メンテ
+    ├── export.js                     # [共用] 共通コピー関数(copyTextareaToClipboard)・教科データ出力
+    ├── main.js                       # [共用] ドロップゾーン・イベント・起動分岐
+    ├── charts-dashboard.js           # [教科共用] グラフ共通・箱ひげ図・全体/選択/比較描画
+    ├── tab-choice.js                 # [教科共用] 選択肢・解答類型分析タブ
+    ├── tab-time.js                   # [教科共用] 滞在時間クロスタブ
+    ├── print.js                      # [教科共用] 比較/選択レポート印刷プレビュー
+    ├── personal-report.js            # [school専用] 個人レポート描画・生徒ナビ・レーダー
+    ├── personal-dotplot.js           # [school専用] クラス別ドットプロット描画・個人ジャンプ・印刷
+    ├── personal-sp-table.js          # [school専用] 生徒名表示S-P表・S/P曲線・注意係数・TSVコピー・印刷
+    ├── personal-print.js             # [school専用] 個人・クラス全員印刷プレビュー（MathJax対応）
+    ├── question-loader.js            # [質問専用] 質問/選択肢/県/教科1・2マスタ読込・重複検証・集計
+    ├── question-dashboard.js         # [質問専用] 質問版 全体/選択/比較レポート・横置き/CSV出力・メンテ
+    ├── question-cross.js             # [質問専用] クロス分析 STEP3〜5（追加教科CSV・結合得点・相関・グラフ）
+    ├── question-print.js             # [質問専用] 質問版 選択レポート印刷プレビュー（単問/全問A4横）
+    ├── ai-prompt-config.js           # [教科共用/将来質問対応] AIプロンプト設定
+    └── ai-drawer.js                  # [教科共用/将来質問対応] AIドロワー制御
+
+---
+
+## 4. バージョン管理・変更履歴の記録ルール
+本システムの変更履歴は、以下のルールに従って `README.md` へ記録します。
+
+1. **マイナーアップデート（`Ver_X.Y.Z` の上から2桁目の更新：例 `Ver_3.1.0` → `Ver_3.2.0` → `Ver_3.3.0`）**
+   - 修正・機能追加・構成変更の具体的な内容を、変更履歴セクションに**追記形式**で詳細に記録します。
+2. **メジャーアップデート（上から1桁目の更新：例 `Ver_3.4.0` → `Ver_4.0.0`）**
+   - 旧メジャーバージョン（`Ver_3.*.*`）に蓄積された各マイナーバージョンの記録を要約して**「Ver_3 の修正内容まとめ」**として整理し、新しいメジャーバージョン系列の履歴を開始します。
+
+---
+
+## 5. 変更履歴
+
+### Ver_3.2.0
+- **質問調査版ダッシュボード（`survey-dashboard-admin-q.html`）のモジュール分離・統合**
+  - 単一HTML内に記述されていたCSS/JSを外部ファイル（`css/question-views.css`, `js/question-loader.js`, `js/question-dashboard.js`, `js/question-cross.js`, `js/question-print.js`）へ分割。
+  - `survey-dashboard-admin-q.html` の可読性向上（HTML/CSS/JSおよび印刷テンプレートの整形）を実施。
+- **共通基盤の4ロール・2軸対応（`admin` / `school` × `教科` / `質問`）**
+  - `state-utils.js` に `isQuestionMode()` / `isSubjectMode()` を追加し、`isSchoolRole()` / `isAdminRole()` と合わせて将来の `school-q` にも対応できる2軸判定へ拡張。`normalizeQuestionId()`（`S`/`Q` 自動切替）や `getSurveyTitle()` を統合。
+  - `file-load.css` に3ステップ読み込み用クラス（`.flow-3step`）を追加。
+  - `data-loader.js` の設定シート読込（`教科1問題マスタシート` 等）・学校コード表検証・処理委譲を拡張。
+  - `ui-panels.js` の `failFileLoading()` 第2・第3引数対応、3/4ステップガイド表示切替、`cross` タブ制御・ライフサイクルフック（`onDashboardFileLoaded` 等）を追加し、`question-cross.js` の既存関数モンキーパッチを廃止。
+  - `export.js` に共通クリップボードコピー関数 `copyTextareaToClipboard()` を追加し、質問版の横置きコピー処理と共通化。
+  - `main.js` の初期化を `isQuestionMode()` で分岐。
+
+### Ver_3.1.0
+- 教科調査用の教育委員会向け（`survey-dashboard-admin.html`）と学校向け（`survey-dashboard-school.html`）のCSS/JS共通化・統合版を完成。
+- 学校向け Advanced Mode（クラス別ドットプロット・S-P表）および AI分析用プロンプト作成ドロワーを実装。

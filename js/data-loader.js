@@ -17,14 +17,17 @@ function readMasterConfigSheet(wb) {
     else if (key === '調査年度') cfg.surveyYear = value;
     else if (key === '調査名') cfg.surveyName = value;
     else if (key === '実施教科数') cfg.subjectCount = parseNumber(value, null);
-    else if (key === '質問調査あり') cfg.questionnaireEnabled = flagOn(value, false);
+    else if (key === '質問調査あり') {
+      cfg.questionnaireEnabled = flagOn(value, false);
+      cfg.questionEnabled = cfg.questionnaireEnabled;
+    }
     else if (key === '教科1表示名') cfg.subject1Name = value;
     else if (key === '教科2表示名') cfg.subject2Name = value;
     else if (key === '教科1CSV表示名') cfg.subject1CsvLabel = value;
     else if (key === '教科2CSV表示名') cfg.subject2CsvLabel = value;
     else if (key === '質問CSV表示名') cfg.questionCsvLabel = value;
-    else if (key === '教科1マスタシート') cfg.subject1MasterSheet = value || cfg.subject1MasterSheet;
-    else if (key === '教科2マスタシート') cfg.subject2MasterSheet = value || cfg.subject2MasterSheet;
+    else if (key === '教科1マスタシート' || key === '教科1問題マスタシート') cfg.subject1MasterSheet = value || cfg.subject1MasterSheet;
+    else if (key === '教科2マスタシート' || key === '教科2問題マスタシート') cfg.subject2MasterSheet = value || cfg.subject2MasterSheet;
     else if (key === '質問マスタシート') cfg.questionMasterSheet = value || cfg.questionMasterSheet;
     else if (key === '選択肢マスタシート') cfg.choiceMasterSheet = value || cfg.choiceMasterSheet;
     else if (key === '解答類型マスタシート') cfg.answerTypeMasterSheet = value || cfg.answerTypeMasterSheet;
@@ -32,7 +35,9 @@ function readMasterConfigSheet(wb) {
     else if (key === '教科2県データシート') cfg.subject2PrefSheet = value || cfg.subject2PrefSheet;
     else if (key === '質問県データシート') cfg.questionPrefSheet = value || cfg.questionPrefSheet;
     else if (key === '既定教科スロット') cfg.defaultSubjectSlot = value || cfg.defaultSubjectSlot;
-    else if (key === 'メンテナンスタブ表示設定') cfg.maintenanceTabVisible = String(value).trim() === '1';
+    else if (key === 'メンテナンスタブ表示設定') {
+      cfg.maintenanceTabVisible = isQuestionMode() ? flagOn(value, false) : (String(value).trim() === '1');
+    }
     else if (key === '旧形式問題マスタシート') cfg.fallbackMasterSheet = value || cfg.fallbackMasterSheet;
     else if (key === '旧形式県データシート') cfg.fallbackPrefSheet = value || cfg.fallbackPrefSheet;
   });
@@ -97,6 +102,7 @@ function selectConfiguredQuestionMasterSheet(wb) {
 function buildConfiguredSurveyTitle() {
   if (!masterConfig || !masterConfig.hasSettings) return '';
   const base = cleanText(masterConfig.surveyName);
+  if (isQuestionMode()) return base;
   const subject = cleanText(masterConfig.targetSubjectName);
   if (!base) return subject || '';
   if (subject && base.indexOf(subject) === -1) return base + '　' + subject;
@@ -223,6 +229,14 @@ function readRosterSheetData(wb) {
 }
 
 function readCodeWorkbook(wb) {
+  if (isQuestionMode()) {
+    const hasElem = !!wb.Sheets['小学校コード一覧表'];
+    const hasJunior = !!wb.Sheets['中学校コード一覧表'];
+    if (!hasElem && !hasJunior) {
+      throw new Error('小学校コード一覧表または中学校コード一覧表が見つかりません。Aのファイルを確認してください。');
+    }
+  }
+
   schoolCodeMap = {};
   codeStats = {
     elementary: 0,
@@ -235,12 +249,19 @@ function readCodeWorkbook(wb) {
   };
   readCodeListSheet(wb, '小学校コード一覧表', '小学校');
   readCodeListSheet(wb, '中学校コード一覧表', '中学校');
+
+  if (isQuestionMode() && codeStats.total === 0) {
+    throw new Error('有効な6桁の学校コードを読み取れませんでした。Aのファイルを確認してください。');
+  }
+
   readRosterSheetData(wb);
 
   updateCodePanel();
   updateScopePanel();
-  updateComparePanel();
-  if (typeof updateMatchCheckPanel === 'function') updateMatchCheckPanel();
+  if (isSubjectMode()) {
+    updateComparePanel();
+    if (typeof updateMatchCheckPanel === 'function') updateMatchCheckPanel();
+  }
 }
 
 /* =========================================================
@@ -276,8 +297,12 @@ function resetMasterData() {
     enabled: 0,
     scoreTargets: 0,
     displayOnly: 0,
+    questionItems: 0,
     excluded: 0,
     missingCsvKey: 0,
+    single: 0,
+    multi: 0,
+    free: 0,
     csvHeaderTotal: 0,
     csvHeaderMatched: 0,
     csvHeaderMissing: [],
@@ -291,6 +316,8 @@ function resetMasterData() {
     targetName: '県全体',
     surveyTitle: '',
     sourceSheet: '',
+    prefSheetName: '',
+    participantCount: null,
     summary: {},
     questionRates: {},
     questionAreas: {},
@@ -298,7 +325,8 @@ function resetMasterData() {
     choiceCounts: {},
     choiceDenoms: {},
     scoreDist: [],
-    counts: { summary: 0, question: 0, choice: 0, scoreDist: 0, title: 0 },
+    questionnaireDist: {},
+    counts: { summary: 0, question: 0, choice: 0, scoreDist: 0, questionnaire: 0, title: 0 },
     issues: [],
     samples: [],
     matchedQuestions: 0,
@@ -608,6 +636,9 @@ function inferChoiceItems(rows, m) {
 }
 
 function readQuestionMasterWorkbook(wb, sourceLabel) {
+  if (isQuestionMode() && typeof readQuestionSurveyMasterWorkbook === 'function') {
+    return readQuestionSurveyMasterWorkbook(wb, sourceLabel);
+  }
   resetMasterData();
   const sel = selectConfiguredQuestionMasterSheet(wb);
   applyMaintenanceTabVisibility();
@@ -1072,6 +1103,9 @@ function reconcileCsvWithMembers(targetRows) {
 }
 
 function buildAnalysisRows() {
+  if (isQuestionMode() && typeof buildQuestionAnalysisRows === 'function') {
+    return buildQuestionAnalysisRows();
+  }
   const source = chooseAnalysisRows(allRows);
   analysisRows = source.map(row => {
     const id = getCsvAnswerId(row);
@@ -1212,6 +1246,9 @@ function isClassUnitAvailable() {
 }
 
 function applyRoleUnitVisibility() {
+  if (isQuestionMode() && typeof updateQuestionOfficeUnitAvailability === 'function') {
+    return updateQuestionOfficeUnitAvailability();
+  }
   const schoolRole = isSchoolRole();
   const enableClass = schoolRole && isClassUnitAvailable();
   const disableOffice = schoolRole || isSingleMunicipalityScope();
@@ -1265,6 +1302,9 @@ function updateOfficeUnitAvailability() {
 }
 
 function updateCsvRelations() {
+  if (isQuestionMode() && typeof updateQuestionCsvRelations === 'function') {
+    return updateQuestionCsvRelations();
+  }
   csvStats.usedSchoolCodes = new Set();
   csvStats.matchedRows = 0;
   csvStats.unmatchedRows = 0;
@@ -1332,6 +1372,9 @@ function validateInputFile(file, kind) {
 }
 
 function processCsvFile(file) {
+  if (isQuestionMode() && typeof processQuestionCsvFile === 'function') {
+    return processQuestionCsvFile(file);
+  }
   if (!validateInputFile(file, 'csv') || !checkLibraries()) return;
   if (!isMasterLoaded) {
     alert('先に共通マスタExcelを読み込み、対象教科を選択してください。');
@@ -1374,6 +1417,9 @@ function processCsvFile(file) {
 }
 
 function processRosterFile(file) {
+  if (isQuestionMode() && typeof processQuestionRosterFile === 'function') {
+    return processQuestionRosterFile(file);
+  }
   if (!validateInputFile(file, 'roster') || !checkLibraries()) return;
   if (!isMasterLoaded) {
     alert('先に共通マスタExcelを読み込み、対象教科を選択してください。');
@@ -1408,6 +1454,9 @@ function processRosterFile(file) {
 }
 
 function processMasterFile(file) {
+  if (isQuestionMode() && typeof processQuestionMasterFile === 'function') {
+    return processQuestionMasterFile(file);
+  }
   if (!validateInputFile(file, 'master') || !checkLibraries()) return;
 
   defaultReportsInitialized = false;

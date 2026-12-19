@@ -1,4 +1,29 @@
 /* =========================================================
+   0. 共通クリップボードコピーユーティリティ
+   ========================================================= */
+async function copyTextareaToClipboard(textareaId, statusId, successText = 'コピーしました。') {
+  const ta = document.getElementById(textareaId);
+  const status = statusId ? document.getElementById(statusId) : null;
+  if (!ta || !ta.value) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(ta.value);
+    } else {
+      ta.focus();
+      ta.select();
+      if (!document.execCommand('copy')) throw new Error('copy failed');
+      ta.setSelectionRange(0, 0);
+    }
+    if (status) status.textContent = successText;
+    return true;
+  } catch (e) {
+    console.error(e);
+    if (status) status.textContent = '自動コピーできません。テキスト欄を選択してコピーしてください。';
+    return false;
+  }
+}
+
+/* =========================================================
    1. 県データ出力用（CSV全体再集計表）
    ========================================================= */
 const prefExportHeaders = ['データ種別', '項目', '対象コード', '対象名', '問題番号', '領域', '観点', '得点帯下限', '得点帯上限', '値', '人数', '母数', '備考'];
@@ -350,21 +375,5 @@ function renderRegionExport(unit, target) {
 }
 
 async function copyRegionExportText() {
-  const text = document.getElementById('regionExportText');
-  const status = document.getElementById('regionExportCopyStatus');
-  if (!text || !text.value) return;
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text.value);
-    } else {
-      text.focus();
-      text.select();
-      if (!document.execCommand('copy')) throw new Error('copy failed');
-      text.setSelectionRange(0, 0);
-    }
-    if (status) status.textContent = 'コピーしました。';
-  } catch (e) {
-    console.error(e);
-    if (status) status.textContent = '自動コピーできません。テキスト欄を選択してコピーしてください。';
-  }
+  return copyTextareaToClipboard('regionExportText', 'regionExportCopyStatus', 'コピーしました。');
 }
