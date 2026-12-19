@@ -16,7 +16,7 @@
   <div class="header">
     <h2 id="dashboardTitle">学力調査 教科調査用ダッシュボード</h2>
     <div class="header-tools">
-      <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()">
+      <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()" disabled>
         <span id="aiDrawerToggleText">AI分析用プロンプト</span>
       </button>
     </div>
@@ -28,7 +28,8 @@
     <button class="tab-button" onclick="switchTab('overall')">全体レポート</button>
     <button class="tab-button" onclick="switchTab('region')">選択レポート</button>
     <button class="tab-button" onclick="switchTab('compare')">比較レポート</button>
-    <button class="tab-button" onclick="switchTab('choiceAnalysis')">選択肢・解答類型分析</button>    <button class="tab-button" onclick="switchTab('timeCross')">滞在時間クロス</button>
+    <button class="tab-button" onclick="switchTab('choiceAnalysis')">選択肢・解答類型分析</button>
+    <button class="tab-button" onclick="switchTab('timeCross')">滞在時間クロス</button>
     <button id="maintenanceTabButton" class="tab-button" onclick="switchTab('status')" hidden>メンテナンス</button>
   </div>
 
@@ -695,7 +696,7 @@
   <script src="./lib/chart.umd.min.js"></script>
   <script src="./lib/chartjs-chart-boxplot.umd.min.js"></script>
 
- <script>
+  <script>
     window.DASHBOARD_ROLE = 'admin';
   </script>
 

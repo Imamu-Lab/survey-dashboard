@@ -7,14 +7,20 @@
   <!-- 共通CSS -->
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/file-load.css">
-  <!-- 質問調査専用CSS -->
+<!-- 質問調査専用CSS -->
   <link rel="stylesheet" href="./css/question-views.css">
+  <link rel="stylesheet" href="./css/ai-drawer.css">
 </head>
 <body>
 
   <!-- ヘッダー -->
   <div class="header">
     <h2 id="dashboardTitle">質問調査 管理用ダッシュボード</h2>
+    <div class="header-tools">
+      <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()" disabled>
+        <span id="aiDrawerToggleText">AI分析用プロンプト</span>
+      </button>
+    </div>
   </div>
 
   <!-- タブナビゲーション -->
@@ -35,7 +41,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_3.2.0</div>
+          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_3.4.0</div>
         </div>
         <p>画面の赤い「ここを読み込み」を、左から順に進めてください。質問調査CSVはEのファイルです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -455,6 +461,66 @@
     </div>
   </div>
 
+ <!-- AI分析ライトドロワー -->
+  <aside id="aiAnalysisDrawer" class="ai-drawer" aria-hidden="true" aria-label="AI分析用プロンプト作成パネル">
+    <div class="ai-drawer-head">
+      <h3 class="ai-drawer-title">AI分析用プロンプト作成</h3>
+      <div class="ai-drawer-head-actions">
+        <button type="button" id="aiDrawerWidthBtn" class="ai-drawer-icon-btn" onclick="toggleAiDrawerWidth()">幅を広げる</button>
+        <button type="button" class="ai-drawer-icon-btn" onclick="closeAiDrawer()">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="ai-drawer-context">
+      <span id="aiDrawerContextText">現在表示中：ファイル読み込み</span>
+      <span id="aiDrawerAnonBadge" class="ai-context-pill">匿名化 ON</span>
+    </div>
+    <div class="ai-drawer-body">
+      <div id="aiDrawerNotice" class="ai-drawer-notice">データを読み込んだ状態で各レポート・分析タブを開くと、この欄に生成AI向けのプロンプトと表示データが自動作成されます。</div>
+      <div class="ai-drawer-field">
+        <label for="aiPresetSelect">分析の観点（プロンプトテンプレート）</label>
+        <select id="aiPresetSelect" onchange="handleAiOptionChange()"></select>
+      </div>
+      <div class="ai-drawer-options">
+        <label class="ai-check-label">
+          <input type="checkbox" id="aiAnonymizeCheck" checked onchange="handleAiOptionChange()">
+          <span>対象名を匿名化して出力する（教育事務所・市町村・学校名を仮名に置換）</span>
+        </label>
+        <label id="aiIncludeChildWrap" class="ai-check-label">
+          <input type="checkbox" id="aiIncludeChildCheck" checked onchange="handleAiOptionChange()">
+          <span>配下対象別サマリーも含める（選択中質問の比較）</span>
+        </label>
+        <label id="aiIncludeAllChoicesWrap" class="ai-check-label" style="display:none">
+          <input type="checkbox" id="aiIncludeAllChoicesCheck" onchange="handleAiOptionChange()">
+          <span>全質問のサマリー一覧も含める（選択式質問の一覧）</span>
+        </label>
+      </div>
+      <div class="ai-drawer-field">
+        <label for="aiUserComment">追加コメント・評価の視点（任意）</label>
+        <textarea id="aiUserComment" rows="3" oninput="handleAiUserCommentInput()" placeholder="例：今年度は「主体的な学習姿勢」の育成を重点化している。授業改善や次に詳しく見るべき対象・質問を整理したい。"></textarea>
+        <div id="aiQuickCommentChips" class="ai-comment-chips"></div>
+        <div class="ai-subnote">※ここに入力した内容はプロンプトの指示欄へ反映されます。追加コメント欄に直接入力した固有名詞は自動匿名化されません。</div>
+      </div>
+      <div class="ai-output-wrap">
+        <div class="ai-output-head">
+          <label for="aiOutputTextarea" style="font-size:12px;font-weight:bold;color:#334e68">生成テキスト（確認・手動調整可）</label>
+          <div class="ai-output-meta">
+            <span id="aiEditedBadge" class="ai-edited-badge" hidden>手動編集中</span>
+            <span id="aiCharCount">0 文字</span>
+          </div>
+        </div>
+        <textarea id="aiOutputTextarea" class="ai-output-textarea" oninput="handleAiOutputManualEdit()" placeholder="表示データが準備されると、ここに汎用プロンプト＋表示データが表示されます。"></textarea>
+      </div>
+    </div>
+    <div class="ai-drawer-footer">
+      <div class="ai-drawer-actions">
+        <button type="button" id="aiCopyBtn" class="ai-copy-btn" onclick="copyAiOutputText()" disabled>プロンプト＋データをコピー</button>
+        <button type="button" id="aiRegenerateBtn" class="ai-regen-btn" onclick="regenerateAiOutput()">最新表示で再生成</button>
+      </div>
+      <div id="aiCopyStatus" class="ai-copy-status"></div>
+      <div class="ai-subnote">※所属する自治体・教育委員会の情報セキュリティ規定および生成AI利用ルールに従ってご利用ください。</div>
+    </div>
+  </aside>
+
   <!-- 質問調査（教育委員会用）ロール指定 -->
   <script>
     window.DASHBOARD_ROLE = 'admin-q';
@@ -477,8 +543,12 @@
   <script src="./js/question-cross.js"></script>
   <script src="./js/question-print.js"></script>
 
-  <!-- 起動 -->
+<!-- 起動 -->
   <script src="./js/main.js"></script>
+
+  <!-- AIドロワー -->
+  <script src="./js/ai-prompt-config.js"></script>
+  <script src="./js/ai-drawer.js"></script>
 
 </body>
 </html>

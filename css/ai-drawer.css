@@ -24,9 +24,18 @@
   transition: background .15s ease, transform .12s ease;
 }
 
-.ai-trigger-button:hover {
+.ai-trigger-button:hover:not(:disabled) {
   background: #163b5e;
   transform: translateY(-1px);
+}
+
+.ai-trigger-button:disabled {
+  background: #94a3b8;
+  color: #f1f5f9;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  opacity: .85;
 }
 
 .ai-trigger-button.active {

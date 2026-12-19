@@ -704,20 +704,24 @@ function renderStep5Aggregation() {
 
   if (!isCsvLoaded) {
     status.textContent = '質問調査CSVが読み込まれていません。';
+    if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   if (!subjectCrossData.length) {
     status.textContent = '結合・得点計算済みの教科データがありません。';
+    if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   if (!sel.value) {
     status.textContent = '質問項目を選択すると集計結果を確認できます。';
+    if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   const x = buildStep5Aggregation(sel.value);
   step5QuestionStats = x;
   if (!x) {
     status.textContent = '選択した質問を確認できません。';
+    if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
 
@@ -732,6 +736,7 @@ function renderStep5Aggregation() {
 
   drawStep5AnswerScoreChart(x);
   result.innerHTML = `<table class="step5-table"><thead><tr><th>回答</th><th>質問回答者数</th><th>得点計算対象</th><th>対象外</th><th>平均得点率</th></tr></thead><tbody>${x.rows.map(r => `<tr><td>${escapeHtml(r.label)}</td><td>${r.respondents.toLocaleString()}</td><td>${r.joined.toLocaleString()}</td><td>${r.excluded.toLocaleString()}</td><td>${r.average === null ? '－' : r.average.toFixed(1) + '%'}</td></tr>`).join('')}<tr><td>無回答</td><td>${x.unansweredAll.toLocaleString()}</td><td>${x.unansweredJoined.toLocaleString()}</td><td>${(x.unansweredAll - x.unansweredJoined).toLocaleString()}</td><td>－</td></tr></tbody></table><div class="step5-note">平均得点率は、質問調査と教科CSVが結合され、教科得点率を計算できた生徒のみで算出しています。対象外の生徒を0点として含めていません。</div>`;
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
 // =========================================================

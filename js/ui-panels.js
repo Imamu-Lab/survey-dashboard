@@ -443,10 +443,14 @@ function isPersonalRestrictedTab(id) {
 function updateAiButtonVisibilityForTab(id) {
   const btn = document.getElementById('aiDrawerToggleBtn');
   if (!btn) return;
-  const hide = isPersonalRestrictedTab(id);
-  btn.hidden = hide;
-  if (hide && typeof closeAiDrawer === 'function') {
-    closeAiDrawer();
+  const restricted = isPersonalRestrictedTab(id);
+  btn.hidden = false;
+  if (restricted) {
+    btn.disabled = true;
+    btn.title = '個人情報保護のため個人分析系タブでは使用できません';
+    if (typeof closeAiDrawer === 'function') {
+      closeAiDrawer();
+    }
   }
 }
 
@@ -543,7 +547,7 @@ function switchTab(id) {
   if (id === 'timeCross' && typeof renderTimeCross === 'function') renderTimeCross();
   if (id === 'dotplot' && typeof drawDotplotDashboard === 'function') drawDotplotDashboard();
   if (id === 'spTable' && typeof drawSpTableDashboard === 'function') drawSpTableDashboard();
-  if (typeof refreshAiDrawer === 'function' && !isPersonalRestrictedTab(id)) refreshAiDrawer();
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
 function updateDashboard() {

@@ -453,6 +453,7 @@ function resetQuestionDashboard() {
   if (hs) hs.textContent = '';
 
   if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
 function initQuestionDashboard() {
@@ -602,6 +603,7 @@ function drawOverallDashboard() {
   renderHorizontalQuestionExport(summaries);
   renderStudentRowExport();
   renderOverallExportCsvText();
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
 function drawRegionDashboard() {
@@ -626,6 +628,7 @@ function drawRegionDashboard() {
     drawRegionCharts(prefSummary, null, true);
     renderRegionTable(prefSummary, null, true);
     renderRegionHorizontalQuestionExport();
+    if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   const rows = filterQuestionRowsByUnit(unit, target) || [];
@@ -650,6 +653,7 @@ function drawRegionDashboard() {
   drawRegionCharts(regionSummary, null, false);
   renderRegionTable(regionSummary, null, false);
   renderRegionHorizontalQuestionExport();
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
 function drawRegionCharts(regionSummary, allSummary, isPrefOnly = false) {

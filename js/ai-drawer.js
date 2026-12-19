@@ -5,8 +5,21 @@
     isManuallyEdited: false,
     lastContextKey: '',
     lastGeneratedText: '',
-    presetByTab: {}
+    presetByTab: {},
+    defaultIncludeChildLabel: '',
+    defaultIncludeAllChoicesLabel: ''
   };
+
+  function isQuestionModeActive() {
+    return typeof isQuestionMode === 'function' && isQuestionMode();
+  }
+
+  function getActivePromptConfig() {
+    if (isQuestionModeActive() && typeof AI_QUESTION_PROMPT_CONFIG !== 'undefined') {
+      return AI_QUESTION_PROMPT_CONFIG;
+    }
+    return AI_PROMPT_CONFIG;
+  }
 
   function getActiveTabId() {
     const activeView = document.querySelector('.view-section.active');
@@ -17,6 +30,10 @@
     return typeof isPersonalRestrictedTab === 'function'
       ? isPersonalRestrictedTab(tabId)
       : (tabId === 'personal' || tabId === 'dotplot' || tabId === 'spTable');
+  }
+
+  function isTriggerDisabledTab(tabId) {
+    return tabId === 'files' || tabId === 'status' || isRestrictedTab(tabId);
   }
 
   function formatSignedDiff(val, unit = 'pt') {
@@ -49,7 +66,14 @@
 
   function getParentBelongingText(unit, target, sampleRows) {
     if (!target || unit === 'pref' || unit === 'csv-all' || unit === 'office') return '';
-    const rows = sampleRows && sampleRows.length ? sampleRows : getRowsForRegionSelection(unit, target);
+    let rows = sampleRows && sampleRows.length ? sampleRows : [];
+    if (!rows.length) {
+      if (isQuestionModeActive() && typeof filterQuestionRowsByUnit === 'function') {
+        rows = filterQuestionRowsByUnit(unit, target) || [];
+      } else if (typeof getRowsForRegionSelection === 'function') {
+        rows = getRowsForRegionSelection(unit, target) || [];
+      }
+    }
     const first = rows && rows[0] ? rows[0] : {};
     const info = first.schoolCode && schoolCodeMap ? (schoolCodeMap[first.schoolCode] || {}) : {};
     const office = first.office || info.office || '';
@@ -67,6 +91,9 @@
     return '';
   }
 
+  /* =========================================================
+     教科調査用 AIデータビルダー（admin / school）
+     ========================================================= */
   function getPrefSummaryMetricsForAi() {
     if (!prefStats || !prefStats.loaded) {
       return { loaded: false, count: NaN, avgScore: NaN, fullScore: NaN, avgRate: NaN };
@@ -320,7 +347,6 @@
     const qRates = qCorrect.map(c => count ? Number((c / count * 100).toFixed(1)) : null);
     const prefQRates = getOverallPrefQuestionRates();
 
-    /* 領域別平均正答率（配点ベースに統一） */
     const areaLabels = [...new Set(questionList.map(q => areaMap[q]).filter(Boolean))];
     const areaScores = {}, areaMax = {};
     areaLabels.forEach(a => { areaScores[a] = 0; areaMax[a] = 0; });
@@ -1015,11 +1041,525 @@
     };
   }
 
-  function buildPromptText(tabCfg, preset, userComment, dataText) {
+  /* =========================================================
+     質問調査用 AIデータビルダー（admin-q / school-q）
+     ========================================================= */
+  function getQuestionUnitLabel(unit) {
+    if (unit === 'pref') return '県全体';
+    if (unit === 'csv-all') return isSchoolRole() ? '学校全体' : '読み込んだCSV全体';
+    if (unit === 'office') return '教育事務所';
+    if (unit === 'school') return '学校';
+    if (unit === 'class') return 'クラス';
+    return '市町村教育委員会';
+  }
+
+  function formatQuestionCompactSummaryRow(summary, label, includePref = true) {
+    const qid = summary.item.questionId;
+    const prompt = getQuestionPrompt(qid);
+    const title = cleanText(summary.item.displayName) || qid;
+    const category = cleanText(summary.item.questionCategory || summary.item.area) || '-';
+    const type = cleanText(summary.item.questionItemType) || '-';
+    const choices = getChoiceSet(summary, includePref);
+    const pref = includePref ? getPrefDist(qid) : {};
+    const hasPref = includePref && Object.keys(pref).length > 0;
+
+    let distStr = '';
+    if (!choices.length) {
+      distStr = '回答なし';
+    } else {
+      distStr = choices.map(v => {
+        const cLabel = mdCell(getQuestionChoiceDisplay(qid, v));
+        const r = percent(summary.counts[v] || 0, questionRateDenom(summary));
+        if (hasPref) {
+          const pr = getPrefResponseRate(qid, v);
+          const diffStr = pr != null ? `（県差${formatSignedDiff(r - pr)}）` : '';
+          return `${cLabel}: ${r.toFixed(1)}%${diffStr}`;
+        }
+        return `${cLabel}: ${r.toFixed(1)}%`;
+      }).join(' / ');
+    }
+    return `| ${mdCell(qid)} | ${mdCell(category)} | ${mdCell(title)}${prompt ? '（' + mdCell(prompt) + '）' : ''} | ${mdCell(type)} | ${summary.answered}人 | ${distStr} |`;
+  }
+
+  function buildQuestionOverallAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length || !questionItems.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '全体レポート（未読み込み）', count: 0 };
+    }
+    const count = analysisRows.length;
+    const singleCount = questionItems.filter(x => x.questionItemType === '単一選択').length;
+    const multiCount = questionItems.filter(x => x.questionItemType === '複数選択').length;
+    const freeCount = questionItems.filter(x => x.questionItemType === '自由記述').length;
+    const wholeLabel = isSchoolRole() ? '学校全体' : '読み込んだ質問調査CSV全体';
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`
+      ] : []),
+      `- レポート種別: 全体レポート（${wholeLabel}）`,
+      `- 総回答者数(N): ${count}人`,
+      `- 質問項目数: ${questionItems.length}問（単一選択 ${singleCount}問 / 複数選択 ${multiCount}問 / 自由記述 ${freeCount}問）`,
+      `- 県データ基準: ${prefStats.loaded ? `読み込み済み${prefStats.participantCount ? '（県回答者数 ' + prefStats.participantCount + '人）' : ''}` : '未読み込み（CSV内集計のみ）'}`
+    ];
+    if (count < 15) {
+      lines.push(`- ※留意事項: 回答者数が${count}人と少人数のため、割合の解釈にはばらつきの影響を考慮してください。`);
+    }
+    lines.push('', '### 質問項目別 集計結果（自由記述は回答有無のみ）');
+
+    questionItems.forEach(m => {
+      const s = aggregateQuestion(analysisRows, m);
+      const prompt = getQuestionPrompt(m.questionId);
+      const cat = cleanText(m.questionCategory || m.area) || '-';
+      lines.push(`#### ${m.questionId} ${cleanText(m.displayName) || m.questionId}`);
+      lines.push(`- カテゴリ／種別: ${cat} / ${m.questionItemType}（分析対象 ${s.denom}人・回答あり ${s.answered}人・未回答 ${s.missing}人）`);
+      if (prompt) lines.push(`- 質問文: ${mdCell(prompt)}`);
+
+      if (s.isFree) {
+        const ansRate = percent(s.answered, s.denom).toFixed(1);
+        const misRate = percent(s.missing, s.denom).toFixed(1);
+        lines.push(`- ※自由記述項目のため回答本文は出力対象外です（回答あり ${s.answered}人 [${ansRate}%] / 未回答 ${s.missing}人 [${misRate}%]）。`);
+        lines.push('');
+        return;
+      }
+
+      const choices = getChoiceSet(s, true);
+      const pref = getPrefDist(m.questionId);
+      const hasPref = Object.keys(pref).length > 0;
+      if (!choices.length) {
+        lines.push('- 回答データがありません。', '');
+        return;
+      }
+      lines.push(hasPref ? '| 回答項目 | 人数 | 割合 | 県割合 | 県差 |' : '| 回答項目 | 人数 | 割合 |');
+      lines.push(hasPref ? '| --- | ---: | ---: | ---: | ---: |' : '| --- | ---: | ---: |');
+      choices.forEach(v => {
+        const cLabel = mdCell(getQuestionChoiceDisplay(m.questionId, v));
+        const cnt = s.counts[v] || 0;
+        const rate = percent(cnt, questionRateDenom(s));
+        if (hasPref) {
+          const pr = getPrefResponseRate(m.questionId, v);
+          lines.push(`| ${cLabel} | ${cnt}人 | ${rate.toFixed(1)}% | ${pr == null ? '-' : pr.toFixed(1) + '%'} | ${pr == null ? '-' : formatSignedDiff(rate - pr)} |`);
+        } else {
+          lines.push(`| ${cLabel} | ${cnt}人 | ${rate.toFixed(1)}% |`);
+        }
+      });
+      lines.push('');
+    });
+
+    return {
+      ready: true,
+      contextLabel: `全体レポート（${wholeLabel}）`,
+      contextKeyExtra: `q-overall::${count}::${questionItems.length}`,
+      count,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function getQuestionRegionChildGroups(unit, target) {
+    if (unit === 'office') {
+      const munis = [...new Set(analysisRows.filter(st => st.office === target && st.municipality).map(st => st.municipality))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+      return {
+        title: '管内市町村教育委員会別サマリー（選択中質問の比較）',
+        prefix: '市町村',
+        items: munis.map(m => ({ name: m, rows: analysisRows.filter(st => st.office === target && st.municipality === m) }))
+      };
+    }
+    if (unit === 'municipality') {
+      const schools = [...new Set(analysisRows.filter(st => st.municipality === target && (st.schoolName || st.schoolCode)).map(st => st.schoolName || st.schoolCode))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'ja', { numeric: true }));
+      return {
+        title: '配下学校別サマリー（選択中質問の比較）',
+        prefix: '学校',
+        items: schools.map(s => ({ name: s, rows: analysisRows.filter(st => st.municipality === target && (st.schoolName === s || st.schoolCode === s)) }))
+      };
+    }
+    if (unit === 'school' && typeof isClassUnitAvailable === 'function' && isClassUnitAvailable()) {
+      const baseRows = filterQuestionRowsByUnit('school', target) || [];
+      const groups = [...new Set(baseRows.map(st => st.group).filter(Boolean))].sort(naturalGroupCompare);
+      return {
+        title: '配下クラス別サマリー（選択中質問の比較）',
+        prefix: 'クラス',
+        items: groups.map(g => ({ name: formatGroupLabel(g), rows: baseRows.filter(st => st.group === g) }))
+      };
+    }
+    return { title: '', prefix: '', items: [] };
+  }
+
+  function buildQuestionRegionAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length || !questionItems.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '選択レポート（未読み込み）', count: 0 };
+    }
+    const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'class' : 'office');
+    const target = document.getElementById('regionTargetSelect')?.value || '';
+    const qid = document.getElementById('regionQuestionSelect')?.value || '';
+    const item = questionItemMap[qid];
+    if (!item || (unit !== 'pref' && !target)) {
+      return { ready: false, reason: 'no_target', contextLabel: '選択レポート（対象または質問未選択）', count: 0 };
+    }
+
+    const isPrefOnly = unit === 'pref';
+    const rows = isPrefOnly ? null : (filterQuestionRowsByUnit(unit, target) || []);
+    if (!isPrefOnly && !rows.length) {
+      return { ready: false, reason: 'empty_rows', contextLabel: `選択レポート（${getQuestionUnitLabel(unit)}：データなし）`, count: 0 };
+    }
+
+    const summary = isPrefOnly ? makePrefQuestionSummary(item) : aggregateQuestion(rows, item);
+    const unitLabel = getQuestionUnitLabel(unit);
+    const rawTarget = isPrefOnly
+      ? '県全体'
+      : unit === 'class'
+        ? formatGroupLabel(target)
+        : (unit === 'school' && isSchoolRole())
+          ? (analysisRows[0]?.schoolName || target || '自校')
+          : target;
+    const displayTargetName = isPrefOnly ? '県全体' : (options.anonymize ? getAnonUnitName(unit) : rawTarget);
+    const belongingText = (!options.anonymize && !isPrefOnly) ? getParentBelongingText(unit, target, rows) : '';
+    const count = isPrefOnly ? (summary.denom || 0) : rows.length;
+    const prompt = getQuestionPrompt(item.questionId);
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`
+      ] : []),
+      `- レポート種別: 選択レポート（集計単位：${unitLabel}）`,
+      `- 選択対象: ${displayTargetName}${!isPrefOnly && options.anonymize ? '（匿名化済み）' : ''}`
+    ];
+    if (belongingText) lines.push(`- ${belongingText}`);
+    lines.push(
+      `- 回答者数(N): ${count}人`,
+      `- 選択中の質問: ${item.questionId}（表示名：${cleanText(item.displayName) || item.questionId} / 種別：${item.questionItemType}）`,
+      ...(prompt ? [`- 質問文: ${mdCell(prompt)}`] : []),
+      `- 回答状況: 回答あり ${summary.answered}人 / 未回答 ${summary.missing}人`
+    );
+    if (!isPrefOnly && count < 15) {
+      lines.push(`- ※留意事項: 選択対象の回答者数が${count}人と少人数のため、割合の解釈にはばらつきの影響を考慮してください。`);
+    }
+    lines.push('', `### 選択中質問の回答分布（${item.questionId}）`);
+
+    if (summary.isFree) {
+      const ansRate = percent(summary.answered, summary.denom).toFixed(1);
+      const misRate = percent(summary.missing, summary.denom).toFixed(1);
+      lines.push(`- ※自由記述項目のため回答本文は出力対象外です（回答あり ${summary.answered}人 [${ansRate}%] / 未回答 ${summary.missing}人 [${misRate}%]）。`, '');
+    } else {
+      const pref = getPrefDist(item.questionId);
+      const choices = isPrefOnly
+        ? sortChoicesForQuestion(item.questionId, Object.keys(pref))
+        : getChoiceSet(summary, true);
+      if (!choices.length) {
+        lines.push('- 回答データがありません。', '');
+      } else if (isPrefOnly) {
+        lines.push('| 回答項目 | 県人数 | 県割合 |', '| --- | ---: | ---: |');
+        choices.forEach(v => {
+          const pc = pref[v] || {};
+          const pr = getPrefResponseRate(item.questionId, v);
+          lines.push(`| ${mdCell(getQuestionChoiceDisplay(item.questionId, v))} | ${pc.count == null ? '-' : pc.count + '人'} | ${pr == null ? '-' : pr.toFixed(1) + '%'} |`);
+        });
+        lines.push('');
+      } else {
+        const hasPref = Object.keys(pref).length > 0;
+        lines.push(hasPref ? '| 回答項目 | 対象人数 | 対象割合 | 県人数 | 県割合 | 県差 |' : '| 回答項目 | 対象人数 | 対象割合 |');
+        lines.push(hasPref ? '| --- | ---: | ---: | ---: | ---: | ---: |' : '| --- | ---: | ---: |');
+        choices.forEach(v => {
+          const cnt = summary.counts[v] || 0;
+          const rate = percent(cnt, questionRateDenom(summary));
+          if (hasPref) {
+            const pc = pref[v] || {};
+            const pr = getPrefResponseRate(item.questionId, v);
+            lines.push(`| ${mdCell(getQuestionChoiceDisplay(item.questionId, v))} | ${cnt}人 | ${rate.toFixed(1)}% | ${pc.count == null ? '-' : pc.count + '人'} | ${pr == null ? '-' : pr.toFixed(1) + '%'} | ${pr == null ? '-' : formatSignedDiff(rate - pr)} |`);
+          } else {
+            lines.push(`| ${mdCell(getQuestionChoiceDisplay(item.questionId, v))} | ${cnt}人 | ${rate.toFixed(1)}% |`);
+          }
+        });
+        lines.push('');
+      }
+    }
+
+    const childGroup = !isPrefOnly ? getQuestionRegionChildGroups(unit, target) : { title: '', prefix: '', items: [] };
+    const hasChildren = childGroup.items.length > 0;
+    if (options.includeChildren && hasChildren && !summary.isFree) {
+      const choices = getChoiceSet(summary, true);
+      if (choices.length) {
+        lines.push(`### ${childGroup.title}`);
+        if (options.anonymize) {
+          lines.push(`- ※匿名化ON：表示順に合わせて「${childGroup.prefix}1, ${childGroup.prefix}2…」の仮名に置換しています。`);
+        }
+        const headers = ['対象名', '回答あり', ...choices.map(v => mdCell(getQuestionChoiceDisplay(item.questionId, v)))];
+        lines.push('| ' + headers.join(' | ') + ' |');
+        lines.push('| ' + headers.map(h => h === '対象名' ? '---' : '---:').join(' | ') + ' |');
+        childGroup.items.forEach((g, idx) => {
+          const s = aggregateQuestion(g.rows, item);
+          const dName = options.anonymize ? `${childGroup.prefix}${idx + 1}` : mdCell(g.name);
+          const cells = [dName, `${s.answered}人`, ...choices.map(v => percent(s.counts[v] || 0, questionRateDenom(s)).toFixed(1) + '%')];
+          lines.push('| ' + cells.join(' | ') + ' |');
+        });
+        lines.push('');
+      }
+    }
+
+    if (options.includeAllChoices) {
+      const selectQs = questionItems.filter(m => m.questionItemType !== '自由記述');
+      if (selectQs.length) {
+        lines.push(`### 全質問のサマリー一覧（選択式 全${selectQs.length}問）`);
+        lines.push('| 問題番号 | カテゴリ | 質問（表示名・質問文） | 種別 | 回答あり | 回答分布（県比較あり時は県差を併記） |');
+        lines.push('| --- | --- | --- | --- | ---: | --- |');
+        selectQs.forEach(m => {
+          const s = isPrefOnly ? makePrefQuestionSummary(m) : aggregateQuestion(rows, m);
+          lines.push(formatQuestionCompactSummaryRow(s, displayTargetName, !isPrefOnly));
+        });
+        lines.push('');
+      }
+    }
+
+    return {
+      ready: true,
+      contextLabel: `選択レポート（${unitLabel}：${displayTargetName} / ${item.questionId}）`,
+      contextKeyExtra: `q-region::${unit}::${target}::${item.questionId}::${!!options.includeChildren}::${!!options.includeAllChoices}`,
+      count,
+      hasChildren,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function buildQuestionCompareAiData(options) {
+    if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !analysisRows.length || !questionItems.length) {
+      return { ready: false, reason: 'not_loaded', contextLabel: '比較レポート（未読み込み）', count: 0 };
+    }
+    const lu = document.getElementById('compareLeftUnitSelect')?.value || 'pref';
+    const lt = document.getElementById('compareLeftTargetSelect')?.value || '';
+    const ru = document.getElementById('compareRightUnitSelect')?.value || (isSchoolRole() ? 'school' : 'office');
+    const rt = document.getElementById('compareRightTargetSelect')?.value || '';
+    const qid = document.getElementById('compareQuestionSelect')?.value || '';
+    const item = questionItemMap[qid];
+
+    if (!item || !lu || !lt || !ru || !rt) {
+      return { ready: false, reason: 'no_target', contextLabel: '比較レポート（対象または質問未選択）', count: 0 };
+    }
+
+    const leftSummary = getSummaryForCompare(lu, lt, qid);
+    const rightSummary = getSummaryForCompare(ru, rt, qid);
+    const leftCount = lu === 'pref' ? (leftSummary.denom || 0) : leftSummary.denom;
+    const rightCount = ru === 'pref' ? (rightSummary.denom || 0) : rightSummary.denom;
+    if ((lu !== 'pref' && !leftCount) || (ru !== 'pref' && !rightCount)) {
+      return { ready: false, reason: 'no_target', contextLabel: '比較レポート（対象データなし）', count: 0 };
+    }
+
+    const isSameTarget = (lu === ru && lt === rt);
+    let leftName = leftSummary.label;
+    let rightName = rightSummary.label;
+    if (options.anonymize) {
+      const leftFixed = (lu === 'pref' || lu === 'csv-all');
+      const rightFixed = (ru === 'pref' || ru === 'csv-all');
+      const leftBase = getAnonUnitName(lu);
+      const rightBase = getAnonUnitName(ru);
+      if (isSameTarget) {
+        leftName = leftBase;
+        rightName = rightBase;
+      } else if (!leftFixed && !rightFixed && lu === ru) {
+        leftName = leftBase + 'A';
+        rightName = rightBase + 'B';
+      } else {
+        leftName = leftBase;
+        rightName = rightBase;
+      }
+    }
+
+    const leftCol = `左:${mdCell(leftName)}`;
+    const rightCol = `右:${mdCell(rightName)}`;
+    const prompt = getQuestionPrompt(item.questionId);
+    const minCount = Math.min(leftCount || 0, rightCount || 0);
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      ...(masterConfig?.hasSettings ? [
+        `- 校種／年度: ${masterConfig.schoolType || '-'} / ${masterConfig.surveyYear || '-'}`
+      ] : []),
+      '- レポート種別: 比較レポート（差はすべて「右対象 − 左対象」）',
+      `- 左対象: ${leftName}（${getQuestionUnitLabel(lu)} / 回答者数 ${leftCount}人）`,
+      `- 右対象: ${rightName}（${getQuestionUnitLabel(ru)} / 回答者数 ${rightCount}人）`
+    ];
+    if (!options.anonymize) {
+      const lb = getParentBelongingText(lu, lt, filterQuestionRowsByUnit(lu, lt));
+      const rb = getParentBelongingText(ru, rt, filterQuestionRowsByUnit(ru, rt));
+      if (lb) lines.push(`- 左所属: ${lb.replace(/^所属(?:教育事務所)?:\s*/, '')}`);
+      if (rb) lines.push(`- 右所属: ${rb.replace(/^所属(?:教育事務所)?:\s*/, '')}`);
+    }
+    lines.push(
+      `- 比較中の質問: ${item.questionId}（表示名：${cleanText(item.displayName) || item.questionId} / 種別：${item.questionItemType}）`,
+      ...(prompt ? [`- 質問文: ${mdCell(prompt)}`] : [])
+    );
+    if (isSameTarget) {
+      lines.push('- ※補足: 左対象と右対象には同一の対象が選択されています。');
+    }
+    if (minCount > 0 && minCount < 15) {
+      lines.push(`- ※留意事項: 比較対象の最小回答者数が${minCount}人と少人数のため、割合の変動にご注意ください。`);
+    }
+    lines.push('', `### 比較中質問の回答分布比較（${item.questionId}）`);
+
+    if (leftSummary.isFree || rightSummary.isFree) {
+      lines.push('- ※自由記述項目のためグラフ比較・本文出力の対象外です。');
+      if (lu !== 'pref') {
+        const ls = aggregateQuestion(filterQuestionRowsByUnit(lu, lt) || [], item);
+        lines.push(`- 左対象 回答状況: 回答あり ${ls.answered}人 (${percent(ls.answered, ls.denom).toFixed(1)}%) / 未回答 ${ls.missing}人`);
+      }
+      if (ru !== 'pref') {
+        const rs = aggregateQuestion(filterQuestionRowsByUnit(ru, rt) || [], item);
+        lines.push(`- 右対象 回答状況: 回答あり ${rs.answered}人 (${percent(rs.answered, rs.denom).toFixed(1)}%) / 未回答 ${rs.missing}人`);
+      }
+      lines.push('');
+    } else {
+      const choices = sortChoicesForQuestion(item.questionId, [...new Set([...leftSummary.choices, ...rightSummary.choices])]);
+      lines.push(`| 回答項目 | ${leftCol}人数 | ${leftCol}割合 | ${rightCol}人数 | ${rightCol}割合 | 差(右−左) |`);
+      lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
+      choices.forEach(v => {
+        const lc = leftSummary.counts[v] || 0;
+        const rc = rightSummary.counts[v] || 0;
+        const lp = percent(lc, questionRateDenom(leftSummary));
+        const rp = percent(rc, questionRateDenom(rightSummary));
+        lines.push(`| ${mdCell(getQuestionChoiceDisplay(item.questionId, v))} | ${lc}人 | ${lp.toFixed(1)}% | ${rc}人 | ${rp.toFixed(1)}% | ${formatSignedDiff(rp - lp)} |`);
+      });
+      lines.push('');
+    }
+
+    if (options.includeAllChoices) {
+      const selectQs = questionItems.filter(m => m.questionItemType !== '自由記述');
+      if (selectQs.length) {
+        lines.push(`### 全質問のサマリー比較一覧（選択式 全${selectQs.length}問）`);
+        lines.push(`| 問題番号 | 質問（表示名・質問文） | ${leftCol} 回答分布 | ${rightCol} 回答分布 | 主な差(右−左) |`);
+        lines.push('| --- | --- | --- | --- | --- |');
+        selectQs.forEach(m => {
+          const ls = getSummaryForCompare(lu, lt, m.questionId);
+          const rs = getSummaryForCompare(ru, rt, m.questionId);
+          const choices = sortChoicesForQuestion(m.questionId, [...new Set([...ls.choices, ...rs.choices])]);
+          const qPrompt = getQuestionPrompt(m.questionId);
+          const qLabel = `${mdCell(cleanText(m.displayName) || m.questionId)}${qPrompt ? '（' + mdCell(qPrompt) + '）' : ''}`;
+          const lDist = choices.map(v => `${mdCell(getQuestionChoiceDisplay(m.questionId, v))}:${percent(ls.counts[v] || 0, questionRateDenom(ls)).toFixed(1)}%`).join(' / ') || '-';
+          const rDist = choices.map(v => `${mdCell(getQuestionChoiceDisplay(m.questionId, v))}:${percent(rs.counts[v] || 0, questionRateDenom(rs)).toFixed(1)}%`).join(' / ') || '-';
+          const diffs = choices.map(v => {
+            const lp = percent(ls.counts[v] || 0, questionRateDenom(ls));
+            const rp = percent(rs.counts[v] || 0, questionRateDenom(rs));
+            return { label: getQuestionChoiceDisplay(m.questionId, v), diff: rp - lp };
+          }).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+          const topDiff = diffs.slice(0, 2).map(d => `${mdCell(d.label)} ${formatSignedDiff(d.diff)}`).join('、') || '-';
+          lines.push(`| ${mdCell(m.questionId)} | ${qLabel} | ${lDist} | ${rDist} | ${topDiff} |`);
+        });
+        lines.push('');
+      }
+    }
+
+    return {
+      ready: true,
+      contextLabel: `比較レポート（${leftName} vs ${rightName} / ${item.questionId}）`,
+      contextKeyExtra: `q-compare::${lu}::${lt}::${ru}::${rt}::${item.questionId}::${!!options.includeAllChoices}`,
+      count: minCount,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  function buildQuestionCrossAiData(options) {
+    if (!isCsvLoaded || !isMasterLoaded) {
+      return { ready: false, reason: 'not_loaded', contextLabel: 'クロス分析（未読み込み）', count: 0 };
+    }
+    if (typeof isCrossAnalysisReady !== 'function' || !isCrossAnalysisReady()) {
+      return { ready: false, reason: 'no_cross', contextLabel: 'クロス分析（追加教科CSV未読み込み）', count: 0 };
+    }
+    const sel = document.getElementById('step5QuestionSelect');
+    const qid = sel ? sel.value : '';
+    if (!qid) {
+      return { ready: false, reason: 'no_target', contextLabel: 'クロス分析（質問未選択）', count: 0 };
+    }
+    const x = typeof buildStep5Aggregation === 'function' ? buildStep5Aggregation(qid) : null;
+    if (!x) {
+      return { ready: false, reason: 'no_target', contextLabel: 'クロス分析（質問未選択）', count: 0 };
+    }
+
+    const wholeLabel = isSchoolRole() ? '学校全体' : '読み込んだCSV全体';
+    const c = x.correlation || {};
+    const corrText = c.value === null
+      ? `計算不可（${c.reason || '対象外'}）`
+      : `${c.value.toFixed(2)}`;
+
+    const validRows = (x.rows || []).filter(r => Number.isFinite(r.average));
+    const maxAvgRow = validRows.length ? validRows.reduce((a, b) => b.average > a.average ? b : a) : null;
+    const minAvgRow = validRows.length ? validRows.reduce((a, b) => b.average < a.average ? b : a) : null;
+
+    const lines = [
+      '### 基本情報',
+      `- 調査名: ${getSurveyTitle()}`,
+      `- レポート種別: 質問回答と教科得点のクロス分析（${wholeLabel}）`,
+      `- 対象教科: ${x.subjectName || '-'}（使用問題 ${subjectJoinStats?.questionCount ?? '-'}問 / 満点 ${subjectJoinStats?.maxScore ?? '-'}点）`,
+      `- 結合状況: 質問調査対象 ${x.totalSurvey.toLocaleString()}名 / 教科CSV結合・得点計算対象 ${x.totalJoined.toLocaleString()}名`,
+      `- 選択中の質問: ${x.question.questionId}（${mdCell(x.prompt)}）`,
+      `- スピアマン順位相関係数: ${corrText}（相関計算対象 ${c.n ?? 0}名 / 除外 ${c.excluded ?? 0}名：無回答 ${c.noAnswer ?? 0}名、回答スコア取得不可 ${c.noScore ?? 0}名、正答率なし ${c.noRate ?? 0}名）`
+    ];
+    if (maxAvgRow && minAvgRow && validRows.length >= 2) {
+      lines.push(`- 回答群間の平均得点率差: 最高「${mdCell(maxAvgRow.label)}」${maxAvgRow.average.toFixed(1)}% vs 最低「${mdCell(minAvgRow.label)}」${minAvgRow.average.toFixed(1)}%（差 ${(maxAvgRow.average - minAvgRow.average).toFixed(1)}pt）`);
+    }
+    if (x.totalJoined < 15) {
+      lines.push(`- ※留意事項: 得点計算対象者が${x.totalJoined}名と少人数のため、平均値や相関係数の解釈には十分ご注意ください。`);
+    }
+    lines.push('', `### 回答項目別の平均得点率（${x.question.questionId} × ${x.subjectName}）`);
+    lines.push('| 回答項目 | 質問回答者数 | 得点計算対象 | 対象外 | 平均得点率 |');
+    lines.push('| --- | ---: | ---: | ---: | ---: |');
+    (x.rows || []).forEach(r => {
+      lines.push(`| ${mdCell(r.label)} | ${r.respondents.toLocaleString()}人 | ${r.joined.toLocaleString()}人 | ${r.excluded.toLocaleString()}人 | ${r.average === null ? '－' : r.average.toFixed(1) + '%'} |`);
+    });
+    lines.push(`| 無回答 | ${x.unansweredAll.toLocaleString()}人 | ${x.unansweredJoined.toLocaleString()}人 | ${(x.unansweredAll - x.unansweredJoined).toLocaleString()}人 | － |`);
+    lines.push('');
+
+    if (options.includeAllChoices && typeof step5EligibleQuestions === 'function') {
+      const allQs = step5EligibleQuestions();
+      if (allQs.length) {
+        const summaries = allQs.map(qm => buildStep5Aggregation(qm.questionId)).filter(Boolean);
+        summaries.sort((a, b) => {
+          const av = a.correlation?.value;
+          const bv = b.correlation?.value;
+          if (av !== null && bv !== null) return Math.abs(bv) - Math.abs(av);
+          if (av !== null && bv === null) return -1;
+          if (av === null && bv !== null) return 1;
+          return 0;
+        });
+
+        lines.push(`### 全選択式質問と${x.subjectName}正答率の相関一覧（相関係数の絶対値順・全${summaries.length}問）`);
+        lines.push('| 問題番号 | 質問（質問文） | 相関係数(ρ) | 相関対象N | 最高正答率の回答群 | 最低正答率の回答群 | 群間差 |');
+        lines.push('| --- | --- | ---: | ---: | --- | --- | ---: |');
+        summaries.forEach(s => {
+          const sc = s.correlation?.value;
+          const vRows = (s.rows || []).filter(r => Number.isFinite(r.average));
+          const hi = vRows.length ? vRows.reduce((p, q) => q.average > p.average ? q : p) : null;
+          const lo = vRows.length ? vRows.reduce((p, q) => q.average < p.average ? q : p) : null;
+          const hiStr = hi ? `${mdCell(hi.label)}(${hi.average.toFixed(1)}%)` : '-';
+          const loStr = lo ? `${mdCell(lo.label)}(${lo.average.toFixed(1)}%)` : '-';
+          const gap = hi && lo && vRows.length >= 2 ? `${(hi.average - lo.average).toFixed(1)}pt` : '-';
+          lines.push(`| ${mdCell(s.question.questionId)} | ${mdCell(s.prompt)} | ${sc === null ? '計算不可' : sc.toFixed(2)} | ${s.correlation?.n ?? 0}人 | ${hiStr} | ${loStr} | ${gap} |`);
+        });
+        lines.push('');
+      }
+    }
+
+    return {
+      ready: true,
+      contextLabel: `クロス分析（${x.subjectName} / ${x.question.questionId}）`,
+      contextKeyExtra: `q-cross::${x.subjectName}::${x.question.questionId}::${x.totalJoined}::${!!options.includeAllChoices}`,
+      count: x.totalJoined,
+      hasChildren: false,
+      dataText: lines.join('\n').trim()
+    };
+  }
+
+  /* =========================================================
+     共通プロンプト組み立て・UI制御
+     ========================================================= */
+  function buildPromptText(cfg, tabCfg, preset, userComment, dataText) {
     if (preset && preset.dataOnly) {
       return dataText;
     }
-    const commonRulesText = (AI_PROMPT_CONFIG.commonRules || []).map(x => `- ${x}`).join('\n');
+    const commonRulesText = (cfg.commonRules || []).map(x => `- ${x}`).join('\n');
     const tabGuidanceText = (tabCfg.tabGuidance || []).map(x => `- ${x}`).join('\n');
     const presetBody = (preset?.instruction || []).join('\n');
     const trimmedComment = cleanText(userComment);
@@ -1027,8 +1567,8 @@
       ? `\n## 利用者からの追加コメント・評価の視点\n${trimmedComment}\n`
       : '';
 
-    return AI_PROMPT_CONFIG.template
-      .replace('{{ROLE}}', () => AI_PROMPT_CONFIG.role || '')
+    return cfg.template
+      .replace('{{ROLE}}', () => cfg.role || '')
       .replace('{{PRESET_BODY}}', () => presetBody)
       .replace('{{USER_COMMENT_BLOCK}}', () => userCommentBlock)
       .replace('{{COMMON_RULES}}', () => commonRulesText)
@@ -1065,8 +1605,9 @@
   function renderQuickCommentChips() {
     const wrap = document.getElementById('aiQuickCommentChips');
     if (!wrap) return;
+    const cfg = getActivePromptConfig();
     wrap.innerHTML = '';
-    (AI_PROMPT_CONFIG.quickComments || []).forEach(item => {
+    (cfg.quickComments || []).forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ai-chip-btn';
@@ -1100,30 +1641,80 @@
     const btn = document.getElementById('aiDrawerToggleBtn');
     const label = document.getElementById('aiDrawerToggleText');
     if (!btn || !label) return;
-    if (isRestrictedTab(tabId)) {
-      btn.hidden = true;
+    btn.hidden = false;
+
+    const disabledForTab = isTriggerDisabledTab(tabId);
+    btn.disabled = disabledForTab;
+    if (disabledForTab) {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.title = isRestrictedTab(tabId)
+        ? '個人情報保護のため個人分析系タブでは使用できません'
+        : 'レポート・分析タブを表示すると使用できます';
+      label.textContent = 'AI分析用プロンプト';
       return;
     }
-    btn.hidden = false;
+
+    btn.title = '';
     btn.classList.toggle('active', aiDrawerState.open);
     btn.setAttribute('aria-expanded', aiDrawerState.open ? 'true' : 'false');
-    if (tabCfg && tabCfg.supported && isCsvLoaded && isRosterLoaded && isMasterLoaded && analysisRows.length) {
+
+    const isReady = isQuestionModeActive()
+      ? (tabId === 'cross'
+        ? (typeof isCrossAnalysisReady === 'function' && isCrossAnalysisReady())
+        : (isCsvLoaded && isRosterLoaded && isMasterLoaded && analysisRows.length > 0))
+      : (isCsvLoaded && isRosterLoaded && isMasterLoaded && analysisRows.length > 0);
+
+    if (tabCfg && tabCfg.supported && isReady) {
       label.textContent = `AI分析用プロンプト（${tabCfg.tabLabel}）`;
     } else {
       label.textContent = 'AI分析用プロンプト';
     }
   }
 
+  function updateOptionCheckboxLabels(tabId) {
+    const childSpan = document.querySelector('#aiIncludeChildWrap span');
+    const allSpan = document.querySelector('#aiIncludeAllChoicesWrap span');
+    if (childSpan && !aiDrawerState.defaultIncludeChildLabel) {
+      aiDrawerState.defaultIncludeChildLabel = childSpan.textContent;
+    }
+    if (allSpan && !aiDrawerState.defaultIncludeAllChoicesLabel) {
+      aiDrawerState.defaultIncludeAllChoicesLabel = allSpan.textContent;
+    }
+
+    if (isQuestionModeActive()) {
+      if (childSpan) {
+        childSpan.textContent = tabId === 'region'
+          ? '配下対象別サマリーも含める（選択中質問の比較）'
+          : (aiDrawerState.defaultIncludeChildLabel || '配下対象サマリーを含める');
+      }
+      if (allSpan) {
+        allSpan.textContent = tabId === 'cross'
+          ? '全選択式質問と教科得点の相関一覧も含める'
+          : '全質問のサマリー一覧も含める（選択式質問の一覧）';
+      }
+    } else {
+      if (childSpan && aiDrawerState.defaultIncludeChildLabel) {
+        childSpan.textContent = aiDrawerState.defaultIncludeChildLabel;
+      }
+      if (allSpan && aiDrawerState.defaultIncludeAllChoicesLabel) {
+        allSpan.textContent = aiDrawerState.defaultIncludeAllChoicesLabel;
+      }
+    }
+  }
+
   function renderAiDrawer(forceRegenerate = false) {
     const tabId = getActiveTabId();
-    if (isRestrictedTab(tabId)) {
+    if (isTriggerDisabledTab(tabId)) {
       if (aiDrawerState.open) window.closeAiDrawer();
       updateTriggerButtonVisual(tabId, null);
       return;
     }
 
-    const tabCfg = (AI_PROMPT_CONFIG.tabs && AI_PROMPT_CONFIG.tabs[tabId]) || { tabLabel: tabId, supported: false };
+    const cfg = getActivePromptConfig();
+    const tabCfg = (cfg.tabs && cfg.tabs[tabId]) || { tabLabel: tabId, supported: false };
     updateTriggerButtonVisual(tabId, tabCfg);
+    updateOptionCheckboxLabels(tabId);
 
     const contextEl = document.getElementById('aiDrawerContextText');
     const anonBadge = document.getElementById('aiDrawerAnonBadge');
@@ -1155,7 +1746,7 @@
       if (includeAllChoicesWrap) includeAllChoicesWrap.style.display = 'none';
       if (noticeEl) {
         noticeEl.className = 'ai-drawer-notice';
-        noticeEl.textContent = 'B・C/D・Aファイルを読み込み、各レポート・分析タブを開くとAI分析用のプロンプトとデータを自動生成します。';
+        noticeEl.textContent = '必要なファイルを読み込み、各レポート・分析タブを開くとAI分析用のプロンプトとデータを自動生成します。';
       }
       if (outBox) outBox.value = '';
       aiDrawerState.lastGeneratedText = '';
@@ -1167,17 +1758,34 @@
 
     const options = { anonymize, includeChildren, includeAllChoices };
     let result;
-    if (tabId === 'overall') result = buildOverallAiData(options);
-    else if (tabId === 'region') result = buildRegionAiData(options);
-    else if (tabId === 'compare') result = buildCompareAiData(options);
-    else if (tabId === 'choiceAnalysis') result = buildChoiceAiData(options);
-    else result = buildTimeCrossAiData(options);
+    if (isQuestionModeActive()) {
+      if (tabId === 'overall') result = buildQuestionOverallAiData(options);
+      else if (tabId === 'region') result = buildQuestionRegionAiData(options);
+      else if (tabId === 'compare') result = buildQuestionCompareAiData(options);
+      else result = buildQuestionCrossAiData(options);
+    } else {
+      if (tabId === 'overall') result = buildOverallAiData(options);
+      else if (tabId === 'region') result = buildRegionAiData(options);
+      else if (tabId === 'compare') result = buildCompareAiData(options);
+      else if (tabId === 'choiceAnalysis') result = buildChoiceAiData(options);
+      else result = buildTimeCrossAiData(options);
+    }
 
     if (contextEl) contextEl.textContent = `現在表示中：${result.contextLabel}`;
-    if (includeChildWrap) includeChildWrap.style.display = (tabId === 'overall' || tabId === 'region') && result.hasChildren ? 'flex' : 'none';
-    if (includeAllChoicesWrap) includeAllChoicesWrap.style.display = tabId === 'choiceAnalysis' ? 'flex' : 'none';
+    if (includeChildWrap) {
+      const showChild = isQuestionModeActive()
+        ? (tabId === 'region' && result.hasChildren)
+        : ((tabId === 'overall' || tabId === 'region') && result.hasChildren);
+      includeChildWrap.style.display = showChild ? 'flex' : 'none';
+    }
+    if (includeAllChoicesWrap) {
+      const showAll = isQuestionModeActive()
+        ? (tabId === 'region' || tabId === 'compare' || tabId === 'cross')
+        : (tabId === 'choiceAnalysis');
+      includeAllChoicesWrap.style.display = showAll ? 'flex' : 'none';
+    }
 
-    const nextContextKey = `${tabId}::${result.contextKeyExtra || result.contextLabel}::${anonymize}::${includeChildren}::${includeAllChoices}::${preset ? preset.id : ''}`;
+    const nextContextKey = `${isQuestionModeActive() ? 'q' : 's'}::${tabId}::${result.contextKeyExtra || result.contextLabel}::${anonymize}::${includeChildren}::${includeAllChoices}::${preset ? preset.id : ''}`;
     const contextChanged = aiDrawerState.lastContextKey !== nextContextKey;
 
     if (!result.ready) {
@@ -1185,10 +1793,14 @@
         noticeEl.className = 'ai-drawer-notice warn';
         if (result.reason === 'invalid_bounds') {
           noticeEl.textContent = '滞在時間クロスの固定境界（秒）に不正な値があります。0以上の数値を小さい順に入力してください。';
+        } else if (result.reason === 'no_cross') {
+          noticeEl.textContent = '「ファイル読み込み」のオプション枠から追加の教科CSV（CまたはD）を読み込むと、クロス分析用のデータとプロンプトを自動生成します。';
         } else if (result.reason === 'no_target') {
-          noticeEl.textContent = '表示対象を選択すると、AI分析用のプロンプトとデータを自動生成します。';
+          noticeEl.textContent = '表示対象や質問項目を選択すると、AI分析用のプロンプトとデータを自動生成します。';
         } else {
-          noticeEl.textContent = '「ファイル読み込み」でB・C/D・Aの3ファイルを読み込むと、表示データとプロンプトを自動生成します。';
+          noticeEl.textContent = isQuestionModeActive()
+            ? '「ファイル読み込み」でB・E・Aの3ファイルを読み込むと、表示データとプロンプトを自動生成します。'
+            : '「ファイル読み込み」でB・C/D・Aの3ファイルを読み込むと、表示データとプロンプトを自動生成します。';
         }
       }
       if (outBox) outBox.value = '';
@@ -1200,7 +1812,7 @@
       return;
     }
 
-    const generated = buildPromptText(tabCfg, preset, commentBox ? commentBox.value : '', result.dataText);
+    const generated = buildPromptText(cfg, tabCfg, preset, commentBox ? commentBox.value : '', result.dataText);
     aiDrawerState.lastGeneratedText = generated;
 
     if (forceRegenerate || contextChanged || !aiDrawerState.isManuallyEdited) {
@@ -1255,7 +1867,8 @@
   };
 
   window.openAiDrawer = function() {
-    if (isRestrictedTab(getActiveTabId())) return;
+    const tabId = getActiveTabId();
+    if (isTriggerDisabledTab(tabId)) return;
     const drawer = document.getElementById('aiAnalysisDrawer');
     if (!drawer) return;
     aiDrawerState.open = true;
@@ -1271,7 +1884,8 @@
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
     const tabId = getActiveTabId();
-    updateTriggerButtonVisual(tabId, AI_PROMPT_CONFIG.tabs[tabId]);
+    const cfg = getActivePromptConfig();
+    updateTriggerButtonVisual(tabId, cfg.tabs ? cfg.tabs[tabId] : null);
   };
 
   window.toggleAiDrawer = function() {
