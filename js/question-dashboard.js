@@ -426,6 +426,7 @@ function updateQuestionDashboard() {
   if (isCsvLoaded && isRosterLoaded && isMasterLoaded && analysisRows.length && questionItems.length) {
     drawOverallDashboard();
     initializeDefaultReports();
+    if (typeof setupPersonalView === 'function') setupPersonalView();
   } else {
     resetDashboard();
   }
@@ -453,6 +454,7 @@ function resetQuestionDashboard() {
   if (hs) hs.textContent = '';
 
   if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
+  if (typeof resetPersonalView === 'function') resetPersonalView();
   if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 

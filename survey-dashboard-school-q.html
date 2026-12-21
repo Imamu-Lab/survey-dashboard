@@ -29,6 +29,7 @@
     <button class="tab-button" onclick="switchTab('overall')">全体レポート</button>
     <button class="tab-button" onclick="switchTab('region')">選択レポート</button>
     <button class="tab-button" onclick="switchTab('compare')">比較レポート</button>
+    <button class="tab-button" onclick="switchTab('personal')">個人回答</button>
     <button id="crossTabButton" class="tab-button cross-tab-button" onclick="switchTab('cross')" disabled aria-disabled="true" title="追加教科CSVの結合・得点計算が完了すると使用できます">クロス分析</button>
     <button id="maintenanceTabButton" class="tab-button" onclick="switchTab('status')" hidden>メンテナンス</button>
   </div>
@@ -41,7 +42,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div id="dashboardVersion" class="dashboard-version">質問調査 学校用ダッシュボード Ver_3.4.0</div>
+          <div id="dashboardVersion" class="dashboard-version">質問調査 学校用ダッシュボード Ver_3.4.1</div>
         </div>
         <p>画面の赤い「ここを読み込み」を、左から順に進めてください。質問調査CSVはEのファイルです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -423,6 +424,60 @@
     </div>
   </div>
 
+<!-- ========================================================================
+       タブ：個人回答（学校用）
+       ======================================================================== -->
+  <div id="personal" class="view-section">
+    <div class="control-panel">
+      <div>
+        <label for="personalGroupSelect">クラス：</label>
+        <select id="personalGroupSelect" onchange="updatePersonalStudentSelect()" disabled>
+          <option value="">-- クラスを選択 --</option>
+        </select>
+      </div>
+      <div class="student-select-controls">
+        <label for="studentSelect">生徒：</label>
+        <select id="studentSelect" onchange="handlePersonalStudentChange()" disabled>
+          <option value="">-- 先にクラスを選択 --</option>
+        </select>
+        <button type="button" id="prevStudentButton" class="student-nav-button" onclick="movePersonalStudent(-1)" disabled>前の生徒へ</button>
+        <button type="button" id="nextStudentButton" class="student-nav-button" onclick="movePersonalStudent(1)" disabled>次の生徒へ</button>
+      </div>
+    </div>
+
+    <div class="scrollable-view">
+      <div class="school-personal-head">
+        <div class="card">
+          <h3>表示中の生徒</h3>
+          <div class="number" id="personalStudentName" style="font-size:22px">-</div>
+          <div class="small-note" id="personalStudentMeta">3ファイルを読み込むと表示されます。</div>
+        </div>
+        <div class="table-panel">
+          <h3>全質問の本人回答一覧</h3>
+          <div class="small-note">選択肢型は選択肢マスタの表示値に変換し、複数選択は複数の回答項目を表示します。自由記述は入力内容を表示します。</div>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-wrap" style="max-height:none">
+          <table class="data-table personal-answer-table">
+            <thead>
+              <tr>
+                <th style="width:65%">質問</th>
+                <th style="width:35%">本人の回答</th>
+              </tr>
+            </thead>
+            <tbody id="personalAnswerBody">
+              <tr>
+                <td colspan="2">3ファイルを読み込むと表示されます。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================================================
        タブ6：メンテナンス
        ======================================================================== -->
@@ -566,6 +621,7 @@
   <script src="./js/question-loader.js"></script>
   <script src="./js/question-dashboard.js"></script>
   <script src="./js/question-cross.js"></script>
+  <script src="./js/question-personal.js"></script>
   <script src="./js/question-print.js"></script>
 
 <!-- 起動 -->

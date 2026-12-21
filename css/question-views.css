@@ -1086,3 +1086,62 @@
   min-width: 0;
   max-width: 100%;
 }
+
+/* =========================================================
+   8. 学校用（school-q）：個人回答タブ
+   ========================================================= */
+.school-personal-head {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  gap: 15px;
+  min-height: 120px;
+  flex-shrink: 0;
+}
+
+.student-select-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.student-nav-button {
+  background: #5d6d7e;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.student-nav-button:disabled {
+  background: #d5d8dc;
+  color: #909497;
+  cursor: not-allowed;
+}
+
+.personal-answer-table td {
+  white-space: normal;
+  line-height: 1.55;
+}
+
+.personal-answer-text {
+  font-weight: bold;
+  color: #2c3e50;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.personal-empty {
+  color: #7f8c8d;
+  font-weight: normal;
+}
+
+@media (max-width: 760px) {
+  .school-personal-head {
+    grid-template-columns: 1fr;
+  }
+}
