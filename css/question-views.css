@@ -1060,3 +1060,29 @@
   height: 150px;
   min-height: 130px;
 }
+
+/* =========================================================
+   7. 選択レポート コントロールパネル（2行レイアウト）
+      1行目：集計単位・対象・印刷ボタン×2（均等配置）
+      2行目：質問（単独行・横幅いっぱい）
+   ========================================================= */
+.region-control-panel {
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.region-control-panel > .region-question-row {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.region-control-panel > .region-question-row label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.region-control-panel > .region-question-row select {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+}

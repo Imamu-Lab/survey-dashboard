@@ -168,7 +168,7 @@
        タブ3：選択レポート
        ======================================================================== -->
   <div id="region" class="view-section">
-    <div class="control-panel">
+    <div class="control-panel region-control-panel">
       <div>
         <label for="regionUnitSelect">集計単位：</label>
         <select id="regionUnitSelect" onchange="handleRegionUnitChange()">
@@ -184,14 +184,14 @@
           <option value="">-- 選択してください --</option>
         </select>
       </div>
-      <div>
+      <button class="action-button" onclick="openRegionPrintPreviewCurrentQuestion()">印刷用ページ（選択中の質問）を表示</button>
+      <button class="action-button" onclick="openRegionPrintPreviewAllQuestions()">印刷用ページ（全質問）を表示</button>
+      <div class="region-question-row">
         <label for="regionQuestionSelect">質問：</label>
         <select id="regionQuestionSelect" onchange="handleRegionQuestionChange()">
           <option value="">-- 質問を選択 --</option>
         </select>
       </div>
-      <button class="action-button" onclick="openRegionPrintPreviewCurrentQuestion()">印刷用ページ（選択中の質問）を表示</button>
-      <button class="action-button" onclick="openRegionPrintPreviewAllQuestions()">印刷用ページ（全質問）を表示</button>
     </div>
 
     <div class="scrollable-view">
