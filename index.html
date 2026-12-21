@@ -79,7 +79,7 @@
 <body>
 <main class="page">
   <header class="hero">
-    <div class="hero-badge">Ver_3.1.0 統合版対応ハブ</div>
+    <div class="hero-badge">Ver_3.4.1 統合版対応ハブ</div>
     <h1>学力調査・質問調査ダッシュボード</h1>
     <p>学校用・教育委員会用それぞれの教科調査／質問調査ダッシュボードへの入口です。</p>
   </header>
@@ -95,12 +95,12 @@
       <div class="dashboard-stack">
         <article class="dashboard-card">
           <div class="type">教科調査（Ver_3.1.0）</div><h4>学校用 教科調査ダッシュボード</h4>
-          <p>学校全体・クラス・個人の調査結果を分析できます。全体・選択・比較分析、選択肢・解答類型分析、滞在時間分析、個人レポートに対応しています。さらに、オプション機能としてクラス別ドットプロットやS-P表も利用できます。</p>
+          <p>学校全体・クラス・個人の調査結果を分析できます。全体・選択・比較分析、選択肢・解答類型分析、滞在時間分析、個人レポート、AI分析用プロンプト作成に対応しています。さらに、オプション機能としてクラス別ドットプロットやS-P表も利用できます。</p>
           <a class="button" href="./survey-dashboard-school.html">学校用・教科調査を開く</a>
         </article>
         <article class="dashboard-card questionnaire">
-          <div class="type">質問調査</div><h4>学校用 質問調査ダッシュボード</h4>
-          <p>学校全体と県全体の回答分布、クラスごとの回答傾向、生徒一人ひとりの回答内容を確認します。全質問の印刷にも対応します。</p>
+          <div class="type">質問調査（Ver_3.4.1）</div><h4>学校用 質問調査ダッシュボード</h4>
+          <p>学校全体と県全体の回答分布、学校・クラス単位での選択・比較レポート、生徒一人ひとりの個人回答確認、単問・全問印刷に対応しています。生徒別回答一覧（1人1行）のExcelコピー出力、追加教科CSVによるクロス分析（オプション）、AI分析用プロンプト作成も利用できます。</p>
           <a class="button" href="./survey-dashboard-school-q.html">学校用・質問調査を開く</a>
         </article>
       </div>
@@ -111,12 +111,12 @@
       <div class="dashboard-stack">
         <article class="dashboard-card">
           <div class="type">教科調査（Ver_3.1.0）</div><h4>教育委員会用 教科調査ダッシュボード</h4>
-          <p>教育事務所、市町村教育委員会、学校などの単位で教科調査結果を集計・比較します。</p>
+          <p>教育事務所、市町村教育委員会、学校などの単位で教科調査結果を集計・比較します。全体・選択・比較分析、選択肢・解答類型分析、滞在時間クロス、AI分析用プロンプト作成に対応しています。</p>
           <a class="button" href="./survey-dashboard-admin.html">教育委員会用・教科調査を開く</a>
         </article>
         <article class="dashboard-card questionnaire">
-          <div class="type">質問調査</div><h4>教育委員会用 質問調査ダッシュボード</h4>
-          <p>質問項目別の回答分布を、県全体、教育事務所、市町村教育委員会、学校などの単位で集計・比較し、印刷できます。</p>
+          <div class="type">質問調査（Ver_3.4.1）</div><h4>教育委員会用 質問調査ダッシュボード</h4>
+          <p>質問項目別の回答分布を、県全体、教育事務所、市町村教育委員会、学校などの単位で集計・比較し、単問・全問印刷できます。横置きExcelコピー出力、追加教科CSVによるクロス分析（オプション）、AI分析用プロンプト作成にも対応しています。</p>
           <a class="button" href="./survey-dashboard-admin-q.html">教育委員会用・質問調査を開く</a>
         </article>
       </div>
@@ -175,11 +175,11 @@
   <div class="section-heading"><h2>推奨する読み込み順</h2><span>各ダッシュボード内の赤い案内に従ってください。</span></div>
   <section class="guide-panel">
     <div><h3>教科調査ダッシュボード</h3><ol><li>Bのファイルを読み込む</li><li>対象教科を確認する</li><li>CまたはDのファイルを読み込む</li><li>Aのファイルを読み込む</li></ol><p class="guide-note">現在のサンプルでは、教科データはCのファイルを使用します。</p></div>
-    <div><h3>質問調査ダッシュボード</h3><ol><li>Bのファイルを読み込む</li><li>Eのファイルを読み込む</li><li>Aのファイルを読み込む</li></ol><p class="guide-note">現在の一体型サンプルでは、質問調査用ダッシュボードのE読み込み欄にもCのサンプルCSVを指定してください。</p></div>
+    <div><h3>質問調査ダッシュボード</h3><ol><li>Bのファイルを読み込む</li><li>Eのファイルを読み込む</li><li>Aのファイルを読み込む</li><li>（任意）クロス分析を行う場合のみ、CまたはDの追加教科CSVを読み込む</li></ol><p class="guide-note">現在の一体型サンプルでは、質問調査用ダッシュボードのE読み込み欄にもCのサンプルCSVを指定してください。</p></div>
   </section>
 
   <section class="privacy-note"><strong>ファイル処理について：</strong> 各ダッシュボードで選択したExcel・CSVは、現在の実装ではブラウザ内で読み取り・集計されます。</section>
-  <footer><p>Survey Dashboard Development Hub - Ver_3.1.0</p></footer>
+  <footer><p>Survey Dashboard Development Hub - Ver_3.4.1</p></footer>
 </main>
 </body>
 </html>
