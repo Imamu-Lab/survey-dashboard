@@ -164,7 +164,7 @@ function populateQuestionSelects() {
 function populateRegionTargetSelect(selectFirstIfNeeded = true) {
   const sel = document.getElementById('regionTargetSelect');
   if (!sel) return;
-  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'class' : 'office');
+  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'school' : 'office');
   const previous = sel.value;
   if (unit === 'pref') {
     sel.innerHTML = '<option value="pref">県全体</option>';
@@ -237,7 +237,7 @@ function ensureRegionQuestionSelected() {
 
 function ensureRegionAutoReport() {
   if (!isCsvLoaded || !isRosterLoaded || !isMasterLoaded || !questionItems.length) return;
-  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'class' : 'office');
+  const unit = document.getElementById('regionUnitSelect')?.value || (isSchoolRole() ? 'school' : 'office');
   const target = document.getElementById('regionTargetSelect')?.value || '';
   const qid = ensureRegionQuestionSelected();
   if (!qid) return;
@@ -357,7 +357,7 @@ function initializeQuestionDefaultReports() {
   updateQuestionOfficeUnitAvailability();
   const first = questionItems[0].questionId;
   const defaultLocalUnit = isSchoolRole()
-    ? (isClassUnitAvailable() ? 'class' : 'school')
+    ? 'school'
     : (isSingleMunicipalityScope() ? 'municipality' : 'office');
 
   const ru = document.getElementById('regionUnitSelect');
