@@ -165,9 +165,32 @@ function resetTimeBoxAxisMax() {
   renderTimeCross();
 }
 
+function updateTimeQuestionNavButtons() {
+  const sel = document.getElementById('timeQuestionSelect');
+  const prevBtn = document.getElementById('prevTimeQuestionButton');
+  const nextBtn = document.getElementById('nextTimeQuestionButton');
+  if (!prevBtn && !nextBtn) return;
+  const validValues = sel ? [...sel.options].filter(o => o.value !== '').map(o => o.value) : [];
+  const idx = sel ? validValues.indexOf(sel.value) : -1;
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) nextBtn.disabled = idx < 0 || idx >= validValues.length - 1;
+}
+
+function moveTimeQuestion(delta) {
+  const sel = document.getElementById('timeQuestionSelect');
+  if (!sel) return;
+  const validValues = [...sel.options].filter(o => o.value !== '').map(o => o.value);
+  const idx = validValues.indexOf(sel.value);
+  const nextIdx = idx + delta;
+  if (idx < 0 || nextIdx < 0 || nextIdx >= validValues.length) return;
+  sel.value = validValues[nextIdx];
+  renderTimeCross();
+}
+
 function renderTimeCross() {
   populateTimeQuestions();
   populateTimeTargets();
+  updateTimeQuestionNavButtons();
   const err = document.getElementById('timeCrossError');
   const m = questionMasterList.find(x => x.questionId === document.getElementById('timeQuestionSelect')?.value);
   const rows = timeRows();

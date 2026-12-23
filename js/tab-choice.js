@@ -205,8 +205,31 @@ function handleChoiceTargetChange() {
   renderChoiceAnalysis();
 }
 
+function updateChoiceQuestionNavButtons() {
+  const sel = document.getElementById('choiceQuestionSelect');
+  const prevBtn = document.getElementById('prevChoiceQuestionButton');
+  const nextBtn = document.getElementById('nextChoiceQuestionButton');
+  if (!prevBtn && !nextBtn) return;
+  const validValues = sel ? [...sel.options].filter(o => o.value !== '').map(o => o.value) : [];
+  const idx = sel ? validValues.indexOf(sel.value) : -1;
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) nextBtn.disabled = idx < 0 || idx >= validValues.length - 1;
+}
+
+function moveChoiceQuestion(delta) {
+  const sel = document.getElementById('choiceQuestionSelect');
+  if (!sel) return;
+  const validValues = [...sel.options].filter(o => o.value !== '').map(o => o.value);
+  const idx = validValues.indexOf(sel.value);
+  const nextIdx = idx + delta;
+  if (idx < 0 || nextIdx < 0 || nextIdx >= validValues.length) return;
+  sel.value = validValues[nextIdx];
+  renderChoiceAnalysis();
+}
+
 function renderChoiceAnalysis() {
   populateChoiceQuestionSelect();
+  updateChoiceQuestionNavButtons();
   const unit = document.getElementById('choiceUnitSelect')?.value || 'csv-all';
   const target = document.getElementById('choiceTargetSelect')?.value || '';
   const qid = document.getElementById('choiceQuestionSelect')?.value || '';

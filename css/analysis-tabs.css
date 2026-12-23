@@ -389,3 +389,40 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   3. 問題遷移ナビゲーションボタン（選択肢分析・滞在時間クロス共用）
+   ========================================================= */
+.time-controls > .question-nav-controls {
+  min-width: auto;
+  align-self: end;
+}
+
+.question-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.question-nav-button {
+  background: #5d6d7e;
+  color: #fff;
+  border: none;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.question-nav-button:hover:not(:disabled) {
+  background: #4a5968;
+}
+
+.question-nav-button:disabled {
+  background: #d5d8dc;
+  color: #909497;
+  cursor: not-allowed;
+}

@@ -39,7 +39,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div class="dashboard-version">ダッシュボードバージョン Ver_3.1.0</div>
+          <div class="dashboard-version">ダッシュボードバージョン Ver_3.4.2</div>
         </div>
         <p>画面の赤い「ここを読み込み」または「ここを確認」を、左から順に進めてください。A・B・C・Dは、ファイル名に含まれる呼び方です。教科1はC、教科2はDです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -393,6 +393,10 @@
           <option value="csv-all">読み込んだCSV全体</option>
         </select>
       </div>
+      <div class="question-nav-controls">
+        <button type="button" id="prevChoiceQuestionButton" class="question-nav-button" onclick="moveChoiceQuestion(-1)" disabled>←前の問題へ</button>
+        <button type="button" id="nextChoiceQuestionButton" class="question-nav-button" onclick="moveChoiceQuestion(1)" disabled>次の問題へ→</button>
+      </div>
       <div>
         <label for="choiceQuestionSelect">問題：</label>
         <select id="choiceQuestionSelect" onchange="renderChoiceAnalysis()">
@@ -490,6 +494,10 @@
         <select id="timeTargetSelect" onchange="renderTimeCross()">
           <option value="csv-all">読み込んだCSV全体</option>
         </select>
+      </div>
+      <div class="question-nav-controls">
+        <button type="button" id="prevTimeQuestionButton" class="question-nav-button" onclick="moveTimeQuestion(-1)" disabled>←前の問題へ</button>
+        <button type="button" id="nextTimeQuestionButton" class="question-nav-button" onclick="moveTimeQuestion(1)" disabled>次の問題へ→</button>
       </div>
       <div>
         <label for="timeQuestionSelect">問題：</label>

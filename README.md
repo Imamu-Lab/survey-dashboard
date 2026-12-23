@@ -109,6 +109,15 @@ dashboard/
 
 ## 5. 変更履歴
 
+### Ver_3.4.2
+- **教科調査版（`admin` / `school`）の分析タブへ問題遷移ボタンを追加**
+  - `survey-dashboard-admin.html` / `survey-dashboard-school.html` の「選択肢・解答類型分析」タブおよび「滞在時間クロス」タブにおいて、対象選択リストと問題選択リストの間に「←前の問題へ」「次の問題へ→」ボタンを追加。
+  - `js/tab-choice.js` に `updateChoiceQuestionNavButtons()` / `moveChoiceQuestion()`、`js/tab-time.js` に `updateTimeQuestionNavButtons()` / `moveTimeQuestion()` を追加。
+  - ボタン操作時に問題プルダウンの選択表示・集計・グラフ・出力テキストに加え、既存のフック経由でAI分析用プロンプトドロワーも自動連動して切り替わるよう実装。
+  - 問題が0件・1件の場合や先頭／最終問題を表示中の場合は、該当ボタンを自動で無効化（`disabled`）。ボタン未配置でもエラーが出ないガード付き。
+  - `css/analysis-tabs.css` に共通ボタンスタイル（`.question-nav-controls` / `.question-nav-button`）を追記し、両タブのコントロールパネルは均等配置に統一。
+  - `survey-dashboard-admin.html` / `survey-dashboard-school.html` の画面内バージョン表記を `Ver_3.4.2` に更新。
+
 ### Ver_3.4.1
 - **質問調査・学校用ダッシュボード（`survey-dashboard-school-q.html`）の「個人回答」タブ復活・モジュール分離**
   - リファクタリング時に欠落していた「個人回答」タブを、`school-q` 専用モジュール `js/question-personal.js` として新規分離のうえ復活。
