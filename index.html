@@ -43,6 +43,11 @@
     .button{display:block;padding:11px 14px;border-radius:8px;color:#fff;background:var(--blue);text-align:center;text-decoration:none;font-weight:700;transition:transform .15s ease,background .15s ease}
     .button:hover,.button:focus-visible{background:var(--blue-dark);transform:translateY(-1px)}
     .questionnaire .button{background:var(--orange)}.questionnaire .button:hover,.questionnaire .button:focus-visible{background:var(--orange-dark)}
+    .audience-grid.awareness-grid{align-items:stretch}
+    .dashboard-card.awareness{border-top-color:#0f766e;box-shadow:var(--shadow)}
+    .dashboard-card.awareness .type{background:#e6f6f4;color:#115e59}
+    .awareness .button{background:#0f766e}
+    .awareness .button:hover,.awareness .button:focus-visible{background:#115e59}
     .deprecated-button{background:#94a3b8!important}.deprecated-button:hover{background:#64748b!important}
     .download-panel,.guide-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
     .download-panel{padding:20px}.download-note{margin:0 0 14px;color:var(--muted);font-size:13px}
@@ -121,6 +126,20 @@
         </article>
       </div>
     </section>
+  </section>
+
+  <div class="section-heading"><h2>高校意識調査ダッシュボード</h2><span>校種が異なる別プロジェクト（開発中・外部リポジトリ）です。</span></div>
+  <section class="audience-grid awareness-grid" aria-label="高校意識調査ダッシュボード一覧">
+    <article class="dashboard-card awareness">
+      <div class="type">高校意識調査（Ver_0.1.0・開発中）</div><h4>学校用 高校意識調査ダッシュボード</h4>
+      <p>Microsoft Forms出力の意識調査Excelと配布用共通マスタ（M）を読み込み、県全体・区分別確定値との比較、クラス別・1/2年比較、2問クロス分析、自由記述一覧、AI分析プロンプト生成を行います。完全オフライン動作対応。</p>
+      <a class="button" href="https://imamu-lab.github.io/awareness-dashboard/awareness-dashboard-school.html" target="_blank" rel="noopener noreferrer">学校用・高校意識調査を開く</a>
+    </article>
+    <article class="dashboard-card awareness">
+      <div class="type">高校意識調査（Ver_0.1.0・開発中）</div><h4>教育委員会用 高校意識調査ダッシュボード</h4>
+      <p>共通マスタ（M）と集約したForms出力Excelを読み込み、全体・地域・学校種・学校別の分析、任意2対象・1/2年・過年度比較、2問クロス・相関分析を行います。確定値入り学校配布用マスタExcelの出力にも対応します。</p>
+      <a class="button" href="https://imamu-lab.github.io/awareness-dashboard/awareness-dashboard-admin.html" target="_blank" rel="noopener noreferrer">教育委員会用・高校意識調査を開く</a>
+    </article>
   </section>
 
   <div class="section-heading"><h2>事務局作業用ツール</h2><span>データ準備・分析用のツールです。</span></div>
