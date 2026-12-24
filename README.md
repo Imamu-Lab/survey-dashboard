@@ -1,4 +1,4 @@
-# 学力調査・質問調査 ダッシュボード システム（Ver_3.4.1 統合版）
+# 学力調査・質問調査 ダッシュボード システム（Ver_4.0.0 統合版）
 
 ## 1. プロジェクト概要と動作環境
 共通マスタExcel（B）・解答CSV（C/D）・質問調査CSV（E）・名簿・答案番号Excel（A）をブラウザ上で読み込み、集計・可視化・印刷プレビュー・データ出力・AI分析プロンプト生成を行う、ビルド不要の Vanilla HTML / CSS / JavaScript ダッシュボードシステムです。
@@ -7,6 +7,8 @@
 - **2軸ロール設計（`window.DASHBOARD_ROLE`）**:
   - 立場：`admin`（教育委員会・管理用） / `school`（学校用）
   - 調査種別：教科調査（`admin`, `school`） / 質問調査（`admin-q`, `school-q`）
+- **体験版（デモモード）搭載（全4ツール共通）**:
+  - 実ファイル不要・オフライン完結で架空データ（小学校前提）による段階的読み込み演出・全タブ体験が可能。ヘッダーに赤色「体験版」バッジを表示し、実データ誤認を防止。
 
 ### 提供ツール一覧
 1. **`survey-dashboard-admin.html`（教科調査・教育委員会向け 統合分析ダッシュボード / `ROLE: 'admin'`）**
@@ -73,6 +75,9 @@ dashboard/
 └── js/                               # JavaScript群
     ├── state-utils.js                # [共用] ロール/モード2軸判定・共有変数・数式/共通ユーティリティ
     ├── data-loader.js                # [共用] 設定/学校コード/名簿読込・CSV解析・入口委譲
+         ├── demo-mode.js                  # [全共用] 体験版（デモモード）切替・段階演出・赤バッジ・通常読込ガード・状態初期化
+         ├── demo-data-subject.js          # [教科共用] 教科調査版（admin / school）架空サンプルデータ生成
+         ├── demo-data-question.js         # [質問共用] 質問調査版（admin-q / school-q）架空サンプルデータ・クロス分析データ生成
     ├── ui-panels.js                  # [共用] 3/4ステップガイドUI・タブ切替・Advanced切替・AIボタン無効化連動
     ├── export.js                     # [共用] 共通コピー関数(copyTextareaToClipboard)・教科データ出力
     ├── charts-dashboard.js           # [教科共用] グラフ共通・箱ひげ図・全体/選択/比較描画
@@ -109,63 +114,17 @@ dashboard/
 
 ## 5. 変更履歴
 
-### Ver_3.4.2
-- **教科調査版（`admin` / `school`）の分析タブへ問題遷移ボタンを追加**
-  - `survey-dashboard-admin.html` / `survey-dashboard-school.html` の「選択肢・解答類型分析」タブおよび「滞在時間クロス」タブにおいて、対象選択リストと問題選択リストの間に「←前の問題へ」「次の問題へ→」ボタンを追加。
-  - `js/tab-choice.js` に `updateChoiceQuestionNavButtons()` / `moveChoiceQuestion()`、`js/tab-time.js` に `updateTimeQuestionNavButtons()` / `moveTimeQuestion()` を追加。
-  - ボタン操作時に問題プルダウンの選択表示・集計・グラフ・出力テキストに加え、既存のフック経由でAI分析用プロンプトドロワーも自動連動して切り替わるよう実装。
-  - 問題が0件・1件の場合や先頭／最終問題を表示中の場合は、該当ボタンを自動で無効化（`disabled`）。ボタン未配置でもエラーが出ないガード付き。
-  - `css/analysis-tabs.css` に共通ボタンスタイル（`.question-nav-controls` / `.question-nav-button`）を追記し、両タブのコントロールパネルは均等配置に統一。
-  - `survey-dashboard-admin.html` / `survey-dashboard-school.html` の画面内バージョン表記を `Ver_3.4.2` に更新。
+### Ver_4.0.0
+- **全4ツールへの「体験版（デモモード）」実装**
+  - `js/demo-mode.js`（全4ツール共用）、`js/demo-data-subject.js`（教科調査用）、`js/demo-data-question.js`（質問調査用）を新設し、実ファイルを用意せずに全機能（全体・選択・比較・選択肢/解答類型・滞在時間・個人レポート・ドットプロット・S-P表・個人回答・クロス分析・印刷・AI分析プロンプト）を体験できるデモモードを実装。
+  - ファイル読み込み画面最下部の「体験版に切り替える」チェックボックスで起動し、各ステップが順次読み込み完了（緑色）へ切り替わる約4秒の演出を搭載（演出中のキャンセル・タイマー破棄対応）。
+  - 体験版稼働中はヘッダー右上のAIボタン左側に赤色基調の「体験版」バッジ（`#demoModeBadge`）を常時表示し、調査名にも「【体験版】」を付与して実データとの誤認を防止。
+  - 体験版解除時、通常稼働中からの体験版切替時、および体験版稼働中の実ファイル選択／ドロップ時（`data-loader.js` / `question-cross.js` にガード組み込み）に確認ダイアログを表示し、データを完全初期化して安全に切り替えられるよう制御。
+  - サンプルデータは完全オリジナルの架空データ（小学校前提・学校コード `990001`〜`990008`・`A小学校`〜`H小学校`・生徒名 `生徒1-01` 形式・固定シード乱数）で構成し、委員会版（8校240名）と学校版（`A小学校` 3クラス45名）で整合性を統一。質問調査版の体験版ではクロス分析用の追加教科データも自動結合済み。
+  - `js/question-cross.js` に `clearSubjectCsvState()` を追加し、解除ボタン・体験版リセットの共通化を実施。
+  - `js/state-utils.js`、`index.html`、および全4ツールのバージョン表記を `Ver_4.0.0` へ同期更新。
 
-### Ver_3.4.1
-- **質問調査・学校用ダッシュボード（`survey-dashboard-school-q.html`）の「個人回答」タブ復活・モジュール分離**
-  - リファクタリング時に欠落していた「個人回答」タブを、`school-q` 専用モジュール `js/question-personal.js` として新規分離のうえ復活。
-  - 既存の共通関数（`naturalGroupCompare` / `formatGroupLabel` / `getQuestionChoiceDisplay` 等）を流用し、クラス情報なし・氏名なし名簿でもエラーなく動作するフォールバックを実装。
-  - タブ構成を「比較レポート → 個人回答 → クロス分析（オプション）→ メンテナンス」の順に整理。
-  - 個人情報保護のため、`personal` タブ表示中は既存の `isPersonalRestrictedTab()` によりAI分析ボタンを自動無効化（ドロワー表示時は自動閉じ）。
-  - `js/question-dashboard.js` に再集計・リセット時の連携フック（`setupPersonalView` / `resetPersonalView`）を追加し、`css/question-views.css` に個人回答タブ用スタイルを追記。
-- **選択レポートUIの軽微な調整（`school-q` / `admin-q`）**
-  - `school-q` 選択レポートの集計単位初期値を「クラス」から「学校」へ変更。
-  - `school-q` / `admin-q` 選択レポートのコントロールパネルを2行レイアウト化（1行目：集計単位・対象・印刷ボタン×2、2行目：質問プルダウンを単独行・横幅いっぱい）。
-  
-### Ver_3.4.0
-- **質問調査版（`admin-q` / `school-q`）への AI分析プロンプト機能統合**
-  - `ai-prompt-config.js` に質問調査専用設定 `AI_QUESTION_PROMPT_CONFIG` を追加（全体・選択・比較・クロス分析の各タブ用テンプレート、自由記述本文非出力ルール、相関解釈ガイド等）。
-  - `ai-drawer.js` を拡張し、質問調査版の4タブ（`overall` / `region` / `compare` / `cross`）向けデータビルダーを実装。
-    - 個人情報保護のため、自由記述項目は回答あり／未回答の人数と割合のみ出力（本文は非出力）。
-    - 選択レポート／比較レポートでは、選択中1問の詳細分布に加えてオプションで「配下対象別サマリー」「全質問のサマリー一覧」の出力に対応。
-    - クロス分析では、選択中1問の回答別平均得点率・スピアマン順位相関係数に加えて、オプションで「全選択式質問と教科得点の相関一覧（`|ρ|` 降順）」の出力に対応。
-  - `survey-dashboard-admin-q.html` / `survey-dashboard-school-q.html` にAI分析ライトドロワーと連動フックを組み込み。
-- **全4ツールでのAI分析ボタン無効化（disabled）仕様の完全統一**
-  - 全4ツール（`admin` / `school` / `admin-q` / `school-q`）共通で、ヘッダー右上のAI分析ボタン（`#aiDrawerToggleBtn`）の表示位置を固定。
-  - 「ファイル読み込み」「メンテナンス」、および学校版の個人分析系タブ（「個人レポート」「クラス別ドットプロット」「S-P表」）表示時は一貫してボタンを自動無効化（`disabled`、グレーアウト表示、ツールチップによる理由案内、ドロワー表示時は自動閉じ）するように `ui-panels.js` / `ai-drawer.js` / `ai-drawer.css` を統一。
-
-### Ver_3.3.0
-- **質問調査・学校用ダッシュボード（`survey-dashboard-school-q.html`）の新設**
-  - `DASHBOARD_ROLE = 'school-q'` として、クラス単位・学校単位での集計、選択レポート・比較レポート・単問／全問A4横印刷に対応。
-  - 全体レポートに **「生徒別回答一覧（1人1行）・エクセルへのコピー用データ出力」** を実装。
-    - クラス順・出席番号順にソートしてTSV出力（`氏名列を含める` チェックボックスによるON/OFF切替対応、氏名なし名簿時は自動無効化）。
-    - 選択肢は表示値で出力（複数選択は `；` 区切り）、自由記述は改行・タブを半角スペースに置換してExcel貼り付け時の行ズレを防止。
-    - オプションの追加教科CSV（C/D）結合時は、末尾に `[教科名]_得点`, `[教科名]_満点`, `[教科名]_正答率(%)` を自動出力。
-- **質問調査・共通モジュールの学校ロール拡張**
-  - `question-loader.js`: 名簿の出席番号・氏名を保持し、`isSchoolRole()` 時の集計単位（`class` / `school` / `pref`）制御とフィルタを追加。
-  - `question-dashboard.js`: クラス単位の表示・比較・初期表示、1人1行TSV生成、メンテナンス画面のクラス・氏名情報表示を追加。
-  - `question-print.js`: クラス単位の印刷見出し表示に対応。
-  - `question-cross.js` / `ui-panels.js` / `question-views.css`: 教科CSV追加・解除時の1人1行出力連動、メンテナンス画面のクラス数表示、1人1行UIスタイルを追加。
-
-### Ver_3.2.0
-- **質問調査版ダッシュボード（`survey-dashboard-admin-q.html`）のモジュール分離・統合**
-  - 単一HTML内に記述されていたCSS/JSを外部ファイル（`css/question-views.css`, `js/question-loader.js`, `js/question-dashboard.js`, `js/question-cross.js`, `js/question-print.js`）へ分割。
-  - `survey-dashboard-admin-q.html` の可読性向上（HTML/CSS/JSおよび印刷テンプレートの整形）を実施。
-- **共通基盤の4ロール・2軸対応（`admin` / `school` × `教科` / `質問`）**
-  - `state-utils.js` に `isQuestionMode()` / `isSubjectMode()` を追加し、`isSchoolRole()` / `isAdminRole()` と合わせて2軸判定へ拡張。`normalizeQuestionId()`（`S`/`Q` 自動切替）や `getSurveyTitle()` を統合。
-  - `file-load.css` に3ステップ読み込み用クラス（`.flow-3step`）を追加。
-  - `data-loader.js` の設定シート読込（`教科1問題マスタシート` 等）・学校コード表検証・処理委譲を拡張。
-  - `ui-panels.js` の `failFileLoading()` 第2・第3引数対応、3/4ステップガイド表示切替、`cross` タブ制御・ライフサイクルフック（`onDashboardFileLoaded` 等）を追加し、`question-cross.js` の既存関数モンキーパッチを廃止。
-  - `export.js` に共通クリップボードコピー関数 `copyTextareaToClipboard()` を追加し、質問版の横置きコピー処理と共通化。
-  - `main.js` の初期化を `isQuestionMode()` で分岐。
-
-### Ver_3.1.0
-- 教科調査用の教育委員会向け（`survey-dashboard-admin.html`）と学校向け（`survey-dashboard-school.html`）のCSS/JS共通化・統合版を完成。
-- 学校向け Advanced Mode（クラス別ドットプロット・S-P表）および AI分析用プロンプト作成ドロワーを実装。
+### Ver_3 の修正内容まとめ（Ver_3.1.0 〜 Ver_3.4.2）
+- **4ツール統合基盤の確立（Ver_3.1.0 〜 Ver_3.2.0）**: 教科調査（`admin` / `school`）と質問調査（`admin-q`）のCSS/JSを共通基盤（`DASHBOARD_ROLE` の2軸判定）へ統合し、3/4ステップ読み込みガイド・Advanced Mode（ドットプロット・S-P表）・共通クリップボードコピー等を整備。
+- **質問調査・学校版の拡充と個人回答復活（Ver_3.3.0, Ver_3.4.1）**: `survey-dashboard-school-q.html` を新設し、クラス単位の集計・印刷・生徒別1人1行Excelコピー出力・個人回答タブ（`js/question-personal.js`）を実装。選択レポート初期値を「学校」へ変更し、`school-q` / `admin-q` の選択レポートを2行レイアウト化。
+- **全4ツールへのAI分析プロンプト統合とUI統一（Ver_3.4.0, Ver_3.4.2）**: 全4ツールにAI分析用プロンプト作成ライトドロワーを統合し、個人情報保護のため個人分析系タブ等でのAIボタン自動無効化を統一。教科版の選択肢分析・滞在時間クロスタブに「←前の問題へ」「次の問題へ→」問題遷移ボタンを追加。

@@ -1372,6 +1372,7 @@ function validateInputFile(file, kind) {
 }
 
 function processCsvFile(file) {
+  if (typeof guardDemoModeBeforeFileLoad === 'function' && !guardDemoModeBeforeFileLoad('csv', file)) return;
   if (isQuestionMode() && typeof processQuestionCsvFile === 'function') {
     return processQuestionCsvFile(file);
   }
@@ -1417,6 +1418,7 @@ function processCsvFile(file) {
 }
 
 function processRosterFile(file) {
+  if (typeof guardDemoModeBeforeFileLoad === 'function' && !guardDemoModeBeforeFileLoad('roster', file)) return;
   if (isQuestionMode() && typeof processQuestionRosterFile === 'function') {
     return processQuestionRosterFile(file);
   }
@@ -1454,6 +1456,7 @@ function processRosterFile(file) {
 }
 
 function processMasterFile(file) {
+  if (typeof guardDemoModeBeforeFileLoad === 'function' && !guardDemoModeBeforeFileLoad('master', file)) return;
   if (isQuestionMode() && typeof processQuestionMasterFile === 'function') {
     return processQuestionMasterFile(file);
   }

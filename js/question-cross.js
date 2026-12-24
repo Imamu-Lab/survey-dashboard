@@ -144,6 +144,7 @@ function processAdditionalSubjectCsv(file) {
 async function handleAdditionalSubjectCsvFiles(files) {
   const file = [...(files || [])][0];
   if (!file) return;
+  if (typeof guardDemoModeBeforeFileLoad === 'function' && !guardDemoModeBeforeFileLoad('subjectCsv', file)) return;
   additionalSubjectCsvFiles = [];
   subjectCrossData = [];
   subjectJoinStats = null;
@@ -838,17 +839,19 @@ function initQuestionCrossModule() {
     subjectCsvDropZone.setAttribute('aria-label', 'CまたはDの教科CSVをドロップ、または選択して読み込む');
   }
 
+function clearSubjectCsvState() {
+  additionalSubjectCsvFiles = [];
+  subjectCrossData = [];
+  subjectJoinStats = null;
+  renderAdditionalSubjectCsvStatus();
+  renderSubjectJoinSummary();
+  updateCrossTabAvailability();
+  if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
+}
+
 const clearSubjectCsvButton = document.getElementById('clearSubjectCsvButton');
   if (clearSubjectCsvButton) {
-    clearSubjectCsvButton.addEventListener('click', () => {
-      additionalSubjectCsvFiles = [];
-      subjectCrossData = [];
-      subjectJoinStats = null;
-      renderAdditionalSubjectCsvStatus();
-      renderSubjectJoinSummary();
-      updateCrossTabAvailability();
-      if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
-    });
+    clearSubjectCsvButton.addEventListener('click', clearSubjectCsvState);
   }
   
   const step5Select = document.getElementById('step5QuestionSelect');

@@ -20,6 +20,7 @@
   <div class="header">
     <h2 id="dashboardTitle">学力調査 学校用ダッシュボード</h2>
     <div class="header-tools">
+      <span id="demoModeBadge" class="demo-mode-badge" hidden>体験版</span>
       <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()" disabled>
         <span id="aiDrawerToggleText">AI分析用プロンプト</span>
       </button>
@@ -46,7 +47,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div class="dashboard-version">学校用ダッシュボード Ver_3.4.2</div>
+          <div class="dashboard-version">学校用ダッシュボード Ver_4.0.0</div>
         </div>
         <p>画面の赤い「ここを読み込み」または「ここを確認」を、左から順に進めてください。A・B・C・Dは、ファイル名に含まれる呼び方です。教科1はC、教科2はDです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -104,6 +105,10 @@
 
       <!-- 右寄せ・控えめなオプション機能トグル -->
       <div class="file-load-option-wrap">
+        <label class="file-load-option-toggle">
+          <input type="checkbox" id="demoModeToggle" onchange="handleDemoModeToggle()">
+          <span>体験版に切り替える</span>
+        </label>
         <label class="file-load-option-toggle">
           <input type="checkbox" id="advancedModeToggle" onchange="toggleAdvancedMode()">
           <span>オプション機能を表示</span>
@@ -885,6 +890,8 @@
   <!-- 共通コア・分析スクリプト群 -->
   <script src="./js/state-utils.js"></script>
   <script src="./js/data-loader.js"></script>
+  <script src="./js/demo-mode.js"></script>
+  <script src="./js/demo-data-subject.js"></script>
   <script src="./js/ui-panels.js"></script>
   <script src="./js/charts-dashboard.js"></script>
   <script src="./js/tab-choice.js"></script>

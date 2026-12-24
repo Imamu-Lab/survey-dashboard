@@ -17,6 +17,7 @@
   <div class="header">
     <h2 id="dashboardTitle">質問調査 管理用ダッシュボード</h2>
     <div class="header-tools">
+      <span id="demoModeBadge" class="demo-mode-badge" hidden>体験版</span>
       <button type="button" id="aiDrawerToggleBtn" class="ai-trigger-button" aria-expanded="false" aria-controls="aiAnalysisDrawer" onclick="toggleAiDrawer()" disabled>
         <span id="aiDrawerToggleText">AI分析用プロンプト</span>
       </button>
@@ -41,7 +42,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_3.4.1</div>
+          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_4.0.0</div>
         </div>
         <p>画面の赤い「ここを読み込み」を、左から順に進めてください。質問調査CSVはEのファイルです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -103,6 +104,13 @@
       </div>
 
       <div id="statusMessage" class="status-message file-load-status">手順1：赤く表示された「Bのファイル」を読み込んでください。</div>
+
+      <div class="file-load-option-wrap">
+        <label class="file-load-option-toggle">
+          <input type="checkbox" id="demoModeToggle" onchange="handleDemoModeToggle()">
+          <span>体験版に切り替える</span>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -534,6 +542,8 @@
   <!-- 共通コア・UI・出力スクリプト群 -->
   <script src="./js/state-utils.js"></script>
   <script src="./js/data-loader.js"></script>
+  <script src="./js/demo-mode.js"></script>
+  <script src="./js/demo-data-question.js"></script>
   <script src="./js/ui-panels.js"></script>
   <script src="./js/export.js"></script>
 

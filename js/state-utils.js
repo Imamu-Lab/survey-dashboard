@@ -1,7 +1,7 @@
 /* =========================================================
    1. ロール・全体共有データ・状態変数
    ========================================================= */
-const DASHBOARD_VERSION = 'Ver_3.1.0';
+const DASHBOARD_VERSION = 'Ver_4.0.0';
 
 function getDashboardRole() {
   const r = (typeof window !== 'undefined' && window.DASHBOARD_ROLE)
