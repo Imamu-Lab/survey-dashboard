@@ -451,26 +451,39 @@ function step5Spearman(pairs) {
   return { value: step5Pearson(step5AverageRanks(xs), step5AverageRanks(ys)), reason: '' };
 }
 
-function buildStep5Aggregation(qid) {
+function buildStep5Aggregation(qid, surveyRows = analysisRows, crossRows = subjectCrossData) {
   const q = questionItemMap[qid];
   if (!q) return null;
   const groups = new Map();
   let unansweredAll = 0;
   let unansweredJoined = 0;
   const answerCounts = new Map();
+  const answerScores = [];
 
-  (analysisRows || []).forEach(x => {
+  (surveyRows || []).forEach(x => {
     const v = cleanText(getQuestionAnswer(x.raw, q));
-    if (v) answerCounts.set(v, (answerCounts.get(v) || 0) + 1);
-    else unansweredAll++;
+    if (v) {
+      answerCounts.set(v, (answerCounts.get(v) || 0) + 1);
+      const display = getQuestionChoiceDisplay(q.questionId, v) || v;
+      const ansScore = step5LeadingScore(display);
+      if (ansScore !== null && Number.isFinite(ansScore)) {
+        answerScores.push(ansScore);
+      }
+    } else {
+      unansweredAll++;
+    }
   });
 
   const correlationPairs = [];
   let correlationNoAnswer = 0;
   let correlationNoScore = 0;
   let correlationNoRate = 0;
+  const validRates = [];
 
-  (subjectCrossData || []).forEach(x => {
+  (crossRows || []).forEach(x => {
+    const rawRate = Number(x.scoreRate);
+    if (Number.isFinite(rawRate)) validRates.push(rawRate);
+
     const v = cleanText(getQuestionAnswer(x.survey.raw, q));
     if (!v) {
       unansweredJoined++;
@@ -483,16 +496,15 @@ function buildStep5Aggregation(qid) {
     g.sum += Number(x.scoreRate || 0);
     const display = getQuestionChoiceDisplay(q.questionId, v) || v;
     const answerScore = step5LeadingScore(display);
-    const rate = Number(x.scoreRate);
     if (answerScore === null || !Number.isFinite(answerScore)) {
       correlationNoScore++;
       return;
     }
-    if (!Number.isFinite(rate)) {
+    if (!Number.isFinite(rawRate)) {
       correlationNoRate++;
       return;
     }
-    correlationPairs.push({ score: answerScore, rate });
+    correlationPairs.push({ score: answerScore, rate: rawRate });
   });
 
   const values = sortChoicesForQuestion(q.questionId, [...answerCounts.keys()]);
@@ -509,15 +521,25 @@ function buildStep5Aggregation(qid) {
   });
 
   const correlation = step5Spearman(correlationPairs);
+  const avgScoreRate = validRates.length
+    ? validRates.reduce((a, b) => a + b, 0) / validRates.length
+    : null;
+  const avgAnswerScore = answerScores.length
+    ? answerScores.reduce((a, b) => a + b, 0) / answerScores.length
+    : null;
+
   return {
     question: q,
     prompt: getQuestionPrompt(q.questionId) || q.displayName || q.questionId,
-    subjectName: subjectJoinStats?.subjectName || subjectCrossData[0]?.subjectName || '',
+    subjectName: subjectJoinStats?.subjectName || (crossRows && crossRows[0]?.subjectName) || subjectCrossData[0]?.subjectName || '',
     rows,
     unansweredAll,
     unansweredJoined,
-    totalSurvey: (analysisRows || []).length,
-    totalJoined: (subjectCrossData || []).length,
+    totalSurvey: (surveyRows || []).length,
+    totalJoined: (crossRows || []).length,
+    avgScoreRate,
+    avgAnswerScore,
+    validAnswerScoreCount: answerScores.length,
     correlation: {
       ...correlation,
       n: correlationPairs.length,
@@ -526,6 +548,130 @@ function buildStep5Aggregation(qid) {
       noScore: correlationNoScore,
       noRate: correlationNoRate
     }
+  };
+}
+
+function getStep5GroupKey(st, unit) {
+  if (!st) return '';
+  if (unit === 'office') return cleanText(st.office) || '未設定';
+  if (unit === 'municipality') return cleanText(st.municipality) || '未設定';
+  return cleanText(st.schoolName || st.schoolCode) || '未設定';
+}
+
+function getStep5BreakdownFilterOptions(unit) {
+  const rows = subjectCrossData || [];
+  const opts = [{ value: '', label: 'すべて' }];
+  if (unit === 'office') return opts;
+
+  const offices = [...new Set(rows.map(x => cleanText(x.survey?.office)).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+  offices.forEach(o => opts.push({ value: 'office::' + o, label: '教育事務所：' + o }));
+
+  if (unit === 'school') {
+    const munis = [...new Set(rows.map(x => cleanText(x.survey?.municipality)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+    munis.forEach(m => opts.push({ value: 'muni::' + m, label: '市町村：' + m }));
+  }
+  return opts;
+}
+
+function buildStep5GroupBreakdown(qid, unit = 'school', parentFilter = '', sortBy = 'scoreRateDesc') {
+  const q = questionItemMap[qid];
+  if (!q || !(subjectCrossData || []).length) return null;
+
+  const filterMatches = st => {
+    if (!parentFilter) return true;
+    if (parentFilter.startsWith('office::')) {
+      return cleanText(st.office) === parentFilter.slice('office::'.length);
+    }
+    if (parentFilter.startsWith('muni::')) {
+      return cleanText(st.municipality) === parentFilter.slice('muni::'.length);
+    }
+    return true;
+  };
+
+  const surveyByGroup = new Map();
+  (analysisRows || []).forEach(st => {
+    if (!filterMatches(st)) return;
+    const key = getStep5GroupKey(st, unit);
+    if (!surveyByGroup.has(key)) surveyByGroup.set(key, []);
+    surveyByGroup.get(key).push(st);
+  });
+
+  const crossByGroup = new Map();
+  (subjectCrossData || []).forEach(x => {
+    const st = x.survey || {};
+    if (!filterMatches(st)) return;
+    const key = getStep5GroupKey(st, unit);
+    if (!crossByGroup.has(key)) crossByGroup.set(key, []);
+    crossByGroup.get(key).push(x);
+  });
+
+  const keys = [...crossByGroup.keys()];
+  const items = keys.map(key => {
+    const sRows = surveyByGroup.get(key) || [];
+    const cRows = crossByGroup.get(key) || [];
+    const agg = buildStep5Aggregation(qid, sRows, cRows);
+    const first = cRows[0]?.survey || sRows[0] || {};
+    const office = cleanText(first.office);
+    const municipality = cleanText(first.municipality);
+    const corr = agg?.correlation || { value: null, n: 0, reason: '' };
+    const notes = [];
+    if (cRows.length < 15) notes.push('少人数(N<15)');
+    if (corr.value === null && corr.reason) notes.push(corr.reason);
+
+    return {
+      key,
+      name: key,
+      office,
+      municipality,
+      belonging: unit === 'office'
+        ? '-'
+        : unit === 'municipality'
+          ? (office || '-')
+          : ([office, municipality].filter(Boolean).join(' / ') || '-'),
+      totalSurvey: sRows.length,
+      totalJoined: cRows.length,
+      avgScoreRate: agg ? agg.avgScoreRate : null,
+      avgAnswerScore: agg ? agg.avgAnswerScore : null,
+      corrValue: corr.value,
+      corrN: corr.n || 0,
+      corrReason: corr.reason || '',
+      noteText: notes.join(' / ')
+    };
+  });
+
+  items.sort((a, b) => {
+    if (sortBy === 'corrDesc') {
+      const av = a.corrValue ?? -999;
+      const bv = b.corrValue ?? -999;
+      if (bv !== av) return bv - av;
+    } else if (sortBy === 'corrAbsDesc') {
+      const av = a.corrValue === null ? -1 : Math.abs(a.corrValue);
+      const bv = b.corrValue === null ? -1 : Math.abs(b.corrValue);
+      if (bv !== av) return bv - av;
+    } else if (sortBy === 'answerAvgDesc') {
+      const av = a.avgAnswerScore ?? -999;
+      const bv = b.avgAnswerScore ?? -999;
+      if (bv !== av) return bv - av;
+    } else if (sortBy === 'nameAsc') {
+      return String(a.name).localeCompare(String(b.name), 'ja', { numeric: true });
+    } else {
+      const av = a.avgScoreRate ?? -999;
+      const bv = b.avgScoreRate ?? -999;
+      if (bv !== av) return bv - av;
+    }
+    return String(a.name).localeCompare(String(b.name), 'ja', { numeric: true });
+  });
+
+  return {
+    question: q,
+    prompt: getQuestionPrompt(q.questionId) || q.displayName || q.questionId,
+    subjectName: subjectJoinStats?.subjectName || subjectCrossData[0]?.subjectName || '',
+    unit,
+    parentFilter,
+    sortBy,
+    items
   };
 }
 
@@ -689,6 +835,150 @@ function drawStep5AnswerScoreChart(x) {
   });
 }
 
+function populateStep5BreakdownFilterSelect() {
+  const unitSel = document.getElementById('step5BreakdownUnitSelect');
+  const filterSel = document.getElementById('step5BreakdownFilterSelect');
+  if (!unitSel || !filterSel) return;
+
+  const unit = unitSel.value || 'school';
+  const prev = filterSel.value || '';
+  const opts = getStep5BreakdownFilterOptions(unit);
+
+  filterSel.innerHTML = opts.map(o =>
+    `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`
+  ).join('');
+  filterSel.disabled = unit === 'office' || opts.length <= 1;
+  filterSel.value = opts.some(o => o.value === prev) ? prev : '';
+}
+
+function makeStep5BreakdownExportText(data) {
+  if (!data || !data.items || !data.items.length) return '';
+  const unitLabel = data.unit === 'office' ? '教育事務所' : data.unit === 'municipality' ? '市町村教育委員会' : '学校';
+  const headers = [
+    '問題番号',
+    '質問',
+    '集計単位',
+    '所属（地域・市町村）',
+    '対象名',
+    '結合対象(N)',
+    '教科平均正答率(%)',
+    '質問平均スコア',
+    '相関対象(n)',
+    '相関係数(ρ)',
+    '備考'
+  ];
+  const rows = data.items.map(item => [
+    data.question.questionId || '',
+    data.prompt || '',
+    unitLabel,
+    item.belonging || '-',
+    item.name || '',
+    String(item.totalJoined || 0),
+    item.avgScoreRate === null ? '' : item.avgScoreRate.toFixed(1),
+    item.avgAnswerScore === null ? '' : item.avgAnswerScore.toFixed(2),
+    String(item.corrN || 0),
+    item.corrValue === null ? '計算不可' : item.corrValue.toFixed(2),
+    item.noteText || ''
+  ]);
+  const tab = String.fromCharCode(9);
+  const nl = String.fromCharCode(10);
+  return [headers, ...rows].map(r => r.join(tab)).join(nl);
+}
+
+function renderStep5Breakdown() {
+  const panel = document.getElementById('step5GroupBreakdownPanel');
+  if (!panel || !isAdminRole()) return;
+
+  const qSel = document.getElementById('step5QuestionSelect');
+  const unitSel = document.getElementById('step5BreakdownUnitSelect');
+  const filterSel = document.getElementById('step5BreakdownFilterSelect');
+  const sortSel = document.getElementById('step5BreakdownSortSelect');
+  const summaryEl = document.getElementById('step5BreakdownSummary');
+  const headEl = document.getElementById('step5BreakdownHead');
+  const bodyEl = document.getElementById('step5BreakdownBody');
+  const textEl = document.getElementById('step5BreakdownExportText');
+  const copyBtn = document.getElementById('copyStep5BreakdownButton');
+  const copyStatus = document.getElementById('step5BreakdownCopyStatus');
+
+  const qid = qSel ? qSel.value : '';
+  if (!isCsvLoaded || !subjectCrossData.length || !qid) {
+    panel.hidden = true;
+    if (summaryEl) summaryEl.innerHTML = '';
+    if (bodyEl) bodyEl.innerHTML = '<tr><td colspan="8">質問項目を選択すると表示されます。</td></tr>';
+    if (textEl) textEl.value = '';
+    if (copyBtn) copyBtn.disabled = true;
+    if (copyStatus) copyStatus.textContent = '';
+    return;
+  }
+
+  populateStep5BreakdownFilterSelect();
+  const unit = unitSel ? unitSel.value : 'school';
+  const filter = filterSel ? filterSel.value : '';
+  const sortBy = sortSel ? sortSel.value : 'scoreRateDesc';
+  const data = buildStep5GroupBreakdown(qid, unit, filter, sortBy);
+
+  if (!data) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+
+  const validCorrCount = data.items.filter(x => x.corrValue !== null).length;
+  const smallCount = data.items.filter(x => x.totalJoined < 15).length;
+  const unitLabel = unit === 'office' ? '教育事務所' : unit === 'municipality' ? '市町村教育委員会' : '学校';
+
+  if (summaryEl) {
+    summaryEl.innerHTML =
+      `<span class="cross-meta-pill">${escapeHtml(unitLabel)}数：${data.items.length}件</span>` +
+      `<span class="cross-meta-pill">相関算出可能：${validCorrCount}件</span>` +
+      `<span class="cross-meta-pill">少人数(N<15)：${smallCount}件</span>`;
+  }
+
+  if (headEl) {
+    const belongHeader = unit === 'office' ? '区分' : unit === 'municipality' ? '所属（教育事務所）' : '所属（教育事務所 / 市町村）';
+    headEl.innerHTML =
+      `<th>${belongHeader}</th>` +
+      `<th>対象名</th>` +
+      `<th class="text-right">結合対象(N)</th>` +
+      `<th class="text-right">${escapeHtml(data.subjectName || '教科')}平均正答率</th>` +
+      `<th class="text-right">質問平均スコア</th>` +
+      `<th class="text-right">相関対象(n)</th>` +
+      `<th class="text-right">相関係数(ρ)</th>` +
+      `<th>備考</th>`;
+  }
+
+  if (bodyEl) {
+    bodyEl.innerHTML = data.items.length
+      ? data.items.map(item => {
+          const belongText = unit === 'office' ? '教育事務所' : item.belonging;
+          const rateText = item.avgScoreRate === null ? '－' : item.avgScoreRate.toFixed(1) + '%';
+          const ansAvgText = item.avgAnswerScore === null ? '－' : item.avgAnswerScore.toFixed(2);
+          const corrText = item.corrValue === null ? '計算不可' : item.corrValue.toFixed(2);
+          const corrClass = item.corrValue === null ? 'text-right corr-na' : 'text-right';
+          return `<tr>` +
+            `<td>${escapeHtml(belongText)}</td>` +
+            `<td><strong>${escapeHtml(item.name)}</strong></td>` +
+            `<td class="text-right">${item.totalJoined.toLocaleString()}人</td>` +
+            `<td class="text-right">${rateText}</td>` +
+            `<td class="text-right">${ansAvgText}</td>` +
+            `<td class="text-right">${item.corrN.toLocaleString()}人</td>` +
+            `<td class="${corrClass}"><strong>${corrText}</strong></td>` +
+            `<td class="muted">${escapeHtml(item.noteText || '-')}</td>` +
+            `</tr>`;
+        }).join('')
+      : '<tr><td colspan="8">該当する対象データがありません。</td></tr>';
+  }
+
+  if (textEl) textEl.value = makeStep5BreakdownExportText(data);
+  if (copyBtn) copyBtn.disabled = !(textEl && textEl.value);
+  if (copyStatus) copyStatus.textContent = '';
+  if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
+}
+
+async function copyStep5BreakdownText() {
+  return copyTextareaToClipboard('step5BreakdownExportText', 'step5BreakdownCopyStatus', 'コピーしました。');
+}
+
 function renderStep5Aggregation() {
   const sel = document.getElementById('step5QuestionSelect');
   const status = document.getElementById('step5Status');
@@ -705,16 +995,19 @@ function renderStep5Aggregation() {
 
   if (!isCsvLoaded) {
     status.textContent = '質問調査CSVが読み込まれていません。';
+    renderStep5Breakdown();
     if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   if (!subjectCrossData.length) {
     status.textContent = '結合・得点計算済みの教科データがありません。';
+    renderStep5Breakdown();
     if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
   if (!sel.value) {
     status.textContent = '質問項目を選択すると集計結果を確認できます。';
+    renderStep5Breakdown();
     if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
@@ -722,6 +1015,7 @@ function renderStep5Aggregation() {
   step5QuestionStats = x;
   if (!x) {
     status.textContent = '選択した質問を確認できません。';
+    renderStep5Breakdown();
     if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
     return;
   }
@@ -737,6 +1031,7 @@ function renderStep5Aggregation() {
 
   drawStep5AnswerScoreChart(x);
   result.innerHTML = `<table class="step5-table"><thead><tr><th>回答</th><th>質問回答者数</th><th>得点計算対象</th><th>対象外</th><th>平均得点率</th></tr></thead><tbody>${x.rows.map(r => `<tr><td>${escapeHtml(r.label)}</td><td>${r.respondents.toLocaleString()}</td><td>${r.joined.toLocaleString()}</td><td>${r.excluded.toLocaleString()}</td><td>${r.average === null ? '－' : r.average.toFixed(1) + '%'}</td></tr>`).join('')}<tr><td>無回答</td><td>${x.unansweredAll.toLocaleString()}</td><td>${x.unansweredJoined.toLocaleString()}</td><td>${(x.unansweredAll - x.unansweredJoined).toLocaleString()}</td><td>－</td></tr></tbody></table><div class="step5-note">平均得点率は、質問調査と教科CSVが結合され、教科得点率を計算できた生徒のみで算出しています。対象外の生徒を0点として含めていません。</div>`;
+  renderStep5Breakdown();
   if (typeof refreshAiDrawer === 'function') refreshAiDrawer();
 }
 
@@ -795,6 +1090,16 @@ function onCrossTabActivated() {
   renderStep5Aggregation();
 }
 
+function clearSubjectCsvState() {
+  additionalSubjectCsvFiles = [];
+  subjectCrossData = [];
+  subjectJoinStats = null;
+  renderAdditionalSubjectCsvStatus();
+  renderSubjectJoinSummary();
+  updateCrossTabAvailability();
+  if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
+}
+
 function initQuestionCrossModule() {
   const subjectCsvInput = document.getElementById('subjectCsvFiles');
   if (subjectCsvInput) {
@@ -839,23 +1144,25 @@ function initQuestionCrossModule() {
     subjectCsvDropZone.setAttribute('aria-label', 'CまたはDの教科CSVをドロップ、または選択して読み込む');
   }
 
-function clearSubjectCsvState() {
-  additionalSubjectCsvFiles = [];
-  subjectCrossData = [];
-  subjectJoinStats = null;
-  renderAdditionalSubjectCsvStatus();
-  renderSubjectJoinSummary();
-  updateCrossTabAvailability();
-  if (typeof renderStudentRowExport === 'function') renderStudentRowExport();
-}
-
-const clearSubjectCsvButton = document.getElementById('clearSubjectCsvButton');
+  const clearSubjectCsvButton = document.getElementById('clearSubjectCsvButton');
   if (clearSubjectCsvButton) {
     clearSubjectCsvButton.addEventListener('click', clearSubjectCsvState);
   }
   
   const step5Select = document.getElementById('step5QuestionSelect');
   if (step5Select) step5Select.addEventListener('change', renderStep5Aggregation);
+
+  const unitSel = document.getElementById('step5BreakdownUnitSelect');
+  if (unitSel) {
+    unitSel.addEventListener('change', () => {
+      populateStep5BreakdownFilterSelect();
+      renderStep5Breakdown();
+    });
+  }
+  const filterSel = document.getElementById('step5BreakdownFilterSelect');
+  if (filterSel) filterSel.addEventListener('change', renderStep5Breakdown);
+  const sortSel = document.getElementById('step5BreakdownSortSelect');
+  if (sortSel) sortSel.addEventListener('change', renderStep5Breakdown);
 
   enableAdditionalSubjectCsvInput();
   updateCrossTabAvailability();

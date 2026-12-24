@@ -42,7 +42,7 @@
       <div class="file-load-intro">
         <div class="file-load-intro-header">
           <h3>ファイル読み込み</h3>
-          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_4.0.0</div>
+          <div id="dashboardVersion" class="dashboard-version">質問調査管理用ダッシュボード Ver_4.1.0</div>
         </div>
         <p>画面の赤い「ここを読み込み」を、左から順に進めてください。質問調査CSVはEのファイルです。読み込み済みのファイルは緑色で表示され、必要な場合は同じ場所から差し替えられます。</p>
       </div>
@@ -402,6 +402,70 @@
         </section>
 
         <div id="step5Result" class="step5-result"></div>
+      </div>
+
+      <div id="step5GroupBreakdownPanel" class="card cross-analysis-card" hidden>
+        <div class="horizontal-export-header">
+          <div>
+            <h3>地域・市町村・学校別 クロス分析一覧（選択中の質問）</h3>
+            <div class="small-note">選択中の1問について、集計単位ごとの教科平均正答率・質問回答平均スコア・スピアマン順位相関係数を一覧表示します。</div>
+          </div>
+          <div class="horizontal-export-actions">
+            <button type="button" id="copyStep5BreakdownButton" class="copy-text-button" onclick="copyStep5BreakdownText()" disabled>テキストをコピー</button>
+            <span id="step5BreakdownCopyStatus" class="copy-status"></span>
+          </div>
+        </div>
+
+        <div class="step5-breakdown-controls">
+          <div>
+            <label for="step5BreakdownUnitSelect"><strong>集計単位：</strong></label>
+            <select id="step5BreakdownUnitSelect">
+              <option value="school" selected>学校</option>
+              <option value="municipality">市町村教育委員会</option>
+              <option value="office">教育事務所</option>
+            </select>
+          </div>
+          <div>
+            <label for="step5BreakdownFilterSelect"><strong>絞り込み：</strong></label>
+            <select id="step5BreakdownFilterSelect">
+              <option value="">すべて</option>
+            </select>
+          </div>
+          <div>
+            <label for="step5BreakdownSortSelect"><strong>並び順：</strong></label>
+            <select id="step5BreakdownSortSelect">
+              <option value="scoreRateDesc" selected>教科平均正答率（高い順）</option>
+              <option value="corrDesc">相関係数（高い順）</option>
+              <option value="corrAbsDesc">相関係数（絶対値順）</option>
+              <option value="answerAvgDesc">質問平均スコア（高い順）</option>
+              <option value="nameAsc">対象名順</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="step5BreakdownSummary" class="cross-analysis-meta"></div>
+
+        <div class="table-wrap step5-breakdown-table-wrap">
+          <table class="data-table step5-breakdown-table">
+            <thead>
+              <tr id="step5BreakdownHead">
+                <th>所属（地域・市町村）</th>
+                <th>対象名</th>
+                <th class="text-right">結合対象(N)</th>
+                <th class="text-right">教科平均正答率</th>
+                <th class="text-right">質問平均スコア</th>
+                <th class="text-right">相関対象(n)</th>
+                <th class="text-right">相関係数(ρ)</th>
+                <th>備考</th>
+              </tr>
+            </thead>
+            <tbody id="step5BreakdownBody">
+              <tr><td colspan="8">質問項目を選択すると表示されます。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="small-note" style="margin-top:6px">※「質問平均スコア」は選択肢の先頭数値（例：「4 当てはまる」の 4）の平均値です。複数選択など数値化できない設問は「－」になります。学校規模が小さい場合（N＜15）や全員が似た回答の場合（天井効果）は、相関係数が振れやすかったり「計算不可」になることがあります。</div>
+        <textarea id="step5BreakdownExportText" class="horizontal-export-textarea" style="margin-top:8px" readonly wrap="off" placeholder="質問項目を選択すると、Excelコピー用テキスト（タブ区切り）がここに作成されます。"></textarea>
       </div>
     </div>
   </div>

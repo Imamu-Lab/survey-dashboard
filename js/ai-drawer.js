@@ -1509,8 +1509,88 @@
     (x.rows || []).forEach(r => {
       lines.push(`| ${mdCell(r.label)} | ${r.respondents.toLocaleString()}人 | ${r.joined.toLocaleString()}人 | ${r.excluded.toLocaleString()}人 | ${r.average === null ? '－' : r.average.toFixed(1) + '%'} |`);
     });
-    lines.push(`| 無回答 | ${x.unansweredAll.toLocaleString()}人 | ${x.unansweredJoined.toLocaleString()}人 | ${(x.unansweredAll - x.unansweredJoined).toLocaleString()}人 | － |`);
+lines.push(`| 無回答 | ${x.unansweredAll.toLocaleString()}人 | ${x.unansweredJoined.toLocaleString()}人 | ${(x.unansweredAll - x.unansweredJoined).toLocaleString()}人 | － |`);
     lines.push('');
+
+    const isAdminBreakdown = typeof isAdminRole === 'function' && isAdminRole() &&
+      !!document.getElementById('step5GroupBreakdownPanel') &&
+      typeof buildStep5GroupBreakdown === 'function';
+    const breakdownUnit = document.getElementById('step5BreakdownUnitSelect')?.value || 'school';
+    const breakdownFilter = document.getElementById('step5BreakdownFilterSelect')?.value || '';
+    const breakdownSort = document.getElementById('step5BreakdownSortSelect')?.value || 'scoreRateDesc';
+    const breakdown = isAdminBreakdown
+      ? buildStep5GroupBreakdown(qid, breakdownUnit, breakdownFilter, breakdownSort)
+      : null;
+    const hasBreakdown = !!(breakdown && breakdown.items && breakdown.items.length > 0);
+
+    if (options.includeChildren && hasBreakdown) {
+      const unitLabel = breakdownUnit === 'office'
+        ? '教育事務所'
+        : breakdownUnit === 'municipality'
+          ? '市町村教育委員会'
+          : '学校';
+      const sortLabel = breakdownSort === 'corrDesc'
+        ? '相関係数(ρ)高い順'
+        : breakdownSort === 'corrAbsDesc'
+          ? '相関係数(|ρ|)大きい順'
+          : breakdownSort === 'answerAvgDesc'
+            ? '質問平均スコア高い順'
+            : breakdownSort === 'nameAsc'
+              ? '対象名順'
+              : '教科平均正答率高い順';
+      lines.push(`### ${unitLabel}別クロス分析一覧（${x.question.questionId} × ${x.subjectName}｜並び順：${sortLabel}｜全${breakdown.items.length}件）`);
+      if (options.anonymize) {
+        lines.push(`- ※匿名化ON：教育事務所・市町村・学校名を仮名（${unitLabel}1, ${unitLabel}2…）に置換しています（同一の所属地域・市町村には同一の仮名を割り当てています）。`);
+      }
+      lines.push('- ※解釈留意：教科平均正答率と質問平均スコアの両方が高い対象は、取組の浸透により回答が上位に偏る（天井効果）ため校内相関係数(ρ)が低く出る場合があります。また、N<15の対象は少人数によるばらつきにご注意ください。');
+
+      const officeMap = new Map();
+      const muniMap = new Map();
+      const anonOffice = o => {
+        if (!o) return '-';
+        if (!officeMap.has(o)) officeMap.set(o, `教育事務所${officeMap.size + 1}`);
+        return officeMap.get(o);
+      };
+      const anonMuni = m => {
+        if (!m) return '-';
+        if (!muniMap.has(m)) muniMap.set(m, `市町村${muniMap.size + 1}`);
+        return muniMap.get(m);
+      };
+
+      const belongCol = breakdownUnit === 'office'
+        ? '区分'
+        : breakdownUnit === 'municipality'
+          ? '所属(教育事務所)'
+          : '所属(地域/市町村)';
+      lines.push(`| ${belongCol} | 対象名 | 結合N | ${mdCell(x.subjectName)}平均正答率 | 質問平均スコア | 相関対象n | 相関係数(ρ) | 備考 |`);
+      lines.push('| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |');
+
+      breakdown.items.forEach((item, idx) => {
+        let belongStr = item.belonging || '-';
+        let nameStr = item.name || '-';
+        if (options.anonymize) {
+          if (breakdownUnit === 'office') {
+            belongStr = '教育事務所';
+            nameStr = anonOffice(item.name);
+          } else if (breakdownUnit === 'municipality') {
+            belongStr = anonOffice(item.office);
+            nameStr = anonMuni(item.name);
+          } else {
+            const ao = item.office ? anonOffice(item.office) : '';
+            const am = item.municipality ? anonMuni(item.municipality) : '';
+            belongStr = [ao, am].filter(Boolean).join(' / ') || '-';
+            nameStr = `学校${idx + 1}`;
+          }
+        } else if (breakdownUnit === 'office') {
+          belongStr = '教育事務所';
+        }
+        const rateStr = item.avgScoreRate === null ? '－' : item.avgScoreRate.toFixed(1) + '%';
+        const ansAvgStr = item.avgAnswerScore === null ? '－' : item.avgAnswerScore.toFixed(2);
+        const corrStr = item.corrValue === null ? '計算不可' : item.corrValue.toFixed(2);
+        lines.push(`| ${mdCell(belongStr)} | ${mdCell(nameStr)} | ${item.totalJoined}人 | ${rateStr} | ${ansAvgStr} | ${item.corrN}人 | ${corrStr} | ${mdCell(item.noteText || '-')} |`);
+      });
+      lines.push('');
+    }
 
     if (options.includeAllChoices && typeof step5EligibleQuestions === 'function') {
       const allQs = step5EligibleQuestions();
@@ -1545,9 +1625,9 @@
     return {
       ready: true,
       contextLabel: `クロス分析（${x.subjectName} / ${x.question.questionId}）`,
-      contextKeyExtra: `q-cross::${x.subjectName}::${x.question.questionId}::${x.totalJoined}::${!!options.includeAllChoices}`,
+      contextKeyExtra: `q-cross::${x.subjectName}::${x.question.questionId}::${x.totalJoined}::${!!options.includeAllChoices}::${!!(options.includeChildren && hasBreakdown)}::${breakdownUnit}::${breakdownFilter}::${breakdownSort}`,
       count: x.totalJoined,
-      hasChildren: false,
+      hasChildren: hasBreakdown,
       dataText: lines.join('\n').trim()
     };
   }
@@ -1686,7 +1766,9 @@
       if (childSpan) {
         childSpan.textContent = tabId === 'region'
           ? '配下対象別サマリーも含める（選択中質問の比較）'
-          : (aiDrawerState.defaultIncludeChildLabel || '配下対象サマリーを含める');
+          : tabId === 'cross'
+            ? '地域・市町村・学校別の一覧も含める（選択中の質問）'
+            : (aiDrawerState.defaultIncludeChildLabel || '配下対象サマリーを含める');
       }
       if (allSpan) {
         allSpan.textContent = tabId === 'cross'
@@ -1774,7 +1856,7 @@
     if (contextEl) contextEl.textContent = `現在表示中：${result.contextLabel}`;
     if (includeChildWrap) {
       const showChild = isQuestionModeActive()
-        ? (tabId === 'region' && result.hasChildren)
+        ? ((tabId === 'region' || tabId === 'cross') && result.hasChildren)
         : ((tabId === 'overall' || tabId === 'region') && result.hasChildren);
       includeChildWrap.style.display = showChild ? 'flex' : 'none';
     }

@@ -1145,3 +1145,45 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   9. 管理用（admin-q）：クロス分析 地域・市町村・学校別一覧
+   ========================================================= */
+.step5-breakdown-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #ddd5ef;
+  border-radius: 9px;
+  background: #faf9fd;
+}
+
+.step5-breakdown-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step5-breakdown-controls select {
+  padding: 6px 8px;
+  border: 1px solid #c9bced;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.step5-breakdown-table-wrap {
+  max-height: 420px;
+}
+
+.step5-breakdown-table th {
+  background: #eee9fa;
+  color: #493675;
+}
+
+.step5-breakdown-table td.corr-na {
+  color: #7f8c8d;
+}
