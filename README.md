@@ -45,7 +45,8 @@
    - クリップボードコピー処理は `export.js` の `copyTextareaToClipboard()` に統一されています。
 6. **AI分析プロンプト機能のUIルール**
    - 全4ツール共通で、ヘッダー右上のAI分析ボタン（`#aiDrawerToggleBtn`）は常に表示され、「ファイル読み込み」「メンテナンス」、および学校版の個人分析系タブ（「個人レポート」「クラス別ドットプロット」「S-P表」「個人回答」）表示時は自動で `disabled`（グレーアウト＋ツールチップ表示）になります。
-
+7. **パス表記の大文字・小文字をGitHub上の実名と一致させること**
+   - GitHub Pages（Linux）は大文字・小文字を厳密に区別するため、HTML/JSからの参照パスはWindowsローカル名ではなくGitHubリポジトリ上の実名に合わせます（例：`./lib/mathJax/tex-chtml.js`）。
 ---
 
 ## 3. ディレクトリ・ファイル構成マップ（Ver_4.1.0）
@@ -63,7 +64,7 @@ dashboard/
 │   ├── xlsx.full.min.js
 │   ├── chart.umd.min.js
 │   ├── chartjs-chart-boxplot.umd.min.js
-│   └── mathjax/
+│   └── mathJax/                      # ※GitHub上の実名（J大文字）に厳密一致させること
 ├── css/                              # スタイルシート群
 │   ├── base.css                      # [共用] 全体土台・グリッド・カード・タブ・オプション切替等
 │   ├── file-load.css                 # [共用] ガイド画面（4ステップ / 3ステップ .flow-3step 対応）
@@ -114,6 +115,10 @@ dashboard/
 ---
 
 ## 5. 変更履歴
+
+### パッチ修正（MathJaxパス不整合の解消）
+- GitHub Pages（大文字・小文字を区別）で数式が未変換になる不具合を修正。
+- `survey-dashboard-school.html` および `js/personal-print.js` の参照パスを `./lib/mathjax/tex-chtml.js` から GitHub上の実フォルダ名 `./lib/mathJax/tex-chtml.js` に統一。
 
 ### Ver_4.1.0（質問調査版アップデート）
 - **質問調査版（`admin-q` / `school-q`）を Ver_4.1.0 に更新**
