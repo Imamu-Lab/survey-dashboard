@@ -404,7 +404,7 @@ function writePersonalPrintPreviewHtml(html) {
       }
     };
     const script = w.document.createElement('script');
-    script.src = new URL('./lib/mathjax/tex-chtml.js', location.href).href;
+    script.src = new URL('./lib/mathJax/tex-chtml.js', location.href).href;
     script.onload = function() {
       const enablePrint = function(label) {
         const b = w.document.getElementById('printBtn');
@@ -455,7 +455,7 @@ function writePersonalPrintPreviewHtml(html) {
       }
       const warn = w.document.createElement('div');
       warn.style.cssText = 'color:#c0392b;font-size:12px;margin:6px 0;';
-      warn.textContent = 'MathJaxライブラリを読み込めませんでした。lib/mathjax/tex-chtml.js の配置を確認してください。';
+      warn.textContent = 'MathJaxライブラリを読み込めませんでした。lib/mathJax/tex-chtml.js の配置を確認してください。';
       w.document.body.insertBefore(warn, w.document.body.firstChild);
     };
     w.document.head.appendChild(script);
