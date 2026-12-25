@@ -73,6 +73,11 @@
     .office-tool-panel p{margin:0;color:var(--muted);font-size:14px}
     .office-tool-button{display:inline-block;padding:11px 15px;border-radius:8px;background:var(--green);color:#fff;text-align:center;text-decoration:none;white-space:nowrap;font-weight:700;transition:transform .15s ease,background .15s ease}
     .office-tool-button:hover,.office-tool-button:focus-visible{background:var(--green-dark);transform:translateY(-1px)}
+    .office-tool-panel.document{border-left-color:var(--orange)}
+    .office-tool-panel.document .office-tool-icon{background:#fff1df;color:var(--orange-dark)}
+    .office-tool-panel.document .office-tool-label{background:#fff1df;color:var(--orange-dark)}
+    .office-tool-panel.document .office-tool-button{background:var(--orange)}
+    .office-tool-panel.document .office-tool-button:hover,.office-tool-panel.document .office-tool-button:focus-visible{background:var(--orange-dark)}
     .office-tool-panel.analysis{border-left-color:var(--blue)}
     .office-tool-panel.analysis .office-tool-icon{background:#eaf3fa;color:var(--blue-dark);font-size:24px}
     .office-tool-panel.analysis .office-tool-label{background:#eaf3fa;color:var(--blue-dark)}
@@ -142,8 +147,17 @@
     </article>
   </section>
 
-  <div class="section-heading"><h2>事務局作業用ツール</h2><span>データ準備・分析用のツールです。</span></div>
+  <div class="section-heading"><h2>事務局作業用ツール</h2><span>データ準備・分析・文書作成用のツールです。</span></div>
   <section class="office-tool-stack" aria-label="事務局作業用ツール一覧">
+    <article class="office-tool-panel document">
+      <div class="office-tool-icon" aria-hidden="true">DOC</div>
+      <div>
+        <div class="office-tool-label">文書作成用</div>
+        <h3>公文・添書作成補助ジェネレーター</h3>
+        <p>宛先連動マスタや表の挿入に対応し、公文形式の文書・添書をリアルタイムプレビューしながら作成できます。Word（.docx）直接出力や書式保持コピーにも対応しています。</p>
+      </div>
+      <a class="office-tool-button" href="https://imamu-lab.github.io/tensho-generator/tensho-generator.html" target="_blank" rel="noopener noreferrer">添書ジェネレーターを開く</a>
+    </article>
     <article class="office-tool-panel">
       <div class="office-tool-icon" aria-hidden="true">CSV</div>
       <div>

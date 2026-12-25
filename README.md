@@ -131,6 +131,8 @@ dashboard/
   - `js/ai-prompt-config.js` に管理者向け専用プリセット「地域・学校別の成果と取組要因の抽出」および、好事例校における天井効果（校内ρの低下）や少人数校（N<15）のブレを正しく読み解くための解釈ガイドラインを追加。
 - **バージョン表記の整理**
   - `survey-dashboard-admin-q.html` / `survey-dashboard-school-q.html`、および共通基盤の `js/state-utils.js` を `Ver_4.1.0` に更新。教科調査版（`survey-dashboard-admin.html` / `survey-dashboard-school.html`）は `Ver_4.0.0` を維持。
+- **ハブページ（`index.html`）の事務局作業用ツール追加**
+  - 「事務局作業用ツール」欄の最上部に、外部ツール「公文・添書作成補助ジェネレーター（`tensho-generator`）」のカード（オレンジ系配色・`DOC`アイコン）を追加し、セクション補足文言を「データ準備・分析・文書作成用のツールです。」へ更新（※システム本体のバージョン `Ver_4.1.0` は変更なし）。
 
 ### Ver_4.0.0
 - **全4ツールへの「体験版（デモモード）」実装**
